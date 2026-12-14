@@ -1,0 +1,117 @@
+---
+title: "TasteBridge"
+subtitle: "A book recommender for two friends"
+description: "Two friends want to read the same book but rarely agree on what to pick. TasteBridge turns five favorites from each reader into a shortlist they can choose from together."
+author:
+  - name: Jenny Zhu
+  - name: Anhad Ahluwalia
+  - name: Cathy Liu
+  - name: Nikhil Babani
+  - name: YiTong Li
+categories: [Recommender systems, Collaborative filtering, Kubernetes]
+image: cover.jpg
+image-alt: "TasteBridge shows The Name of the Rose between favorites from two shelves and asks Reader 1 whether they are interested."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/cathyliu0510/AC215_TasteBridge
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk
+---
+
+You love Agatha Christie’s mysteries. Your friend prefers Tolkien’s fantasy novels. You swap recommendations, but each list still reflects just one person’s taste.
+
+In TasteBridge, you each pick five favorites. The app suggests five books based on both lists, and you vote together.
+
+Two book club members can draw up a shortlist for the whole group. A long-distance couple can share a screen on a call, choose a book and read at their own pace.
+
+::: {#contents .my-4 role="navigation" aria-label="Article contents"}
+**On this page**
+
+[Choose a book](#choose){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
+[Compare rankings](#rank){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
+[Taste Galaxy](#galaxy){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
+[Test results](#results){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
+[Google Cloud](#deployment){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
+:::
+
+## How two friends choose a book {#choose}
+
+**Share one screen in the [public app](http://34.28.165.5/a/?api=1).** Take turns adding favorites, then select **Find our shared reads**. You can vote yes, pass or leave a book undecided. **Undo** reverses the last vote and keeps the other reader’s answer.
+
+In the [1:34 walkthrough](https://tastebridge-playable-review.landenini.chatgpt.site/#walkthrough), five Christie mysteries and five Tolkien books lead to Umberto Eco’s *The Name of the Rose*. The book card shows three tags it shares with Christie’s *The Mysterious Affair at Styles* (mystery, crime and classics) and one with Tolkien’s *The Silmarillion* (classics).
+
+**Your friend votes yes on *The Name of the Rose*. How would you vote?**
+
+::: {.panel-tabset}
+
+### Interested
+
+Both friends tap **Interested**, then select **Choose this book together**. Their choice survives a refresh.
+
+### Pass
+
+It takes two yes votes to make a match. Keep looking or use **Undo** to change your vote.
+
+### Not sure
+
+Your friend has voted yes. You leave the book undecided.
+
+:::
+
+[Try both readers’ turns in one tab](https://tastebridge-playable-review.landenini.chatgpt.site/#try-demo).
+
+**Testing invitations on separate screens.** In the [six-minute demo](https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk), we used two browsers on one computer. One reader copied an invitation link, saved five favorites and closed the tab. The other opened the link later and added five more. Only *Tigana* got two yes votes. Both votes were still there after a refresh.
+
+## How TasteBridge ranks books {#rank}
+
+We grouped editions of the same book in the fantasy and mystery collections of the [Goodreads Book Graph](https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html). Our data covered 5,000 books and 499,915 interactions from 9,896 readers.
+
+The walkthrough shows our earlier model, **alternating least squares (ALS)**. It learned book profiles from ratings. We averaged the profiles of your five favorites to represent your taste.
+
+The public app now uses a [**two-tower model**](https://github.com/cathyliu0510/AC215_TasteBridge/blob/962d324e26645ce1f06f759e52495c5417a08e4b/src/models/twotower/twotower/model.py). One tower builds book profiles from descriptions, genres and past readers’ choices. The other picks out different interests in your five favorites. Each book gets a score for each reader, with closer matches carrying more weight.
+
+**Which book ranks higher for our Christie and Tolkien readers?**
+
+::: {.panel-tabset}
+
+### Balanced
+
+*The Name of the Rose* ranks ahead of *Death on the Nile*. By default, **Balance both readers** ranks each book by the lower of its two scores.
+
+### Average
+
+**Highest average match** lets a strong match for one reader offset a weaker one for the other. In our ALS example, switching to the average moves *Death on the Nile* ahead of *The Name of the Rose*.
+
+:::
+
+With the same ten favorites, the new model ranked *Harry Potter and the Sorcerer’s Stone* first under both rules.
+
+## How to read the Taste Galaxy map {#galaxy}
+
+Select **Explore the Galaxy map** from the shortlist. Blue dots mark your favorites, coral dots mark your friend’s, and numbers 1 through 5 show the recommendations in order. Tap a number to see the closest match on each shelf.
+
+The 1:34 walkthrough switches to two fantasy readers for the map. Their first suggestion, *The Dragonbone Chair*, connects to *The Tombs of Atuan* and *Ship of Magic*. Mapping book profiles in two dimensions makes distances between dots approximate.
+
+![The gold 1 marks the first suggestion for two fantasy readers.](galaxy.webp){fig-alt="Blue and coral points represent the two shelves. The Dragonbone Chair ranks first, with The Tombs of Atuan and Ship of Magic shown as its two reference books."}
+
+## What share of hidden favorites did each method find? {#results}
+
+We formed 300 simulated pairs from readers we left out of training. We showed each method five favorites per reader and hid the rest. Each method suggested ten books per pair. We measured the share of each reader’s hidden favorites it found.
+
+If a method found 30% of one reader’s hidden favorites and 10% of the other’s, the pair scored 10%. We averaged that lower percentage across all 300 pairs.
+
+In November, we retrained ALS for this test using the earlier app’s settings. The default balanced ranking recovered **2.4%** of hidden favorites, below the **3.8%** for simply picking popular books. Ranking by average match raised the ALS result to **4.3%**.
+
+The [two-tower model recovered 4.7%](https://github.com/cathyliu0510/AC215_TasteBridge/blob/962d324e26645ce1f06f759e52495c5417a08e4b/docs/ms5/twotower/acceptance-gke.json) with balanced ranking and 6.2% with average ranking.
+
+Under average ranking, recommending books that people liked together scored 7.1%. Combining that method with ALS scored 7.4%, an [inconclusive difference](https://github.com/cathyliu0510/AC215_TasteBridge/blob/d5a138a3f3e525405c5f5e54650db77f9b7742d1/docs/ms3/hybrid/README.md#goodreads-run).
+
+![Average share of hidden favorites recovered for the reader with the lower score in each pair.](evaluation.svg){fig-alt="Balanced and highest-average results respectively: popularity 3.8% and 3.8%; ALS refitted with the earlier settings 2.4% and 4.3%; refined ALS 2.7% and 5.9%; books liked together 4.2% and 7.1%; combined 3.8% and 7.4%; public two-tower model 4.7% and 6.2%."}
+
+## How we run TasteBridge on Google Cloud {#deployment}
+
+GitHub Actions tests the app and deploys it to [Kubernetes](https://github.com/cathyliu0510/AC215_TasteBridge/blob/962d324e26645ce1f06f759e52495c5417a08e4b/deploy/kubernetes/README.md) on Google Cloud. On December 6, we [scaled the recommendation service from one copy to three](https://github.com/cathyliu0510/AC215_TasteBridge/blob/df2212ade0404f5e1224e62ded24da8579792536/docs/ms5/kubernetes/scaling-record.txt), then set the target back to one. At both sizes, the service reported the same ALS model and 5,000 books.
+
+Our [training pipeline](https://github.com/cathyliu0510/AC215_TasteBridge/blob/d5a138a3f3e525405c5f5e54650db77f9b7742d1/docs/ms5/model-validation.md) saved the two-tower model to cloud storage after it cleared the 4.2% threshold for balanced ranking. On December 13, we [switched the public app to that model](https://github.com/cathyliu0510/AC215_TasteBridge/actions/runs/49169721865).

@@ -1,0 +1,65 @@
+---
+title: LandmarkersAI
+subtitle: "AI-powered guidance for historic property renovations in New York City."
+description: "Property owners and architects navigating New York City's landmark renovation approval process face complex regulations and fragmented historical records. LandmarkersAI combines machine learning and generative AI to predict likely review pathways and provide evidence-backed guidance, helping applicants make more informed decisions before submitting their renovation proposals."
+author:
+  - name: Nicholas Duan
+    github: nduan-hes
+  - name: Meghan Ziegler
+  - name: Dai-Phuong Ngo
+    github: daiphuongngo
+    linkedin: daiphuongngo
+  - name: Jussan da Silva Bahia Nascimento
+    github: JussanN
+    linkedin: jussan-nascimento-23a1028a
+categories: [LLM, RAG, Kubernetes, Machine Learning]
+image: cover.jpg
+image-alt: "A historic New York City brownstone with digital architectural overlays illustrating LandmarkersAI's AI-powered renovation review and preservation guidance."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/JussanN/ac215_LandmarkersAI
+  - text: Demo video
+    icon: play-btn
+    href: https://www.youtube.com/watch?v=ojOLMn8cLGE
+---
+
+## NYC LPC AI Agent: Making NYC Landmark Review Easier to Understand
+
+Imagine planning a renovation for a property in New York City (NYC). You want to replace old windows or modify a façade, but you are unsure how the proposal will be reviewed. Could it be handled by staff at the [New York City Landmarks Preservation Commission](https://www.nyc.gov/site/lpc/index.page) (LPC) or would it require a public Commission hearing and increase your renovation timeline from a couple weeks to several months?
+
+This is a practical question for property owners, architects, and contractors. The relevant information is publicly available, but it is difficult to navigate. LPC rules ([Title 63](https://www.nyc.gov/assets/lpc/downloads/pdf/Rules/Rules_of_the_NYC_Landmarks_Preservation_Commission.pdf)) are written in formal regulatory language, while historical permit records ([NYC Open Data](https://data.cityofnewyork.us/Housing-Development/LPC-Permit-Application-Information/dpm2-m9mq/about_data)) are stored in large datasets. The LPC explains that renovation work which meets its rules may qualify for staff-level approval, while work that does not meet the rules may require review by the full Commission at a public hearing.
+
+NYC Landmarks Preservation Commission AI Agent, available at [https://landmarkersai.com](https://landmarkersai.com), was created to make this process easier to understand. The application allows users to enter a NYC property address and describe their proposed work in everyday language. It then estimates whether the proposal is more likely to follow a Staff review pathway or require a Commission hearing. It also provides relevant LPC rules and historical permit precedents as supporting evidence, along with an interactive chat that allows users to ask follow-up questions.
+
+## From Proposal to Report
+
+A user submits a proposal to replace existing wood windows with double-hung aluminum windows at 17 King Street. After selecting “Analyze Proposal”, the application confirms the property, prepares the model inputs, generates a prediction, and searches relevant rules and historical permits.
+
+The model predicts Staff review, with an estimated 0.7% probability of a Commission hearing. Because this probability is below the model’s decision threshold, the proposal is classified as likely Staff review. This is only an estimate and does not replace the official LPC review process.
+
+In this example, the application retrieves Section 2-14 of the LPC rules, which describes when historic wood windows may be replaced with another material, including aluminum. One detail caught our attention. Did the original windows have muntins, the narrow strips that divide the glass into smaller panes?
+
+![Figure 1. NYC LPC AI Agent user workflow from proposal submission to evidence-based report.](figure-1.png){fig-alt="The NYC LPC AI Agent interface showing the workflow from renovation proposal submission to review pathway prediction and an evidence-based report."}
+
+Users can also open an interactive chat linked to the saved analysis, as shown in Figure 2. Quick Answer provides a fast response from one reviewer, while Research Council uses multiple reviewers to analyze and challenge the evidence. Both modes use the existing prediction, report, and citations without repeating the full analysis.
+
+![Figure 2. NYC LPC AI Agent interactive chat.](figure-2.png){fig-alt="The NYC LPC AI Agent interactive chat featuring Quick Answer and Research Council modes for follow-up questions."}
+
+## Technical Architecture
+
+As shown in Figure 3, the browser sends the user’s proposal to the Research Desk, which forwards it to the Orchestrator. The Orchestrator coordinates three tasks: identifying the property, predicting the review pathway, and retrieving relevant rules and historical permits. The Research Desk then displays the results.
+
+The property resolver validates the address through [NYC GeoSearch](https://geosearch.planninglabs.nyc/), an NYC Planning service, and retrieves structured property information such as the borough, block and lot, coordinates, and landmark or historic-district details.
+
+Our CatBoost classification model is registered and served through a Vertex AI prediction endpoint. The deployed model uses an approximate 3% decision threshold for Commission-hearing probability.
+
+We used retrieval-augmented generation (RAG) to search 20,000 historical permit records and 1,127 passages from the LPC rulebook. These records are indexed in ChromaDB and restored from Google Cloud Storage when the service starts. Gemini uses the retrieved evidence to generate a report with citations.
+
+The services are containerized and deployed to a two-node Google Kubernetes Engine cluster. GitHub Actions automates code-quality checks, testing, image building, and production deployment. The model-training workflow uses historical permit records, Google Cloud Storage, and Vertex AI Pipelines for data preparation, processing, training, and evaluation. A monthly GitHub Actions check retrains the Vertex model when a minimum of 500 newly eligible labeled permits, including 10 Commission cases, have accumulated, then promotes it only if its evaluation metrics pass the project’s thresholds.
+
+![Figure 3. NYC LPC AI Agent technical architecture.](figure-3.png){fig-alt="LandmarkersAI technical architecture showing the browser, Research Desk, Orchestrator, Property Resolver, Vertex AI prediction endpoint, RAG service, and supporting cloud infrastructure."}
+
+## Impact
+
+LandmarkersAI simplifies the landmark renovation planning process by bringing complex regulations, historical permit records, and review pathway predictions together into a single, accessible application. Rather than spending hours navigating scattered documents and researching previous applications, property owners and renovation professionals can quickly obtain a personalized, evidence-based assessment. This helps reduce uncertainty, supports more informed decisions, and allows applicants to better anticipate potential approval requirements and renovation timelines before submitting a proposal.

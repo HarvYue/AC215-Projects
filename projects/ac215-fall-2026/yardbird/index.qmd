@@ -1,0 +1,96 @@
+---
+title: "Yardbird"
+subtitle: "Doomscroll every Harvard event in one feed that learns what you like"
+description: "Harvard's events are scattered across dozens of websites, so students miss stuff they'd love. Yardbird puts them all in one TikTok-style feed that learns each student's taste and explains every pick, plus a chat assistant, a morning email and a WhatsApp bot."
+author:
+  - name: Daniel Wang
+    github: dwang022
+  - name: Russell Luo
+    github: llamallamapresident
+  - name: Franco Miguel Valencia
+    github: Funkey08
+  - name: Simon Kang
+    github: skangg0229
+  - name: Austin Zhang
+    github: Lexbesk
+categories: [LLM, RAG, Recommender systems, Kubernetes]
+image: cover.jpg
+image-alt: "The Yardbird logo and the headline 'Every campus event. One feed that learns you.' beside a phone showing a Discover card, with a 'Why this is recommended' box and the chat question 'any art or music events this week?'"
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/llamallamapresident/AC215_opentowork
+  - text: Demo video
+    icon: play-btn
+    href: https://www.youtube.com/watch?v=Ri-NXiMAYrU
+---
+
+## The problem: you always hear about it the day after
+
+Ever see an event you would've LOVED to go to, only after it already passed? Harvard doesn't have one events calendar. It has dozens: every school, museum, library and center posts on its own site. So the talk you would've lined up for, the workshop with free food, the museum's late night? All public, all sitting in a tab you never opened.
+
+We built **Yardbird** so you stop missing out: one feed of every campus event that learns what you're into and tells you why it picked each one.
+
+## Meet Yardbird
+
+![Discover, Chat and Catalog's map, from the running app.](tour.webp){fig-alt="Three screenshots of the Yardbird web app in dark mode. Discover shows a lecture card with a 'Why this is recommended' box listing four reasons. Chat shows the question 'any art or music events this week?' answered with two event cards. The map shows numbered pins clustered around Harvard Square and Cambridge."}
+
+Let's be honest, we all doomscroll. So **Discover** works like TikTok, Reels and Shorts: full-screen cards you scroll through one at a time. Swipe right to ♥, left for "not for me," or just keep scrolling. Congrats, you can now doomscroll campus events.
+
+Not in the mood to scroll? **Catalog** lists every event like a regular calendar, with search, filters and a map of what's happening around campus. **Chat** answers questions in plain English with real events, and **Social** shows where your friends are going.
+
+Yardbird also comes to you: a WhatsApp bot that answers questions and sends reminders, a morning email of picks, and a monthly recap like Spotify Wrapped, complete with a bird for your month.
+
+![A real conversation with the Yardbird bot on WhatsApp.](whatsapp.webp){fig-alt="A WhatsApp window with a chat named Yardbird. The student asks 'With the semester ending, any cool events about student projects/showcases coming up?' The bot replies 'Here are some upcoming events showcasing student projects.' and lists Harvard AI Demo Day, the AC297r Computational Science and Engineering Capstone Project Showcase and the AC215 Advanced Practical Data Science Digital Showcase, each with a one-line reason, a link, and I'll go, Interested and Not for me buttons. A callout points to the last one: 'Its third pick: our own AC215 showcase.'"}
+
+![The real email template and a demo student's recap.](reach.webp){fig-alt="Three phone screens. The morning email greets a demo student and shows today's picks with I'll go, Interested and Not for me buttons. Two slides from the monthly recap: 'Where you went: 17.1 km flown from event to event, over 15 places' with a map, and 'Your November bird: The Peacock. Drawn to color, stage and screen.'"}
+
+## Pecking Order: a For You page for campus events
+
+![](fyp.png){fig-alt="Diagram of how the feed learns, in three columns. What you do: loud signals are I'll go (+2), Interested (+1) and Not for me (-2); quiet signals are lingering on a card, opening the details, tapping the event's link and scrolling right past it, and a small model learns what each quiet signal is worth. What it learns: your taste for every topic, school and keyword; on day one it starts from what's popular plus your quiz picks; every swipe updates it right away and reshuffles the cards ahead; old phases fade with a 21-day half-life. What you see: each card's score is your taste plus starts soon plus people like you plus friends going; there is no run of lookalike cards, new users get something different every fifth card near the top, and each card shows why it is recommended, such as You like arts and culture events and Starts in 3 days."}
+
+Our recommender runs on the TikTok and Reels playbook: it watches what you do, not just what you tap. Hearts, RSVPs and ✕s are the loud signals. Lingering on a card, opening the details or scrolling right past are the quiet ones, and a small model learns what each one is worth. Every swipe updates your taste and reshuffles the cards ahead of you.
+
+New to Yardbird? You start with what's popular plus a quick onboarding quiz, and it figures you out from there. And every card tells you exactly why it's there.
+
+## How it works
+
+![](pipeline.png){fig-alt="Diagram of how events get into Yardbird. Top lane, finding calendars: a browser agent uses Gemini with Google Search grounding to find pages that list events and checks every link loads; it learns from every site we keep or toss and still explores 20% of the time; a crawler digs through those sites for event pages and sends new sources as a pull request on GitHub Actions. Approved sources join the list. Bottom lane, every morning: event calendars (15 Harvard calendars, and growing) flow through Read, where an LLM turns web pages into event records that must fit our schema; Tag, which sorts each event into 7 categories and 46 subcategories; Embed, which turns events into 768-number vectors for search by meaning; and Rank, where Pecking Order learns from the day's likes and passes, out to Discover, the map, Chat, email and WhatsApp. Read, Tag and Embed call Gemini on Vertex AI through our LLM gateway. Everything is stored in Postgres with pgvector, and every morning step is a Kubernetes CronJob on Google Kubernetes Engine."}
+
+First, Yardbird has to find the calendars. A browser agent uses Gemini with live Google Search to hunt down event pages, and learns from the sites we keep. A crawler then digs through those sites and sends us new sources as a pull request.
+
+Then every morning, Kubernetes jobs rebuild the calendar: an LLM turns messy web pages into event records that have to match a strict schema, through our own gateway to Gemini on Vertex AI.
+
+## Chat: the LLM understands, our code decides
+
+![](assistant.png){fig-alt="Diagram of how Chat answers 'any art or music events this week?' in four steps. 1, Plan: Gemini turns the question into a JSON plan whose dates, topics and filters must be allowed values. 2, Search: Python runs the plan over the student's feed and builds two shortlists of up to 10 events, one from Pecking Order and one from vector search, labelled E1 to E20. 3, Pick: Gemini chooses from the shortlist by handle only. 4, Check: Python tests every claim against the listing, including the host, whether it is free, the day and time, and which friends are going, and replaces any claim that fails. Notes: it can only recommend events that exist, and it still answers by keywords and taste when the model is slow or down."}
+
+LLMs are great at getting what "something fun tonight" means and kind of sketchy with facts. So the model turns your question into a plan, our code finds the events, the model picks only from that shortlist, and our code fact-checks every claim before you see it.
+
+## Shipping it
+
+![](mlops.png){fig-alt="Diagram of two release lanes. When we change the code: 1, a teammate opens a pull request; 2, gate: more than 1,500 unit, API and real-browser tests must pass, with at least 70% coverage; 3, gate: if the ranking changed, a Vertex AI pipeline checks that it still beats a one-size-fits-all feed; 4, it goes live on Kubernetes, with the old version serving until the new one is ready; 5, gate: if the site doesn't come back healthy, the release is undone. When students give new feedback, every night: 1, nothing happens unless there are new likes and passes; 2, the model retrains on 80% of the feedback; 3, gate: held-out validation, six checks on the 20% of feedback it never saw, including doing no worse than today's model; 4, it ships or today's model stays, with every version saved and one-command rollback. Below: the API grows from 1 to 4 copies as load rises, and deploys sign in with short-lived tokens instead of passwords stored in GitHub."}
+
+Yardbird runs on Google Kubernetes Engine and scales itself when traffic spikes. Every change has to pass 1,500+ automated tests before it goes live, and a retrained recommender only ships if it passes validation on held-out data it's never seen.
+
+## Results
+
+![](results.png){fig-alt="Line chart of 30 simulated days. The chance a student likes each of their top 10 cards starts near 6.5% for every method except perfect knowledge, which starts near 30%. Yardbird's personalized feed climbs to about 20% by day 5 and settles near 21.6%. The same feed for everyone settles near 12.8%, random order near 8.9%, and perfect knowledge of every taste near 28.5%."}
+
+A semester-long study doesn't fit in a semester, so we simulated students with known tastes and scored 30 days of the real recommender against them. Retrieval and Chat were tested on real events.
+
+| What we measured | Yardbird | Context |
+|------------------------|------------------------|------------------------|
+| Chance a simulated student likes each card in their top 10 | **21.6%** | 12.8% for one feed for everyone, 8.9% for random order |
+| Share of the right events in the top 6 results (33 labelled questions) | **95%**, searching by meaning | 68% for keyword search |
+| Chat questions passing every check, live with the real model | **30 of 31** | Median reply 2.5 s; the miss was a slow model call |
+
+## Less FOMO, more plans
+
+College goes fast, and most of us hear about the best stuff a day late. Yardbird turns hundreds of upcoming events from 15 calendars (and growing) into one feed that knows your taste, explains itself, and pings you before you forget. And the browser agent isn't Harvard-specific, so the next campus is one search away.
+
+So go ahead and doomscroll! This time it ends with plans.
+
+## Acknowledgments
+
+Thanks to Pavlos Protopapas, our wonderful instructor; Shivas Jayaram, our amazing teaching fellow, for guidance at every milestone; and the rest of the AC215 teaching staff. Every event comes from a public Harvard calendar, and every card links back to its source.

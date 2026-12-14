@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="440" viewBox="0 0 864 440" role="img" aria-labelledby="title desc">
+<title id="title">What share of hidden favorites did each method find?</title>
+<desc id="desc">Each row compares rankings by lower match score and by average match score. The ALS evaluation used a new fit on training readers with the earlier app’s settings.</desc>
+<rect width="864" height="440" rx="12" fill="#fffcf5"/>
+<g font-family="Arial, sans-serif" fill="#192a29">
+<text x="20" y="41" font-size="27" font-weight="bold">Hidden favorites recovered</text>
+<text x="20" y="73" font-size="19" fill="#425450">300 reader pairs · 10 suggestions per pair · lower recovery rate</text>
+<text x="20" y="125" font-size="20" font-weight="bold">Method</text>
+<text x="313" y="125" font-size="19" font-weight="bold">Balance both readers</text>
+<text x="590" y="125" font-size="19" font-weight="bold">Highest average match</text>
+<path d="M20 140H843" stroke="#bac7bc"/>
+<text x="20" y="173" font-size="20">Most popular books</text>
+<rect x="313" y="158" width="177" height="16" rx="3" fill="#e6e9e2"/><rect x="313" y="158" width="84.08" height="16" rx="3" fill="#2d6553"/><text x="499" y="173" font-size="19" font-weight="bold">3.8%</text>
+<rect x="590" y="158" width="177" height="16" rx="3" fill="#e6e9e2"/><rect x="590" y="158" width="84.08" height="16" rx="3" fill="#526e95"/><text x="776" y="173" font-size="19" font-weight="bold">3.8%</text>
+<text x="20" y="219" font-size="20">ALS (earlier settings)</text>
+<rect x="313" y="204" width="177" height="16" rx="3" fill="#e6e9e2"/><rect x="313" y="204" width="53.10" height="16" rx="3" fill="#2d6553"/><text x="499" y="219" font-size="19" font-weight="bold">2.4%</text>
+<rect x="590" y="204" width="177" height="16" rx="3" fill="#e6e9e2"/><rect x="590" y="204" width="95.14" height="16" rx="3" fill="#526e95"/><text x="776" y="219" font-size="19" font-weight="bold">4.3%</text>
+<text x="20" y="265" font-size="20">Refined ALS</text>
+<rect x="313" y="250" width="177" height="16" rx="3" fill="#e6e9e2"/><rect x="313" y="250" width="59.74" height="16" rx="3" fill="#2d6553"/><text x="499" y="265" font-size="19" font-weight="bold">2.7%</text>
+<rect x="590" y="250" width="177" height="16" rx="3" fill="#e6e9e2"/><rect x="590" y="250" width="130.54" height="16" rx="3" fill="#526e95"/><text x="776" y="265" font-size="19" font-weight="bold">5.9%</text>
+<text x="20" y="311" font-size="20">Books liked together</text>
+<rect x="313" y="296" width="177" height="16" rx="3" fill="#e6e9e2"/><rect x="313" y="296" width="92.92" height="16" rx="3" fill="#2d6553"/><text x="499" y="311" font-size="19" font-weight="bold">4.2%</text>
+<rect x="590" y="296" width="177" height="16" rx="3" fill="#e6e9e2"/><rect x="590" y="296" width="157.09" height="16" rx="3" fill="#526e95"/><text x="776" y="311" font-size="19" font-weight="bold">7.1%</text>
+<text x="20" y="357" font-size="20">Books liked together + ALS</text>
+<rect x="313" y="342" width="177" height="16" rx="3" fill="#e6e9e2"/><rect x="313" y="342" width="84.08" height="16" rx="3" fill="#2d6553"/><text x="499" y="357" font-size="19" font-weight="bold">3.8%</text>
+<rect x="590" y="342" width="177" height="16" rx="3" fill="#e6e9e2"/><rect x="590" y="342" width="163.72" height="16" rx="3" fill="#526e95"/><text x="776" y="357" font-size="19" font-weight="bold">7.4%</text>
+<text x="20" y="403" font-size="20">Two-tower (public app)</text>
+<rect x="313" y="388" width="177" height="16" rx="3" fill="#e6e9e2"/><rect x="313" y="388" width="103.99" height="16" rx="3" fill="#2d6553"/><text x="499" y="403" font-size="19" font-weight="bold">4.7%</text>
+<rect x="590" y="388" width="177" height="16" rx="3" fill="#e6e9e2"/><rect x="590" y="388" width="137.18" height="16" rx="3" fill="#526e95"/><text x="776" y="403" font-size="19" font-weight="bold">6.2%</text>
+</g></svg>

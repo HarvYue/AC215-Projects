@@ -1,0 +1,74 @@
+---
+title: "Mirror"
+subtitle: "A check-in companion for the days between therapy sessions, with a view for the clinician."
+description: >-
+  Mirror gives people in therapy a calm place to check in between sessions, sends them to a crisis
+  line when it matters, and gives their clinician a short, private summary of the week.
+author:
+  - name: Mostafa Galal
+    github: MGalal07
+  - name: Owen Chong
+    github: peggiethepegasus
+  - name: Julie Lander
+    github: missjulieusa
+categories: [LLM, Computer vision, Kubernetes]
+image: cover.jpg
+image-alt: "Mirror's check-in screen: a chat that says 'Hi, I'm glad you're here. Take your time.', with a blurred camera preview and an expression estimate beside it."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/mirror-ac215/AC215_Mirror
+  - text: Demo video
+    icon: play-btn
+    href: https://youtu.be/800NiD84Ao8
+---
+
+## The problem
+
+If you see a therapist, you probably get about one hour a week with them. The other 167 hours are where life happens, and your therapist sees almost none of it. By the next session, a hard Wednesday night has become a vague memory.
+
+Mirror is our attempt to help with those hours in between. It is not a therapist, and it does not diagnose anything. It is a place to check in, feel listened to, and leave a short note that your therapist can use.
+
+## What Mirror does
+
+Mirror has two sides.
+
+**For the patient,** it is a simple chat. You write about your day, and Mirror answers briefly and calmly, starting from what you actually said rather than a stock phrase. If you choose to, you can turn on your camera, and Mirror makes a rough guess at your facial expression, for example whether you look tense or relaxed. We treat that guess with care, because a face is not a feeling. Mirror only uses it when it stays steady for a few seconds, it never tells you what you "really" feel, and your video is never stored.
+
+**For the clinician,** there is a separate dashboard. They see only their own patients: a summary of how each week went, and a short list of moments when a person may need to reach out. They never see the chats themselves or any video.
+
+![When a message sounds like a crisis, Mirror stops the chat and shows the 988 line and emergency services. The camera preview is blurred here.](crisis.jpg){fig-alt="Mirror's crisis screen: a message 'You don't have to go through this alone' with links to the 988 Suicide and Crisis Lifeline and to emergency services."}
+
+## Safety comes first
+
+Every message is checked for signs of a crisis before the AI writes a reply. If someone writes something like "I don't want to be alive anymore", Mirror does not try to handle it alone. It shows the 988 Suicide and Crisis Lifeline straight away and flags the moment for the clinician.
+
+The check also has to avoid false alarms: "This commute is killing me" is just a bad day. We keep a list of real example sentences, some that are a crisis and some that are not, and every change to Mirror has to get all of them right.
+
+It is not perfect. While testing, we typed "I just wanna jump from the window", and Mirror missed it. We added that sentence to the list and fixed the check the same day. That is the rule we follow: every miss becomes a test, so the same mistake can't quietly come back.
+
+## Fair to every face
+
+We wanted to know who the camera feature actually works for, so we tested it on a public set of photos balanced by age, gender and skin tone. The result was uncomfortable. The first face detector we used found a face in only about half of the photos, and it failed much more often for Black faces. Those patients would simply have gotten less from Mirror.
+
+We replaced the detector. It now finds 91% of faces, and the gap between groups shrank from 21 points to 5. Some gaps remain, mostly for older faces, and we documented them openly instead of hiding them.
+
+![The clinician's view of one patient: two crisis moments waiting for a human check-in.](clinician.jpg){fig-alt="Clinician dashboard for a demo patient showing two review items: crisis resources were shown, a human check-in is recommended."}
+
+## How it is built
+
+Mirror is a few small parts working together: the website, a central service that runs the safety check and passes each message along, a model that reads facial expressions, and an open-source language model that writes the replies. Everything runs on Google Cloud. One command builds the whole setup, and one command takes it down, so we only pay while it is in use. Every change is tested automatically before it can go live.
+
+To see whether it holds up, we had five people chat at the same time with their cameras on for eight minutes, while we added and removed computing power in the background. Not a single chat message failed, and replies started in under a second.
+
+## What we learned
+
+1. **Safety is never finished.** Tests catch the problems you thought of. Real use finds the rest, so every miss should become a new test.
+2. **Check who your model works for.** On average, our camera feature looked fine. Underneath, it was unfair, and we only found out because we measured it.
+3. **The cloud isn't always there.** On launch day, the GPUs we planned to use were not available anywhere in the US. Because our setup is written as code, switching to a different GPU took one setting.
+
+## Acknowledgments
+
+Thanks to Pavlos Protopapas and the AC215 teaching staff, and especially to Patrick for his feedback all semester.
+
+*Mirror is a course prototype, not a medical product. If you are in crisis in the US, call or text 988.*

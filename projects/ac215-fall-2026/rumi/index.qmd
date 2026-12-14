@@ -1,0 +1,89 @@
+---
+title: "Rumi"
+subtitle: "Today’s hottest signals, without the clutter, picked for you."
+description: "Hundreds of machine learning papers appear on arXiv every day. Rumi places each day's papers and each researcher on one similarity map, and gives every researcher a front page of the papers closest to their work."
+author:
+  - name: Alexandre Bismuth
+    github: alexandre-bismuth
+  - name: Jackson Isidor
+    github: jacksonisidor
+  - name: Rachel Wang
+    github: rachw0414
+  - name: Iris Wu
+    github: iris-wuu
+categories: [LLM, RAG, Vector search, Kubernetes]
+image: cover.jpg
+image-alt: "A student typing on his laptop at a table, with the words The life of a good (and busy) student and the Rumi logo."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/alexandre-bismuth/AC215_Rumi
+  - text: Demo video
+    icon: play-btn
+    href: https://youtu.be/lEwjihS3ShY
+  - text: Try Rumi
+    icon: globe
+    href: https://getrumi.me
+---
+
+In 2026, researchers face a new challenge: filtering the noise. In five arXiv categories related to machine learning, about 500 new papers appear every day; on December 9th there were 557. Literature reviews and exploratory reading are drowning in them, and related work gets harder to find. Our time and energy doesn't scale like the number of publications, which creates a paradox: the more there is to read, the less we read and learn. So we cope in other ways: a few accounts we follow on X, Slack channels where people relay interesting papers, or informal discussions. This is far from ideal, and it favors the papers with the loudest titles rather than those of the highest quality or relevance.
+
+Based on the famous quote credited to the Persian poet Rumi, "The art of knowing is knowing what to ignore," we built a tool that knows you, knows all of the latest research publications as well as what has been said about them, so that it can do the ignoring for you.
+
+## A researcher-centered platform
+
+Rumi is built around quality and ease of use. You sign in with Google or GitHub in two clicks. Setting up your profile then takes about a minute: if you like, connect your GitHub repositories, Notion workspace, Obsidian folder, Slack channels or Semantic Scholar profile. You can also upload any file and describe your research and interests in a few sentences.
+
+![Setting up your profile: documents, accounts and a few sentences](app-onboarding.png){fig-alt="Setting up your profile: documents, accounts and a few sentences"}
+
+## The daily feed
+
+Every morning, Rumi shows you a front page:
+
+- **The papers that fit your work,** each with a one-line headline, a short summary, and the reason it is there.
+- **What people are saying,** when a paper is being discussed on Hacker News.
+- **A chat on every paper,** to ask what it means for your own research.
+
+A thumbs up or down on any paper changes what Rumi picks for you from the next morning on. Twice a week, on Mondays and Fridays, Rumi also emails you the best of what arrived since the last email, so you stay on top of new research even in a busy week.
+
+![A front page on getrumi.me](app-home.jpg){fig-alt="A front page on getrumi.me"}
+
+![Asking a paper's chat how it relates to your own research](app-chat.png){fig-alt="Asking a paper's chat how it relates to your own research"}
+
+## How it works
+
+![arXiv, the map of the day's research, and one front page per researcher](1-how-rumi-works.png){fig-alt="arXiv, the map of the day's research, and one front page per researcher"}
+
+**Rumi creates a map of the latest research.** Every morning, Rumi downloads the day's new papers from arXiv, cuts each one into chunks, and places every chunk on a similarity-based map. Rumi then places researchers on that map, given their personal context. In the end, a user's front page displays the papers closest to their work. Every vote moves their location on the map towards the papers they like.
+
+![The morning run](2-morning-run.png){fig-alt="The morning run"}
+
+**The map is rebuilt every morning.** At 8:03, Cloud Scheduler starts a chain of jobs on Google Cloud: download, convert, embed, store. Converting PDFs is the first step, so we parallelize it across four machines.
+
+![Rumi on Google Cloud](3-on-google-cloud.png){fig-alt="Rumi on Google Cloud"}
+
+**App walkthrough.** The website and its API run on a Kubernetes cluster, which adds copies of the API, up to six, when the load grows. The API reads the map from Postgres, places new profiles with the same GPU model, and asks Gemini for headlines, summaries and chat answers. GitHub Actions tests every change and deploys it once merged, and a retrained model replaces the current one only if it does better on researchers it never saw. A dashboard and eleven alerts tell us when something breaks.
+
+## Results
+
+We report statistics on our platform's speed and cost.
+
+| What we measured | Result |
+|---|---|
+| Ranking score on held-out researchers | 0.857 NDCG@5 (random: 0.684) |
+| Semantic search across 800 papers | 0.17 s and $0.00004 per request |
+| Gemini reading all 800 abstracts | 35 s and $0.35 per request |
+| Load test, 20 users at once | front page median latency 0.10 s; 0 failures in 1,311 requests |
+| Morning cloud run | ≈ 60 minutes |
+
+## What we learned
+
+- **In-context search is as good as RAG, but more expensive.** Gemini reading every abstract ranked no better than one vector search, at about 9,000 times the cost.
+- **Monitoring is crucial.** Production errors are frequent: arXiv rate limits, a 1,099-paper day timing out, cancelled database queries, and no GPU for retraining. Each one emails us an alert, which helps us find the root cause and fix it durably.
+- **Build a platform that scales.** Kubernetes runs 2 to 6 copies of our API as load changes; 30,000 test requests scaled it to 6 in 52 seconds. The morning run splits its slowest step over four machines.
+
+## The impact
+
+Rumi turns an hour of scrolling into a few minutes of reading. A PhD student gets the three papers that touch their thesis this week. A busy researcher walks into a meeting able to say, "Have you seen this? It looks like it applies to what we are doing."
+
+Try it at **https://getrumi.me**: sign in, take a minute to connect your work, and read tomorrow's research without the fear of missing out.
