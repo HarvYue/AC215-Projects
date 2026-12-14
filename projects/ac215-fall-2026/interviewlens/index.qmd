@@ -4,7 +4,7 @@
 title: "InterviewLens"
 subtitle: "An Interactive Interview Coach"
 # Two or three sentences. This text appears on your project card.
-description: "Practising interviews alone makes it hard to know what to improve. InterviewLens gives feedback on answer content, speech, and eye contact, then suggests one focused goal for the next attempt."
+description: "Practicing interviews alone makes it hard to know what to improve. InterviewLens gives feedback on answer content, speech, and eye contact, then suggests one focused goal for the next attempt."
 # One entry per teammate. github and linkedin are optional; delete a line you do not want.
 #   github: your GitHub username
 #   linkedin: the part of your profile address after linkedin.com/in/
@@ -58,35 +58,35 @@ As students navigating the job market ourselves, we wanted a coaching tool that 
 
 ![InterviewLens in three steps: record an answer, read the notes, and try again with a goal for improvement.](app-overview.png){fig-alt="Three numbered panels from the app. Record: a question in large type above a recording area with think-time and live-hint options. Notes: a 'keep this' highlight followed by a table of short notes with scores for content, pace, filler words, and eye contact. Try again: two exercise cards, each with one goal for the next attempt."}
 
-We built InterviewLens to help job seekers turn practice into specific improvements. Upload a resume and job description, answer a relevant question, and receive feedback on content, delivery and eye contact. Then choose one or two concrete goals and try again, giving you a chance to apply that feedback. 
+We built InterviewLens to help job seekers turn practice into specific improvements. Upload a resume and job description, answer a relevant question, and receive feedback on content, delivery, and eye contact. Then choose one or two concrete goals and try again, giving you a chance to apply that feedback. 
 
 Each retry is compared with your previous attempt, so you can see whether you've made progress on your goals, such as slowing down or using fewer fillers. Feedback also points to the relevant transcript passage and timestamp, letting you revisit the moment and decide whether the suggestion makes sense.
 
 ## Data
 
-Our question bank contains 1,000 human-written questions from UC Berkeley, Beatview, and Division50, covering 81 roles. We also mapped 15 questions each for Microsoft, Amazon and Google to their public hiring competencies. The bank is versioned with file hashes. These collections remain copyrighted, so  we link each question to its source and have requested permission via email  for our non-commercial course project.
+Our question bank contains 1,000 human-written questions from UC Berkeley, Beatview, and Division50, covering 81 roles. We also mapped 15 questions each for Microsoft, Amazon, and Google to their public hiring competencies. The bank is versioned with file hashes. These collections remain copyrighted, so  we link each question to its source and have requested permission via email for our project.
 
-For delivery evaluation, we manually labelled five clips from four speakers, marking 21 fillers, 45 pauses and 25 technical terms. For eye contact, seven consenting participants recorded camera gaze, screen corners and reading from notes or a screen. We checked labels against the videos, producing 23 clips and 12,490 labelled frames.
+For delivery evaluation, we manually labelled five clips from four speakers, marking 21 fillers, 45 pauses, and 25 technical terms. For eye contact, seven consenting participants recorded camera gaze, screen corners, and reading from notes or a screen. We checked labels against the videos, producing 23 clips and 12,490 labelled frames.
 
-Recordings are versioned with DVC in cloud storage. Gaze models train on extracted face measurements using MediaPipe Face Landmarker, with each run recording the data hash and code version.
+Recordings are versioned with DVC in cloud storage. Gaze models are trained on extracted face measurements using MediaPipe Face Landmarker, with each run recording the data hash and code version.
 
 
 ## Approach
 
-We use RAG to retrieve questions by embedding similarity, then Gemini reranks them using the resume and job description. After the user answers, Gemini grades the transcript on a STAR-based rubric on seven dimensions. We discard supporting quotes that do not appear verbatim in the transcript, allowing users to check the evidence behind their feedback.
+We use RAG to retrieve questions by embedding similarity, then Gemini reranks them using the resume and job description. After the user answers, Gemini grades the transcript on a STAR-based rubric on seven dimensions. We discard supporting quotes that do not appear verbatim in the transcript.
 
-We use Whisper base through WhisperX for transcription, wav2vec2 for forced alignment, and Praat for pitch and loudness. These outputs support feedback on pace, pauses and fillers.
+We use Whisper base through WhisperX for transcription, wav2vec2 to align words with precise timestamps, and Praat for pitch and loudness. These outputs support feedback on speaking pace, pauses, and fillers.
 
-Our obstacle was that Whisper silently removed the fillers we wanted to count. Prompting it with "um" and "uh" examples increased detection from zero to 13 of 21 labelled fillers. We retained `base` because `small.en` detected half as many fillers and ran 1.6 times slower, despite having slightly better transcription accuracy.
+One obstacle was that Whisper silently removed the fillers we wanted to count. Prompting it with "um" and "uh" examples increased detection from zero to 13 of 21 labelled fillers. We retained `base` because `small.en` detected half as many fillers and ran 1.6 times slower, despite having slightly better transcription accuracy.
 
 The live app counts a frame as eye contact when MediaPipe's gaze estimate is within 12$^\circ$ sideways and 15$^\circ$ vertically of the camera, but this  often mistakes reading for eye contact. We trained logistic regression classifiers on several feature sets, including eye openness, and evaluated them using leave-one-person-out cross-validation across seven participants.
-The strongest classifier recognized reading off a script better, but generated too many false look-away warnings. It therefore runs in shadow mode while the threshold continues to provide user feedback.
+The strongest classifier recognized reading off a script better, but created too many false look-away warnings. It therefore runs in shadow mode in the background while the threshold continues to provide user feedback.
 
 ![The best classifier recognizes reading far more often than the angle threshold, but its false warnings are eleven times our release limit.](eye-contact-tradeoff.png){fig-alt="Two bar charts comparing the angle threshold with the trained classifier. Reading from notes recognized as looking away: 17% for the threshold, 98% for the classifier. False look-away warnings per minute of eye contact: 0 for the threshold, 2.2 for the classifier, against a release limit of 0.2."}
 
 ## System architecture
 
-The browser records the answer and runs the live eye-contact hint on the user's device, so no video is uploaded until they press Analyze. The speech and visual services then process it in parallel, then content service grades the transcript. If one service fails, the others still return notes.
+The browser records the answer and runs the live eye-contact hint on the user's device, so the video is not uploaded until they press **Analyze**. The speech and visual services process it in parallel, then content service grades the transcript. If one service fails, the others still return notes.
 
 Five containerized services run on Google Kubernetes Engine, alongside Postgres for saved answers and progress and ChromaDB for the question bank. GitHub Actions handles CI/CD, running tests, building images and deploying changes merged into the main branch.
 
@@ -125,27 +125,31 @@ Use the arrows to step through the screens and explore InterviewLens.
     </div>
     <div class="carousel-item">
       <img src="app-2-record.png" alt="The Record page: the question in large type above a recording area, with think-time, live-hint, hide-video and audio-only options." style="display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#FDFCF7;">
-      <p style="text-align:center;margin:.6rem 0 0;">Record: one question, at your own pace</p>
+      <p style="text-align:center;margin:.6rem 0 0;">Record: one question, at your own pace. Optionally adjust session settings.</p>
     </div>
     <div class="carousel-item">
       <img src="app-3-notes.png" alt="The Results page: a 'keep this' highlight, a table of short notes with scores, and a column of recommended next steps." style="display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#FDFCF7;">
-      <p style="text-align:center;margin:.6rem 0 0;">Notes: what to keep, what to work on</p>
+      <p style="text-align:center;margin:.6rem 0 0;">Feedback: what to keep, what to work on</p>
     </div>
     <div class="carousel-item">
       <img src="app-4-try-again.png" alt="An exercise window for re-answering the same question, with one goal and a short list of tips beside the recording area." style="display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#FDFCF7;">
-      <p style="text-align:center;margin:.6rem 0 0;">Try again: one small goal</p>
+      <p style="text-align:center;margin:.6rem 0 0;">Try again: pick a small goal to improve</p>
     </div>
     <div class="carousel-item">
       <img src="app-5-speech.png" alt="Speech details: answer length, speaking rate, fillers and pauses, and a chart of pace across the answer with the easy-to-follow range shaded." style="display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#FDFCF7;">
-      <p style="text-align:center;margin:.6rem 0 0;">Speech: pace, fillers and pauses</p>
+      <p style="text-align:center;margin:.6rem 0 0;">Delivery: see your performance on speaking pace, fillers, and pauses</p>
+    </div>
+    <div class="carousel-item">
+      <img src="app-8-transcript.png" alt="The timestamped review of an answer: a timeline marking filler words and long pauses, a list of 10 moments with their times, and below it the transcript with the filler words highlighted." style="display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#FDFCF7;">
+      <p style="text-align:center;margin:.6rem 0 0;">Review: revisit your answer, with feedback marked by video timestamps and in the transcript</p>
     </div>
     <div class="carousel-item">
       <img src="app-6-eye-contact.png" alt="Eye-contact details: share of time looking at the camera, face visibility, head pose, and a timeline with one bar per two seconds." style="display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#FDFCF7;">
-      <p style="text-align:center;margin:.6rem 0 0;">Eye contact across the answer</p>
+      <p style="text-align:center;margin:.6rem 0 0;">See eye contact metrics across the answer</p>
     </div>
     <div class="carousel-item">
-      <img src="app-7-progress.png" alt="The Progress page: five small charts of content score, speaking rate, fillers per minute, long pauses and eye contact across six saved answers, with the ideal speaking-rate range shaded." style="display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#FDFCF7;">
-      <p style="text-align:center;margin:.6rem 0 0;">Progress: each skill across your saved answers (example data)</p>
+      <img src="app-7-progress.png" alt="The Progress page: five small charts of content score, speaking rate, fillers per minute, long pauses, and eye contact across six saved answers, with the ideal speaking-rate range shaded." style="display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#FDFCF7;">
+      <p style="text-align:center;margin:.6rem 0 0;">Progress: see your progress on each aspect across your answers (example data)</p>
     </div>
   </div>
   <button class="carousel-control-prev" type="button" data-bs-target="#app-slides" data-bs-slide="prev" style="width:8%;">
@@ -163,7 +167,7 @@ Use the arrows to step through the screens and explore InterviewLens.
 - **Measure what your users need.** A more accurate transcript was worse for us because it removed the filler words we coach on.
 - **Set release criteria before comparing models.** Our most accurate eye-contact model raised too many false alarms to deploy.
 - **Give users one thing to do next.** A single goal is more useful than a page of scores.
-- **Have thoughtful design for accessibility and fairness.** Seven participants cannot represent the range of glasses, eye conditions and gaze habits users bring. We therefore keep eye-contact feedback optional.
+- **Have thoughtful design for accessibility and fairness.** For example, seven participants cannot represent the range of glasses, eye conditions, and gaze habits users bring. We therefore keep eye-contact feedback optional.
 
 ## Acknowledgments
 
