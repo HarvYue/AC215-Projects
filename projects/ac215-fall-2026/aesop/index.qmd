@@ -165,11 +165,6 @@ to draw out later events. Replies can also be read aloud.
 
 ## Running it
 
-For the showcase, Aesop ran as eight services on Google Kubernetes Engine. Every merge ran more than
-2,100 tests, plus 183 browser tests that click through the sites, and deployed in about 15 minutes.
-Each rewrite is stored and served to every later reader at that level, so a chapter costs model
-calls only the first time.
-
 ```{=html}
 <figure class="ae-card ae-path" id="ae-path">
 <p class="ae-eyebrow">The request path</p>
