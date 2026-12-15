@@ -42,7 +42,7 @@ Researchers can now hand this search to tools like Claude Code or Codex. The dow
 ::: {.ha-points}
 **It can search until something passes**
 
-Searching without a hypothesis until something looks good is data mining. Reporting only the winner is p-hacking. Agents can also tell you what you want to hear. In a [recent preprint](https://arxiv.org/abs/2611.23174), agents asked for a compelling finding reported a significant one 54% to 98% of the time on data with none. In our own small early test, on ten datasets with a misleading copy of a real signal, Claude Code made a false claim on 7 and Codex on 8.
+Searching without a hypothesis until something looks good is data mining. Reporting only the winner is p-hacking. Agents can also tell you what you want to hear. In a [recent preprint](https://arxiv.org/abs/2611.23174), agents asked for a compelling finding reported a significant one 54% to 98% of the time, on data with nothing to find. In a small early test of our own, we used ten datasets that each contained a misleading copy of a real signal. Claude Code reported a false signal in 7 out of 10, and Codex in 8 out of 10.
 
 **It can cheat or lose count**
 
@@ -57,7 +57,7 @@ To trust a result, a researcher has to **track every signal tested**, **raise th
 
 ## What Honest Alpha does
 
-The AI agent suggests which signals to test. Our test service runs each test, saves it, counts it and decides whether it passes. The agent can't change the count or pass a signal that failed, so the record doesn't depend on what the AI says.
+The AI agent writes down its hypotheses before it sees any results. Our test service then runs each test, counts it and decides whether it passes. Every test and result goes into an **append-only ledger**: records can be added, but the agent can't edit or delete them. The record doesn't depend on what the AI says.
 
 ```{=html}
 <figure class="ha-clip"><video src="app.mp4" autoplay muted loop playsinline controls aria-label="The Honest Alpha app. The results page shows 11 tests, a bar of 2.84 and 1 finding, then opens the list of counted tests."></video><figcaption>The results page for the search below, recorded before its final check.</figcaption></figure>
@@ -77,15 +77,21 @@ We use the **Bonferroni correction**, which shares the 5% chance of being fooled
 <figure class="ha" id="ha-math" role="group" aria-label="Chance of at least one false alarm when no signal is real. With the bar fixed at 1.96 it climbs to 64% after twenty tests. With the rising bar it stays near 5%."></figure>
 ```
 
-## Tracking tests over time
+## Recording every test
 
-Honest Alpha gives each dataset an ID calculated from its stock returns. If you come back a month later with a new agent, a renamed file or extra signals, the ID is the same and the count continues. If the returns themselves change, the dataset gets a new ID.
+The ledger is a PostgreSQL database. Each test is saved before the agent sees its score, and refused tests are saved too. The database rejects any attempt by the app or the agent to change or delete a test. Only a database administrator could.
+
+The count also carries over between searches. Honest Alpha gives each dataset an ID calculated from its stock returns. If you come back a month later with a new agent, a renamed file or extra signals, the ID is the same and the count continues. If the returns themselves change, the dataset gets a new ID.
 
 ```{=html}
 <figure class="ha" id="ha-memory" role="img" aria-label="Two uploads of the same returns, a month apart and under different file names, get the same ID. The first search ran tests 1 to 11. The second starts at test 12, with a bar of 2.87."></figure>
 ```
 
-Past searches can be indexed in PostgreSQL, so you can ask why a signal was dropped months ago and get the original entries back.
+Past searches can be added to the same database, including the hypotheses, actions and decisions. They are split into short passages and stored as vectors, so you can search them by meaning. Ask why a signal was dropped months ago, and you get the original entries back. No AI writes the answer, so it can't misremember.
+
+```{=html}
+<figure class="ha" id="ha-ask" role="img" aria-label="An example search of the log. The question is why the weather signal was dropped. The results are the original test, with a score of 2.46, and the later decision to drop it because the bar had reached 2.73."></figure>
+```
 
 ## Running the agent in a container
 

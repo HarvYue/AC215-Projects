@@ -51,7 +51,7 @@
     btn.onclick = () => set(!on); r.oninput = () => { set(false); k = +r.value; show(); };
   }
   // 4b. Containers and the connections each one may open
-  { const el = $('#ha-pods'), C = [['Web app', 'Uploads, results and the final check', [['Test service', 1], ['Database', 1]]], ['AI agent', 'Picks signals and plans tests', [['Test service', 1], ['Database', 0], ['Web app', 0]]], ['Test service', 'Runs and counts every test', [['Database', 1]]], ['Database', 'Keeps the record in PostgreSQL', []]];
+  { const el = $('#ha-pods'), C = [['Web app', 'Uploads, results and the final check', [['Test service', 1], ['Database', 1]]], ['AI agent', 'Picks signals and plans tests', [['Test service', 1], ['Database', 0], ['Web app', 0]]], ['Test service', 'Runs and counts every test', [['Database', 1]]], ['Database', 'Append-only ledger in PostgreSQL', []]];
     el.innerHTML = `<p class="h">Four containers, and the agent can reach one</p><p class="s">Connections each container may open inside our system</p><div class="pods"><span class="k8">Kubernetes</span>${C.map(([n, d, l], i) => `<div class="pod${i == 1 ? ' ag' : ''}"><b>${n}</b><p>${d}</p><ul>${l.map(([x, ok]) => `<li class="${ok ? 'y' : 'n'}"><span>${ok ? '✓' : '✕'}</span>${x}</li>`).join('') || '<li class="z">Opens none</li>'}</ul></div>`).join('')}</div>`;
     once(el, () => all('li', el).forEach((x, k) => setTimeout(() => x.classList.add('on'), still ? 0 : 250 + k * 260)));
   }
@@ -61,6 +61,12 @@
       <div class="ups">${up('First search', 'winter-retail.csv', 'Agent 1, 11 tests')}${up('A month later', 'retail_v2.csv', 'Agent 2, two extra signals')}</div><div class="idb"><span>Both match ID</span><b>7f3a-c21e</b></div>
       <div class="mem"><div class="bl">${Array.from({ length: 11 }, (_, i) => q(i + 1)).join('')}</div><div class="bl new">${q(12)}</div></div><div class="lbl" style="margin:9px 0 0"><span>First search ends with a bar of 2.84</span><b>Next test needs 2.87</b></div><p class="f">An illustration. The ID is a hash of each company, month and return.</p>`;
     once(el, () => all('.mem i', el).forEach((i, k) => setTimeout(() => i.classList.add('on'), still ? 0 : k * 130 + (k == 11 ? 700 : 0))));
+  }
+  // 5a. Asking the log
+  { const el = $('#ha-ask'), Q = 'Why did we drop the weather signal?', R = [['Test 1', 'warm_exposure scored 2.46. The bar was 1.96.'], ['Decision', 'After 8 tests the bar is 2.73. Dropped warm_exposure. Kept inventory_risk.']];
+    el.innerHTML = `<p class="h">Ask about a search from months ago</p><p class="s">The log answers with what was recorded at the time</p><div class="ask"><span></span><i></i></div><div class="hits">${R.map(([k, t]) => `<div><b>${k}</b><p>${t}</p></div>`).join('')}</div><p class="f">An illustration based on the demo search.</p>`;
+    const s = $('.ask span', el), h = all('.hits > div', el), done = () => { s.textContent = Q; h.forEach(x => x.classList.add('on')); };
+    if (still) done(); else { let k = 0; play(el, () => { if (k == 0) h.forEach(x => x.classList.remove('on')); if (k <= Q.length) { s.textContent = Q.slice(0, k++); return k > Q.length ? 600 : 45; } const j = k++ - Q.length - 1; if (j < h.length) { h[j].classList.add('on'); return j ? 6000 : 800; } k = 0; return 60; }); }
   }
   // 5b. How the test data was built
   { const el = $('#ha-data'), C = [['Real predictors', 'Published company characteristics, US stocks, 1990 to 2019'], ['Simulated returns', 'Shuffled between companies each month, so no real link is left'], ['Planted signals', 'Effects of known strength, added to 160 of the datasets'], ['Sealed answers', 'The answer key stays hidden until the search is finished']], M = [['Nothing to find', 120, '#cfc4a6', '#111'], ['One signal', 120, '#2f5cff', '#fff'], ['Signal and a lookalike', 40, '#111', '#fff']];
