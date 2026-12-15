@@ -23,7 +23,7 @@ other-links:
   #   icon: play-btn
   #   href: (the video's public link)
 css: aesop.css
-resources: [aesop.js, aesop-data.js]
+resources: [aesop.js, aesop-data.js, aesop-galaxy.js]
 ---
 
 Anyone who has learned a language knows the gap. Adult novels are too hard: you reach for the
@@ -58,6 +58,16 @@ Click any word to see how hard it is and an explanation that fits its sentence. 
 want to keep, and they come back later as flashcards. If you lose the thread, ask the book a
 question. It answers only from the pages you have read, so it never spoils the ending. You can
 even talk to the characters, who know only what they knew at your point in the story.
+
+```{=html}
+<figure class="ae-card ae-dark ae-galaxy" id="ae-galaxy">
+<p class="ae-eyebrow">How Ask finds passages</p>
+<p class="ae-title">Pride and Prejudice as Ask sees it</p>
+<div class="ae-js"></div>
+<noscript><p>Ask splits the book into 362 passages and turns each into a vector. Close vectors mean close meanings, and Ask only searches the chapters you have read.</p></noscript>
+<figcaption>Each star is one of the 362 passages Ask searches, placed by its embedding (768 numbers from Gemini, laid out in 3D with UMAP). Stars close together are close in meaning. Chapters you have not read stay dark, and Ask never searches them. It also ranks passages by chapter summaries and by exact words and names, which this picture leaves out. Drag to turn it.</figcaption>
+</figure>
+```
 
 ![Talking to Mrs. Bennet, who knows only what has happened up to Chapter I.](characters.png){.lightbox fig-alt="Screenshot of a chapter with a chat panel open on the right. The panel is headed Mrs. Bennet, marked AI, and says she knows only what has happened up to where the reader is, Chapter I. The reader asks: Good morning, Mrs. Bennet! Is there any news? She answers that a young gentleman of four or five thousand a year, a Mr. Bingley from the north of England, has taken Netherfield, and asks whether that is not wonderful for her girls."}
 
@@ -185,5 +195,6 @@ could make graded editions of its own books.
 
 ```{=html}
 <script src="aesop-data.js" defer></script>
+<script src="aesop-galaxy.js" defer></script>
 <script src="aesop.js" defer></script>
 ```
