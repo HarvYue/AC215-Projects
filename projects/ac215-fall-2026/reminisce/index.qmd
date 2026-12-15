@@ -39,7 +39,7 @@ Relatives upload photos with a few sentences or a voice note about each. Later, 
 
 ![A session with the Yoons. Their photos are AI-generated.](session.png){fig-alt="A photo of people at a train station kiosk beside the prompt: Take a look at this photo. What comes to mind? The first hint is open and says: This was at the train station in Daegu, South Korea. Two more hints are still hidden."}
 
-Afterwards the relative records whether the person remembered on their own, with a hint, or not that day. Over time the family sees which memories come easily. Reminisce isn't a medical device and doesn't diagnose anything.
+Afterward the relative records whether the person remembered on their own, with a hint, or not that day. Over time the family sees which memories come easily. Reminisce isn't a medical device and doesn't diagnose anything.
 
 ## Checking what the AI says
 
@@ -73,7 +73,7 @@ Most memories were recent, which helped, and our simulator makes healthy people 
 
 ## Keeping it running
 
-The app runs on Google Cloud with Kubernetes, which spreads copies of our services across machines. When we asked for six copies of the backend, it grew from one machine to three, then shrank back afterwards.
+The app runs on Google Cloud with Kubernetes, which spreads copies of our services across machines. When we asked for six copies of the backend, it grew from one machine to three, then shrank back afterward.
 
 Nearly 700 automated tests check our code, and an approved change goes online by itself once they pass. If the recall model's code or data changes, it retrains automatically and only replaces the current one if it predicts better.
 
