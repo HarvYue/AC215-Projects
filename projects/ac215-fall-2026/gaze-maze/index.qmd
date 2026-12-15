@@ -1,0 +1,71 @@
+---
+title: "Gaze Maze"
+subtitle: "Solve a maze purely through eye tracking."
+description: "People who cannot use a mouse or keyboard due to a disability have some options for alternative input mediums, but most are expensive. We build eye tracking software to run off of an ordinary laptop camera to solve this issue, and build an interactive maze around the control method."
+author:
+  - name: Noah Schiro
+  - name: Gabe Gonzalez
+  - name: Minh-Thy Tyler
+  - name: Rongzhi Chen
+  - name: Rui Huang
+categories: [CNN, Eye tracking, Edge computing]
+image: cover.png
+image-alt: "An image of the maze users solve with their eyes."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/NoahSchiro/ac215_pavlos_dogs
+  - text: Demo video
+    icon: play-btn
+    href: https://www.youtube.com/watch?v=uYBXiTqTNws
+---
+
+## What if your eyes were your controller?
+
+Imagine being able to navigate your computer, interact with applications, or even solve a maze, all with the control of your eyes! While some alternatives exist, current specialized eye-tracking hardware and voice-controlled systems can cost hundreds of dollars or be otherwise entirely inaccessible.
+
+Because accessible computer input is challenging, our team was inspired to find creative ways to make more things accessible for people with disabilities. We also wanted to create an engaging way for everyone to interact with the technology, so we built Gaze Maze, a browser-based game controlled only by our eyes!
+
+## Introducing Gaze Maze
+
+Gaze Maze turns a standard webcam into a hands-free game controller. Players navigate mazes filled with different patterns, twists, and turns by directing a character named Pavlos toward a piece of cheese he longs to devour. To improve model accuracy, players complete a nine-point calibration process that lets the application adapt to their individual gaze patterns and computer setups. After granting webcam access, players calibrate and then play. Players who prefer not to use their webcam can navigate with the arrow keys.
+
+![The nine-point calibration screen that adapts gaze predictions to each player.](calibration.png){fig-alt="A screen showing nine dots for the user to look at, one at a time, to calibrate the eye-tracking model."}
+
+Our site offers two game modes: a single-player mode, where players navigate Pavlos through different mazes to find the cheese, and a multiplayer race mode, where two players compete in the same maze to find the cheese first. All gaze predictions happen on the player's device, so no webcam images ever leave it. This preserves users' privacy.
+
+![A randomly generated maze before the game starts.](maze.png){fig-alt="A maze with Pavlos the character at the start and a piece of cheese at the goal."}
+
+## From webcam to game controller
+
+How does the webcam actually detect where someone is looking across the screen? Using Google's open-source framework, MediaPipe, the application identifies facial landmarks and extracts images of the player's face and eyes. These images are then fed into GazeNet, our machine learning model trained to predict where a player is looking on the screen. We personalize these predictions through ridge regression during calibration, then use a Kalman filter to smooth sudden fluctuations in gaze predictions. Together, these turn subtle eye movements into navigational commands.
+
+![Diagram of the app pipeline from webcam to gaze prediction.](pipeline.png){fig-alt="A pipeline diagram showing webcam frames flowing through face and eye extraction, the GazeNet model, calibration, and a Kalman filter before controlling the game."}
+
+## The engineering behind the game
+
+Running the game entirely on the user's device also increases the scalability of the service. Once a user connects to the webpage (and assuming they are playing single player), there is no interaction with our backend. This lets our application scale to potentially tens of thousands of concurrent users on very minimal hardware.
+
+## Challenges, breakthroughs, and results
+
+Training the model was the most technically challenging aspect of this project. Predicting where someone is looking on a screen can be very difficult when you
+
+1. Don't know their screen size,
+2. Don't know anything about their camera intrinsics, and
+3. Have to handle a world of varied faces and face adornments (such as glasses).
+
+Even the state of the art from the literature only gets the error down to 2-3% of the screen's width. We achieved similar results in our model, but there were many 'tricks' we had to layer on to the model to get to that point (per-user calibration, Kalman filters, etc.). Much of machine learning is very careful infrastructure around a jumble of matrix operations, and our project was no exception.
+
+| Metric | State of the art | Our model |
+|--------|------------------|-----------|
+| Gaze error (% of screen width) | 2-3% | 2-3% |
+
+## Beyond the maze
+
+Gaze Maze shows that eye control doesn't require expensive hardware. With just a standard webcam and a browser, players can steer a character using only their gaze, and because everything runs on their own device, no video ever leaves their computer. Our model's error of about 2-3% of the screen width is comparable to the state of the art, and it's accurate enough to guide Pavlos through a maze.
+
+This matters for accessibility. Eye tracking is already a real input medium for people with disabilities, and a low-cost, webcam-based approach could put it within reach of far more people. Beyond accessibility, the same technology can show designers where people look on apps and webpages, helping them build better interfaces.
+
+There are still limitations. Accuracy dips in poor lighting, and players need to keep their heads still after calibration. More training data should help with both, and a stereoscopic camera setup could improve head positioning at only a marginal equipment cost.
+
+Ready to try it? Play Gaze Maze and see how quickly you can solve a maze with no hands!
