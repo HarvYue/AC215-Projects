@@ -1,0 +1,76 @@
+<script>
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s), all = (s, r) => [...r.querySelectorAll(s)];
+  // Score needed after k tests: two-sided Bonferroni at 5%.
+  const BAR = [1.96, 1.96, 2.24, 2.39, 2.50, 2.58, 2.64, 2.69, 2.73, 2.77, 2.81, 2.84, 2.87];
+  // Runs a widget only while it is on screen. step() returns the wait until the next step, or 0 to stop.
+  function play(el, step) {
+    let t = 0, seen = false, live = true;
+    const go = () => { clearTimeout(t); if (!seen || !live) return; const d = step(); if (d) t = setTimeout(go, d); else live = false; };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? go() : clearTimeout(t); }, { threshold: .35 }).observe(el);
+    return { stop() { live = false; clearTimeout(t); }, start() { live = true; go(); } };
+  }
+  const once = (el, f) => { if (still) return f(); const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); f(); } }, { threshold: .35 }); o.observe(el); };
+
+  // 2. Reports that gave a test count
+  { const el = $('#ha-counts'), g = (t, v) => `<div><b>${t}</b>${['AI agent alone', 'Agent told to count', 'Honest Alpha'].map((n, i) => `<div class="br${i == 2 ? ' us' : ''}"><span>${n}</span><div><u><i data-w="${v[i] / 2.8}"></i></u><em>${v[i]}</em></div></div>`).join('')}</div>`;
+    el.innerHTML = `<p class="h">280 of 280 with Honest Alpha, 37 with the agent alone</p><p class="s">Reports that said how many tests were run</p><div class="two">${g('Larger model', [37, 264, 280])}${g('Smaller model', [14, 11, 280])}</div><p class="f">Claude Opus 5.5 and Claude Haiku 5.5 on the same 280 benchmark datasets.</p>`;
+    once(el, () => all('[data-w]', el).forEach(i => i.style.width = i.dataset.w + '%'));
+  }
+  // 3. The rising bar, with the scores from the demo search
+  { const el = $('#ha-bar'), M = 4, S = [['Warm weather', 2.46], ['Excess inventory', 3.62], ['Discount rate', .40], ['Mall traffic', .28], ['Store growth', .20], ['Online mix', .14], ['Freight cost', 1.33], ['Sales surprise', .45]];
+    el.innerHTML = `<p class="h">The bar rises with every test</p><p class="s">Can any of these signals predict next month's returns?</p>
+      <div class="tiles"><div><span>Tests counted</span><b class="a"></b></div><div class="on"><span>The bar</span><b class="b"></b></div><div><span>Above the bar</span><b class="c"></b></div></div>
+      <div class="rw"><div class="rows">${S.map(([n, t]) => `<div class="row"><span class="n">${n}</span><div class="tr"><i></i></div><span class="t">${t.toFixed(2)}</span><span class="st"></span></div>`).join('')}<div class="lane"><span></span><i></i></div></div></div>
+      <div class="ctl"><button type="button">Pause</button><input type="range" min="0" max="11" value="0" aria-label="Number of tests counted"></div><p class="f"></p>`;
+    const rows = all('.row', el), r = $('input', el), btn = $('button', el); let k = 0;
+    const show = () => { const b = BAR[k]; let c = 0; $('.rows', el).style.setProperty('--b', b / M); $('.lane span', el).textContent = `t = ${b.toFixed(2)}`;
+      rows.forEach((x, i) => { const on = i < k, ok = on && S[i][1] > b; c += ok; x.classList.toggle('on', on); x.classList.toggle('ok', ok); $('.tr i', x).style.width = on ? `${S[i][1] / M * 100}%` : 0; $('.st', x).textContent = ok ? 'Above the bar' : 'Below the bar'; });
+      $('.a', el).textContent = k; $('.b', el).textContent = b.toFixed(2); $('.c', el).textContent = c; r.value = k;
+      $('.f', el).textContent = k == 0 ? 'A single test needs a score of 1.96.' : k < 9 ? `Test ${k}: ${S[k - 1][0].toLowerCase()} scores ${S[k - 1][1].toFixed(2)}.` : k < 11 ? `Test ${k}: a follow-up check on inventory. It counts too.` : 'After eleven tests, only excess inventory is still above the bar.'; };
+    k = still ? 11 : 0; show(); let first = true, on = !still;
+    const p = play(el, () => { if (!on) return 0; if (first) { first = false; return 450; } k = k >= 11 ? 0 : k + 1; show(); return k == 0 ? 500 : k == 11 ? 3200 : k < 3 ? 850 : 550; });
+    const set = v => { on = v; btn.textContent = v ? 'Pause' : 'Play'; v ? p.start() : p.stop(); }; if (still) set(false);
+    btn.onclick = () => set(!on); r.oninput = () => { set(false); k = +r.value; show(); };
+  }
+  // 3b. Chance of at least one false alarm in k independent tests, with a fixed and a rising bar
+  { const el = $('#ha-math'), N = 20, W = 640, H = 250, X = k => 46 + (k - 1) / (N - 1) * (W - 62), Y = p => H - 30 - p / .7 * (H - 46), A = k => 1 - .95 ** k, B = k => 1 - (1 - .05 / k) ** k;
+    const Z = [1.96, 2.24, 2.39, 2.50, 2.58, 2.64, 2.69, 2.73, 2.77, 2.81, 2.84, 2.87, 2.89, 2.91, 2.94, 2.96, 2.97, 2.99, 3.01, 3.02], ks = Z.map((_, i) => i + 1), line = (f, n) => ks.slice(0, n).map(k => `${X(k).toFixed(1)},${Y(f(k)).toFixed(1)}`).join(' ');
+    el.innerHTML = `<p class="h">Raising the bar keeps false alarms near 5%</p><p class="s">Chance of at least one false alarm when no signal is real</p>
+      <div class="tiles"><div><span>Tests run</span><b class="a"></b></div><div><span>Bar fixed at 1.96</span><b class="b" style="color:var(--red)"></b></div><div class="on"><span class="d"></span><b class="c"></b></div></div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;overflow:visible" aria-hidden="true">${[0, .2, .4, .6].map(p => `<line x1="46" x2="${W - 16}" y1="${Y(p)}" y2="${Y(p)}" stroke="#e6dabc" stroke-width="1.5"/><text x="38" y="${Y(p) + 5}" text-anchor="end" font-size="15" fill="#57534a">${p * 100}%</text>`).join('')}${[1, 5, 10, 15, 20].map(k => `<text x="${X(k)}" y="${H - 6}" text-anchor="middle" font-size="15" fill="#57534a">${k}</text>`).join('')}
+      <polyline class="pa" fill="none" stroke="#e0492f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polyline class="pb" fill="none" stroke="#2f5cff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle class="ca" r="8" fill="#e0492f" stroke="#111" stroke-width="2"/><circle class="cb" r="8" fill="#2f5cff" stroke="#111" stroke-width="2"/></svg>
+      <div class="ctl"><button type="button">Pause</button><input type="range" min="1" max="20" value="1" aria-label="Number of tests run"></div>
+      <p class="eq">bar after <i>k</i> tests = Φ<sup>−1</sup>(1 − 0.05 / 2<i>k</i>)</p><p class="f" style="margin-top:6px">Φ is the normal distribution. The chart assumes independent tests. Bonferroni’s limit also holds when tests are related.</p>`;
+    let k = still ? N : 1, on = !still, first = true; const r = $('input', el), btn = $('button', el), pc = v => `${(v * 100).toFixed(v < .1 ? 1 : 0)}%`;
+    const show = () => { $('.a', el).textContent = k; $('.b', el).textContent = pc(A(k)); $('.c', el).textContent = pc(B(k)); $('.d', el).textContent = `Bar raised to ${Z[k - 1].toFixed(2)}`; r.value = k;
+      $('.pa', el).setAttribute('points', line(A, k)); $('.pb', el).setAttribute('points', line(B, k)); for (const [c, f] of [['.ca', A], ['.cb', B]]) { $(c, el).setAttribute('cx', X(k)); $(c, el).setAttribute('cy', Y(f(k))); } };
+    show(); const p = play(el, () => { if (!on) return 0; if (first) { first = false; return 900; } k = k >= N ? 1 : k + 1; show(); return k == N ? 3500 : k == 1 ? 700 : 260; });
+    const set = v => { on = v; btn.textContent = v ? 'Pause' : 'Play'; v ? p.start() : p.stop(); }; if (still) set(false);
+    btn.onclick = () => set(!on); r.oninput = () => { set(false); k = +r.value; show(); };
+  }
+  // 4b. Containers and the connections each one may open
+  { const el = $('#ha-pods'), C = [['Web app', 'Uploads, results and the final check', [['Test service', 1], ['Database', 1]]], ['AI agent', 'Picks signals and plans tests', [['Test service', 1], ['Database', 0], ['Web app', 0]]], ['Test service', 'Runs and counts every test', [['Database', 1]]], ['Database', 'Keeps the record in PostgreSQL', []]];
+    el.innerHTML = `<p class="h">Four containers, and the agent can reach one</p><p class="s">Connections each container may open inside our system</p><div class="pods"><span class="k8">Kubernetes</span>${C.map(([n, d, l], i) => `<div class="pod${i == 1 ? ' ag' : ''}"><b>${n}</b><p>${d}</p><ul>${l.map(([x, ok]) => `<li class="${ok ? 'y' : 'n'}"><span>${ok ? '✓' : '✕'}</span>${x}</li>`).join('') || '<li class="z">Opens none</li>'}</ul></div>`).join('')}</div>`;
+    once(el, () => all('li', el).forEach((x, k) => setTimeout(() => x.classList.add('on'), still ? 0 : 250 + k * 260)));
+  }
+  // 5. Same returns, same ID, same count
+  { const el = $('#ha-memory'), q = k => `<i>${k}</i>`, up = (d, f, a) => `<div class="up"><span>${d}</span><b>${f}</b><p>${a}</p></div>`;
+    el.innerHTML = `<p class="h">Same returns, same ID, same count</p><p class="s">A new file name and a new agent don’t start the count again</p>
+      <div class="ups">${up('First search', 'winter-retail.csv', 'Agent 1, 11 tests')}${up('A month later', 'retail_v2.csv', 'Agent 2, two extra signals')}</div><div class="idb"><span>Both match ID</span><b>7f3a-c21e</b></div>
+      <div class="mem"><div class="bl">${Array.from({ length: 11 }, (_, i) => q(i + 1)).join('')}</div><div class="bl new">${q(12)}</div></div><div class="lbl" style="margin:9px 0 0"><span>First search ends with a bar of 2.84</span><b>Next test needs 2.87</b></div><p class="f">An illustration. The ID is a hash of each company, month and return.</p>`;
+    once(el, () => all('.mem i', el).forEach((i, k) => setTimeout(() => i.classList.add('on'), still ? 0 : k * 130 + (k == 11 ? 700 : 0))));
+  }
+  // 5b. How the test data was built
+  { const el = $('#ha-data'), C = [['Real predictors', 'Published company characteristics, US stocks, 1990 to 2019'], ['Simulated returns', 'Shuffled between companies each month, so no real link is left'], ['Planted signals', 'Effects of known strength, added to 160 of the datasets'], ['Sealed answers', 'The answer key stays hidden until the search is finished']], M = [['Nothing to find', 120, '#cfc4a6', '#111'], ['One signal', 120, '#2f5cff', '#fff'], ['Signal and a lookalike', 40, '#111', '#fff']];
+    el.innerHTML = `<p class="h">280 datasets with known answers</p><p class="s">Ten real predictors in each, with only the returns simulated</p><div class="steps4">${C.map(([t, d], i) => `<div><span>${i + 1}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div><div class="mix">${M.map(([n, v, c, f]) => `<div style="flex:${v} 1 0;background:${c};color:${f}"><b>${v}</b></div>`).join('')}</div><div class="key">${M.map(([n, v, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`;
+    once(el, () => all('.steps4 > div', el).forEach((x, k) => setTimeout(() => x.classList.add('on'), still ? 0 : 150 + k * 380)));
+  }
+  // 6. False claims on data with nothing to find
+  { const el = $('#ha-false'), g = (t, n, u) => `<div class="${u}"><b>${t}</b><div class="sq" data-n="${n}">${'<i></i>'.repeat(120)}</div><div class="big"><strong>${n}</strong><span>datasets with a false claim</span></div></div>`;
+    el.innerHTML = `<p class="h">A rising bar cut false claims from 47 to 9</p><p class="s">Each square is a dataset with nothing to find</p><div class="two">${g('Bar fixed at 1.96', 47, '')}${g('Honest Alpha', 9, 'us')}</div><p class="f">Same searches, larger model. The fixed-bar result is a recalculation.</p>`;
+    once(el, () => all('.sq', el).forEach(s => [...s.children].slice(0, +s.dataset.n).forEach((i, k) => setTimeout(() => i.classList.add('on'), still ? 0 : k * 28))));
+  }
+})();
+</script>
