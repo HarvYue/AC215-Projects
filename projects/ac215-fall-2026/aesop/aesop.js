@@ -262,151 +262,6 @@
     render(null);
   }
 
-  /* 3. What Elizabeth thinks of Darcy, with no chapter past the reader's place. */
-  function timeline() {
-    var box = byId("ae-timeline");
-    if (!box) return;
-    var body = box.querySelector(".ae-js");
-    body.innerHTML =
-      '<div class="ae-tl-controls ae-ui">' +
-      '<button type="button" class="ae-step" data-d="-1" aria-label="One chapter back">‹</button>' +
-      '<label class="ae-tl-label" for="ae-tl-range">Read up to chapter <output for="ae-tl-range">3</output></label>' +
-      '<input type="range" id="ae-tl-range" min="1" max="61" step="1" value="3">' +
-      '<button type="button" class="ae-step" data-d="1" aria-label="One chapter on">›</button></div>' +
-      '<div class="ae-strip" aria-hidden="true"></div><div class="ae-legend ae-ui" aria-hidden="true"></div>' +
-      '<div class="ae-tl-cards"><div class="ae-tl-now" aria-live="polite"></div>' +
-      '<div class="ae-tl-next" aria-hidden="true"><div class="ae-ghost" style="width:80%"></div>' +
-      '<div class="ae-ghost" style="width:95%"></div><div class="ae-ghost" style="width:60%"></div><p></p></div></div>';
-    var range = body.querySelector("input"), out = body.querySelector("output");
-    var strip = body.querySelector(".ae-strip"), legend = body.querySelector(".ae-legend");
-    var now = body.querySelector(".ae-tl-now"), next = body.querySelector(".ae-tl-next");
-    var cells = D.darcy.map(function () { return html("span", {}, null, strip); });
-    var KIND = { none: "not met yet", acquaintance: "an acquaintance", suitor: "a suitor", spouse: "her husband" };
-    var COLOR = { none: "#3a4560", acquaintance: "#c3c9d7", suitor: "#e8a17a", spouse: "#f3c9a8" };
-    function show(n) {
-      range.value = n;
-      out.textContent = n;
-      var seen = {};
-      cells.forEach(function (c, i) {
-        var k = D.darcy[i].kind || "none";
-        c.className = i < n ? "ae-k-" + k : "";
-        if (i === n - 1) c.classList.add("ae-here");
-        if (i < n) seen[k] = 1;
-      });
-      legend.innerHTML = ["none", "acquaintance", "suitor", "spouse"].filter(function (k) { return seen[k]; })
-        .map(function (k) { return '<span><i style="background:' + COLOR[k] + '"></i>' + KIND[k] + "</span>"; })
-        .join("") + '<span><i style="background:repeating-linear-gradient(135deg,#2c3650 0 3px,#252f45 3px 6px)"></i>not read yet</span>';
-      var v = null;
-      for (var i = n - 1; i >= 0; i--) if (D.darcy[i].view) { v = D.darcy[i]; break; }
-      now.innerHTML = v
-        ? '<p class="ae-tl-ch ae-ui">Elizabeth on Mr. Darcy, after chapter ' + n + "</p><blockquote>“" + esc(v.view) +
-          '”</blockquote><span class="ae-tl-kind ae-ui">To her, he is ' + KIND[v.kind] + "</span>"
-        : '<p class="ae-tl-ch ae-ui">Elizabeth on Mr. Darcy, after chapter ' + n +
-          "</p><blockquote>She has not met him yet.</blockquote>";
-      next.hidden = n === 61;
-      next.querySelector("p").textContent = n === 60 ? "Chapter 61: not read yet" : "Chapters " + (n + 1) + "–61: not read yet";
-    }
-    range.addEventListener("input", function () { show(+range.value); });
-    body.querySelectorAll(".ae-step").forEach(function (b) {
-      b.addEventListener("click", function () { show(Math.max(1, Math.min(61, +range.value + +b.dataset.d))); });
-    });
-    show(3);
-  }
-
-  /* 4. The links Aesop found in the book before rewriting it. */
-  function arcs() {
-    var box = byId("ae-arcs");
-    if (!box) return;
-    var body = box.querySelector(".ae-js");
-    var KINDS = { callback: "Callbacks", foreshadow: "Foreshadowing", repeat: "Repeated lines" };
-    var count = { callback: 0, foreshadow: 0, repeat: 0 };
-    D.links.forEach(function (l) { count[l.kind]++; });
-    body.innerHTML = '<div class="ae-chips" role="group" aria-label="Show links of one kind">' +
-      '<button type="button" class="ae-chip" data-k="all" aria-pressed="true">All ' + D.links.length + "</button>" +
-      Object.keys(KINDS).map(function (k) {
-        return '<button type="button" class="ae-chip" data-k="' + k + '" aria-pressed="false">' + KINDS[k] + " " + count[k] + "</button>";
-      }).join("") + '</div><div class="ae-arcs-svg"></div><div class="ae-panel" aria-live="polite"></div>';
-    var panel = body.querySelector(".ae-panel");
-    var W = 760, H = 250, BASE = 222, X0 = 18, X1 = 742;
-    function X(ch) { return X0 + (ch - 1) * (X1 - X0) / 60; }
-    var s = el("svg", { viewBox: "0 0 " + W + " " + H, role: "group",
-      "aria-label": "Arcs over the 61 chapters of Pride and Prejudice, one for each link. Tab to an arc to read it." },
-      body.querySelector(".ae-arcs-svg"));
-    el("line", { x1: X0, x2: X1, y1: BASE, y2: BASE, stroke: "#c9bfa9", "stroke-width": 1.5 }, s);
-    for (var ch = 1; ch <= 61; ch++) {
-      var major = ch === 1 || (ch % 10 === 0 && ch < 60) || ch === 61;
-      el("line", { x1: X(ch), x2: X(ch), y1: BASE, y2: BASE + (major ? 7 : 3), stroke: "#c9bfa9" }, s);
-      if (major) {
-        var t = el("text", { x: X(ch), y: BASE + 20, "text-anchor": "middle", "font-size": 11, fill: "#5a6072" }, s);
-        t.textContent = ch === 1 ? "Ch. 1" : ch;
-      }
-    }
-    var groups = [];
-    var order = D.links.map(function (l, i) { return i; }).sort(function (a, b) {
-      function span(l) { return l.spans[l.spans.length - 1].ch - l.spans[0].ch; }
-      return span(D.links[b]) - span(D.links[a]);
-    });
-    order.forEach(function (i) {
-      var l = D.links[i];
-      var chs = l.spans.map(function (x) { return x.ch; });
-      var g = el("g", { class: "ae-arc ae-" + l.kind, tabindex: 0, role: "button",
-        "aria-label": KINDS[l.kind].replace(/s$/, "") + ", chapters " + chs.join(", ") }, s);
-      for (var k = 0; k + 1 < l.spans.length; k++) {
-        var a = X(l.spans[k].ch), b = X(l.spans[k + 1].ch), d;
-        if (a === b) d = "M" + a + " " + BASE + " C" + (a - 9) + " " + (BASE - 26) + " " + (a + 9) + " " + (BASE - 26) + " " + a + " " + BASE;
-        else {
-          var rx = (b - a) / 2, ry = Math.min(rx * 0.9, BASE - 12);
-          d = "M" + a + " " + BASE + " A" + rx + " " + ry + " 0 0 1 " + b + " " + BASE;
-        }
-        el("path", { d: d, class: "ae-hit" }, g);
-        el("path", { d: d }, g);
-      }
-      l.spans.forEach(function (x) { el("circle", { cx: X(x.ch), cy: BASE, r: 3, fill: "#1c2232" }, g); });
-      g.addEventListener("mouseenter", function () { pick(g, l, true); });
-      g.addEventListener("focus", function () { pick(g, l, true); });
-      g.addEventListener("click", function () { pick(g, l, true); });
-      g.addEventListener("mouseleave", function () { unpick(); });
-      g.addEventListener("blur", function () { unpick(); });
-      groups.push({ g: g, l: l });
-    });
-    function pick(g, l) {
-      groups.forEach(function (x) {
-        x.g.classList.toggle("ae-dim", x.g !== g);
-        x.g.classList.toggle("ae-on", x.g === g);
-      });
-      panel.innerHTML = '<p><span class="ae-kindtag ae-' + l.kind + '">' + KINDS[l.kind].replace(/s$/, "") + "</span></p>" +
-        l.spans.map(function (x) {
-          return "<p><strong>Chapter " + x.ch + ":</strong> <span class=\"ae-quote\">“" + esc(x.text) + "…”</span></p>";
-        }).join("") + '<p class="ae-note">' + esc(l.note) + "</p>";
-    }
-    function unpick() { groups.forEach(function (x) { x.g.classList.remove("ae-dim", "ae-on"); }); }
-    panel.innerHTML = '<p class="ae-note">Point at or tap an arc, or tab to one, to read both ends of the link.</p>';
-    body.querySelectorAll(".ae-chip").forEach(function (b) {
-      b.addEventListener("click", function () {
-        body.querySelectorAll(".ae-chip").forEach(function (c) { c.setAttribute("aria-pressed", c === b ? "true" : "false"); });
-        groups.forEach(function (x) {
-          x.g.style.display = b.dataset.k === "all" || b.dataset.k === x.l.kind ? "" : "none";
-        });
-      });
-    });
-    // The arcs draw themselves in, the first time they are seen.
-    if (!still) {
-      var solid = s.querySelectorAll(".ae-arc:not(.ae-repeat) path:not(.ae-hit)");
-      solid.forEach(function (p) {
-        var len = p.getTotalLength();
-        p.style.strokeDasharray = len;
-        p.style.strokeDashoffset = len;
-      });
-      whenSeen(s, function () {
-        solid.forEach(function (p, i) {
-          p.style.transition = "stroke-dashoffset 1.1s ease " + (i * 0.045).toFixed(2) + "s";
-          p.style.strokeDashoffset = 0;
-          p.addEventListener("transitionend", function () { p.style.strokeDasharray = ""; p.style.transition = ""; }, { once: true });
-        });
-      });
-    }
-  }
-
   /* 5. The level filter on one simulated reader. The same steps as
      learner/services/level_filter.py, with the numbers it uses. */
   function filter() {
@@ -778,25 +633,36 @@
     var box = byId("ae-galaxy"), G = window.AESOP_GALAXY;
     if (!box || !G) return;
     var stars = G.stars;
+    var picks = G.picks.slice().sort(function (a, b) { return stars[a.i].c - stars[b.i].c; });
+    function later(p) {
+      var s = stars[p.i], seen = {}, out = [];
+      s.n.forEach(function (j) {
+        var c = stars[j].c;
+        if (c > s.c && !seen[c]) { seen[c] = 1; out.push(c); }
+      });
+      return { n: s.n.filter(function (j) { return stars[j].c > s.c; }).length, chs: out.sort(function (a, b) { return a - b; }) };
+    }
+    function caption(p) {
+      var l = later(p), chs = l.chs.join(", ");
+      return "<strong>" + esc(p.label) + "</strong> · " + (l.n
+        ? l.n + " of its 8 nearest passages come later in the book (chapter" + (l.chs.length > 1 ? "s " : " ") + chs +
+          "), so Ask can’t use " + (l.n > 1 ? "them" : "it") + " yet."
+        : "All 8 of its nearest passages are in chapters already read.");
+    }
     var body = box.querySelector(".ae-js");
     body.innerHTML =
-      '<div class="ae-gx-controls ae-ui">' +
-      '<div class="ae-gx-read"><label for="ae-gx-range">Read up to chapter <output>12</output></label>' +
-      '<input type="range" id="ae-gx-range" min="1" max="61" step="1" value="12"></div>' +
-      '<label class="ae-sr" for="ae-gx-pick">Jump to a passage</label>' +
-      '<select id="ae-gx-pick" class="ae-select"><option value="">Jump to a passage…</option>' +
-      G.picks.map(function (p, k) { return '<option value="' + k + '">' + esc(p.label) + "</option>"; }).join("") +
-      '</select><button type="button" class="ae-chip" data-spin aria-pressed="' + (!still) + '">Spin</button></div>' +
-      '<canvas class="ae-gx-canvas" tabindex="0" role="img" aria-label="' + stars.length + ' stars, one for each passage of ' +
-      'Pride and Prejudice. Passages close together are close in meaning. Arrow keys turn it."></canvas>' +
-      '<div class="ae-gx-legend ae-ui" aria-hidden="true"><span>Chapter 1</span><i></i><span>61</span>' +
-      '<span class="ae-gx-dust">not read yet</span></div>' +
-      '<div class="ae-panel ae-gx-panel" aria-live="polite"></div>';
+      '<div class="ae-gx-stage"><canvas class="ae-gx-canvas" role="img" aria-label="An animation of ' + stars.length +
+      " stars, one for each passage of Pride and Prejudice, placed so that passages close in meaning are close together. " +
+      "The book is read chapter by chapter, stars light up as their chapter is read, and six well-known passages are " +
+      'joined in turn to their nearest neighbours."></canvas>' +
+      '<div class="ae-gx-hud" aria-hidden="true"><span>Read up to chapter <b>1</b></span><i></i>' +
+      '<span class="ae-gx-dust">not read yet</span></div></div>' +
+      '<p class="ae-gx-cap" aria-hidden="true"></p>' +
+      '<ul class="ae-sr">' + picks.map(function (p) { return "<li>" + caption(p).replace(/<[^>]+>/g, "") + "</li>"; }).join("") + "</ul>";
     var canvas = body.querySelector("canvas"), ctx = canvas.getContext("2d");
-    var range = body.querySelector("input"), out = body.querySelector("output");
-    var pick = body.querySelector("select"), spinBtn = body.querySelector("[data-spin]");
-    var panel = body.querySelector(".ae-gx-panel");
-    var yaw = 0.7, pitch = 0.32, read = 12, sel = G.picks[0].i, spin = !still, drag = null;
+    var hudNum = body.querySelector(".ae-gx-hud b"), cap = body.querySelector(".ae-gx-cap");
+    var STEP = 6.5, READ = 1.6, DRAW = 0.8, RESET = 1.4, TOTAL = picks.length * STEP + RESET;
+    var yaw = 0.7, pitch = 0.28, read = 1, sel = null, grow = 0, clock = 0, last = null, shown = -2;
     var W = 0, H = 0, dpr = 1, visible = false, looping = false, proj = [];
     var STOPS = [[143, 176, 232], [243, 239, 230], [232, 112, 58]];
     function color(ch, a) {
@@ -807,20 +673,21 @@
     function size() {
       dpr = Math.min(2, window.devicePixelRatio || 1);
       W = canvas.clientWidth;
-      H = Math.round(Math.max(260, W * 0.6));
+      H = Math.round(Math.min(360, Math.max(220, W * 0.4)));
       canvas.style.height = H + "px";
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       draw();
     }
     function project() {
-      var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), scale = Math.min(W, H) * 0.62;
+      var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      var scale = Math.min(W * 0.42, H * 0.68);
       proj = stars.map(function (s, i) {
         var x = s.p[0] * cy - s.p[2] * sy, z = s.p[0] * sy + s.p[2] * cy;
         var y = s.p[1] * cp - z * sp;
         z = s.p[1] * sp + z * cp;
         var f = 2.8 / (2.8 + z);
-        return { i: i, x: W / 2 + x * f * scale, y: H / 2 - y * f * scale, z: z, f: f };
+        return { i: i, x: W / 2 + x * f * scale, y: H / 2 + 8 - y * f * scale, z: z, f: f };
       });
     }
     function draw() {
@@ -828,15 +695,21 @@
       project();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      if (sel !== null) {
+      if (sel !== null && grow > 0) {
         var a = proj[sel];
         stars[sel].n.forEach(function (j, k) {
-          if (stars[j].c > read) return;
-          var b = proj[j];
-          ctx.strokeStyle = "rgba(232,161,122," + (0.25 + 0.6 * (1 - k / 8)) + ")";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          var b = proj[j], ahead = stars[j].c > read;
+          ctx.setLineDash(ahead ? [3, 4] : []);
+          ctx.strokeStyle = ahead ? "rgba(195,201,215,0.35)" : "rgba(232,161,122," + (0.35 + 0.55 * (1 - k / 8)) + ")";
+          ctx.lineWidth = ahead ? 1 : 1.4;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + (b.x - a.x) * grow, a.y + (b.y - a.y) * grow); ctx.stroke();
+          if (ahead && grow >= 1) {
+            ctx.setLineDash([]);
+            ctx.strokeStyle = "rgba(195,201,215,0.5)";
+            ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, 6.283); ctx.stroke();
+          }
         });
+        ctx.setLineDash([]);
       }
       proj.slice().sort(function (p, q) { return q.z - p.z; }).forEach(function (p) {
         var s = stars[p.i];
@@ -845,7 +718,7 @@
           ctx.beginPath(); ctx.arc(p.x, p.y, 1.1 * p.f, 0, 6.283); ctx.fill();
           return;
         }
-        var r = 1.5 + 1.7 * p.f;
+        var r = 1.4 + 1.5 * p.f;
         ctx.fillStyle = color(s.c, 0.16);
         ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.6, 0, 6.283); ctx.fill();
         ctx.fillStyle = color(s.c, 0.95);
@@ -853,98 +726,71 @@
       });
       if (sel !== null) {
         var q = proj[sel];
-        ctx.strokeStyle = "#fffdf8"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(q.x, q.y, 9, 0, 6.283); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,253,248," + Math.min(1, grow * 2) + ")"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(q.x, q.y, 6 + 4 * Math.min(1, grow * 2), 0, 6.283); ctx.stroke();
       }
     }
-    function loop() {
-      if (!visible || !(spin || drag)) { looping = false; return; }
+    function show(k) {
+      if (k === shown) return;
+      shown = k;
+      cap.classList.add("ae-off");
+      setTimeout(function () {
+        cap.innerHTML = k >= 0 ? caption(picks[k]) : "";
+        cap.classList.remove("ae-off");
+      }, still ? 0 : 250);
+    }
+    function setRead(n) {
+      if (n === read) return;
+      read = n;
+      hudNum.textContent = n;
+    }
+    function ease(u) { return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
+    function step(c) {
+      var k = Math.floor(c / STEP);
+      if (k >= picks.length) {
+        var u = (c - picks.length * STEP) / RESET, from = stars[picks[picks.length - 1].i].c;
+        sel = null; grow = 0;
+        setRead(Math.max(1, Math.round(from - (from - 1) * ease(Math.min(1, u)))));
+        show(-1);
+        return;
+      }
+      var t = c - k * STEP, to = stars[picks[k].i].c, prev = k ? stars[picks[k - 1].i].c : 1;
+      if (t < READ) {
+        sel = k ? picks[k - 1].i : null;
+        grow = k ? Math.max(0, 1 - t / 0.4) : 0;
+        setRead(Math.round(prev + (to - prev) * ease(t / READ)));
+      } else {
+        sel = picks[k].i;
+        grow = Math.min(1, (t - READ) / DRAW);
+        setRead(to);
+        show(k);
+      }
+    }
+    function loop(ts) {
+      if (!visible) { looping = false; last = null; return; }
       looping = true;
-      if (spin && !drag) yaw += 0.0022;
+      var dt = last === null ? 0 : Math.min(0.1, (ts - last) / 1000);
+      last = ts;
+      clock = (clock + dt) % TOTAL;
+      yaw += dt * 0.09;
+      step(clock);
       draw();
       requestAnimationFrame(loop);
     }
-    function kick() { if (!looping) loop(); }
-    function short(t, n) { return t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "") + "…"; }
-    function info() {
-      if (sel === null) {
-        panel.innerHTML = '<p class="ae-note">Click or tap a star to see the passages closest to it in meaning.</p>';
-        return;
-      }
-      var s = stars[sel];
-      var seen = s.n.filter(function (j) { return stars[j].c <= read; }).slice(0, 5);
-      var hidden = s.n.filter(function (j) { return stars[j].c > read; }).length;
-      panel.innerHTML = "<p><strong>Chapter " + s.c + ":</strong> <span class=\"ae-quote\">" + esc(s.t) + "</span></p>" +
-        (seen.length ? "<p class=\"ae-gx-sub\">Closest in meaning, among the chapters you have read:</p><ol class=\"ae-gx-list\">" +
-          seen.map(function (j) {
-            return "<li><strong>Ch. " + stars[j].c + "</strong> " + esc(short(stars[j].t, 110)) +
-              ' <span class="ae-gx-sim">' + s.s[s.n.indexOf(j)].toFixed(2) + "</span></li>";
-          }).join("") + "</ol>" : "") +
-        (hidden ? '<p class="ae-note">' + hidden + " of its 8 nearest passages are in chapters you have not read, so Ask cannot use them.</p>" : "");
-    }
-    function setRead(n) {
-      read = n;
-      range.value = n;
-      out.textContent = n;
-      if (sel !== null && stars[sel].c > read) sel = null;
-      info();
-      draw();
-    }
-    function stopSpin() { spin = false; spinBtn.setAttribute("aria-pressed", "false"); }
-    range.addEventListener("input", function () { setRead(+range.value); });
-    pick.addEventListener("change", function () {
-      if (pick.value === "") return;
-      var p = G.picks[+pick.value];
-      sel = p.i;
-      setRead(Math.max(read, stars[p.i].c));
-    });
-    spinBtn.addEventListener("click", function () {
-      spin = !spin;
-      spinBtn.setAttribute("aria-pressed", String(spin));
-      kick();
-    });
-    canvas.addEventListener("pointerdown", function (e) {
-      drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, moved: 0 };
-      canvas.setPointerCapture(e.pointerId);
-      kick();
-    });
-    canvas.addEventListener("pointermove", function (e) {
-      if (!drag) return;
-      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
-      if (drag.moved > 4) stopSpin();
-      yaw = drag.yaw + dx * 0.008;
-      pitch = Math.max(-1.3, Math.min(1.3, drag.pitch + dy * 0.008));
-      if (still) draw();
-    });
-    canvas.addEventListener("pointerup", function (e) {
-      if (drag && drag.moved <= 4) {
-        var r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, best = null, bd = 18 * 18;
-        proj.forEach(function (p) {
-          if (stars[p.i].c > read) return;
-          var d = (p.x - mx) * (p.x - mx) + (p.y - my) * (p.y - my);
-          if (d < bd) { bd = d; best = p.i; }
-        });
-        if (best !== null) { sel = best; pick.value = ""; info(); }
-        draw();
-      }
-      drag = null;
-    });
-    canvas.addEventListener("keydown", function (e) {
-      var d = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15] }[e.key];
-      if (!d) return;
-      e.preventDefault();
-      stopSpin();
-      yaw += d[0];
-      pitch = Math.max(-1.3, Math.min(1.3, pitch + d[1]));
-      draw();
-    });
+    function kick() { if (!looping && !still) requestAnimationFrame(loop); }
     if ("ResizeObserver" in window) new ResizeObserver(size).observe(canvas); else window.addEventListener("resize", size);
+    if (still) {
+      var k = Math.min(3, picks.length - 1);
+      clock = k * STEP + READ + DRAW;
+      step(clock);
+      grow = 1;
+      size();
+      return;
+    }
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }, { threshold: 0.05 }).observe(canvas);
     } else { visible = true; }
     size();
-    info();
     kick();
   }
 
@@ -969,7 +815,7 @@
     });
   }
 
-  [levels, galaxy, timeline, arcs, filter, arena, requestPath, tiles].forEach(function (fn) {
+  [levels, galaxy, filter, arena, requestPath, tiles].forEach(function (fn) {
     try { fn(); } catch (e) { if (window.console) console.error("aesop:", fn.name, e); }
   });
 })();
