@@ -131,11 +131,20 @@ Rewrites run on Gemini 4 Hydrogen, the best-scoring model we could use on our Go
 <tr><td>Gemini 4 Argon<span class="ae-co">Google</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.68</td><td class="ae-n">19</td></tr>
 <tr><td>GPT-6.1 Terra<span class="ae-co">OpenAI</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.16</td><td class="ae-n">12</td></tr>
 <tr><td>Gemini 4 Carbon<span class="ae-co">Google</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.69</td><td class="ae-n">26</td></tr>
+<tr><td>Gemini 3.5 Flash<span class="ae-co">Google</span></td><td class="ae-n">0.81</td><td class="ae-n">$0.31</td><td class="ae-n">5</td></tr>
+<tr><td>Gemini 3.1 Pro Preview<span class="ae-co">Google</span></td><td class="ae-n">0.81</td><td class="ae-n">$1.17</td><td class="ae-n">35</td></tr>
+<tr><td>Claude Haiku 5.5<span class="ae-co">Anthropic</span></td><td class="ae-n">0.80</td><td class="ae-n">$0.08</td><td class="ae-n">19</td></tr>
+<tr><td>Gemini 3.8 Flash<span class="ae-co">Google</span></td><td class="ae-n">0.77</td><td class="ae-n">$0.13</td><td class="ae-n">7</td></tr>
+<tr><td>GPT-6 Luna<span class="ae-co">OpenAI</span></td><td class="ae-n">0.77</td><td class="ae-n">$0.03</td><td class="ae-n">6</td></tr>
+<tr><td>Gemini 4 Neon<span class="ae-co">Google</span></td><td class="ae-n">0.76</td><td class="ae-n">$1.21</td><td class="ae-n">42</td></tr>
+<tr><td>Gemini 3.1 Flash-Lite<span class="ae-co">Google</span></td><td class="ae-n">0.73</td><td class="ae-n">$0.04</td><td class="ae-n">4</td></tr>
+<tr><td>Gemini 3.5 Flash-Lite<span class="ae-co">Google</span></td><td class="ae-n">0.72</td><td class="ae-n">$0.09</td><td class="ae-n">3</td></tr>
+<tr><td>Grok 4.20 Non-Reasoning<span class="ae-co">xAI</span></td><td class="ae-n">0.67</td><td class="ae-n">$0.08</td><td class="ae-n">3</td></tr>
+<tr><td>gpt-oss-120b<span class="ae-co">OpenAI, open weights</span></td><td class="ae-n">0.22</td><td class="ae-n">$0.03</td><td class="ae-n">4</td></tr>
 </tbody>
-<tfoot><tr><td colspan="4">The other 10 models scored between 0.22 and 0.81.</td></tr></tfoot>
 </table>
 </div>
-<figcaption>Each model rewrote the same 15 windows of text in English, French and Spanish, and the judges scored each rewrite from 0 to 1. Cost is for all 15 windows; time is the median per call. Claude Opus 5.5 and GPT-6.2 Sol scored higher than Gemini 4 Hydrogen but would have needed paid accounts. Run of 24 November.</figcaption>
+<figcaption>Each model rewrote the same 15 windows of text in English, French and Spanish, and the judges scored each rewrite from 0 to 1. A window whose rewrite failed scored 0, which pulls Grok 4.20 and gpt-oss-120b down most. Cost is for all 15 windows; time is the median per call. Claude Opus 5.5 and GPT-6.2 Sol scored higher than Gemini 4 Hydrogen but would have needed paid accounts. Run of 24 November.</figcaption>
 </figure>
 ```
 

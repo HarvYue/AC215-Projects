@@ -374,23 +374,21 @@ main.content .ae-models th {
   vertical-align: bottom;
 }
 main.content .ae-models td {
-  padding: 0.45rem 0.6rem;
+  padding: 0.32rem 0.6rem;
   border-bottom: 1px solid var(--ae-rule);
   vertical-align: baseline;
 }
 main.content .ae-models .ae-n { text-align: right; white-space: nowrap; }
 main.content .ae-models th.ae-n { white-space: normal; }
 main.content .ae-models td:first-child { font-weight: 600; }
-main.content .ae-models .ae-co { display: block; color: var(--ae-muted); font: 400 0.78rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main.content .ae-models .ae-co { margin-left: 0.5rem; color: var(--ae-muted); font: 400 0.78rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main.content .ae-models tr.ae-ours td { background: rgba(242, 205, 184, 0.45); }
 main.content .ae-models tr.ae-ours td:first-child { box-shadow: inset 4px 0 0 var(--ae-accent); }
 main.content .ae-models .ae-note {
-  display: block;
-  margin: 0;
+  margin-left: 0.6rem;
   color: var(--ae-accent);
   font: 600 1.1rem/1 var(--ae-hand);
 }
-main.content .ae-models tfoot td { border-bottom: 0; color: var(--ae-muted); font-size: 0.86rem; }
 
 /* 7: the request path, drawn in path.svg, with its steps listed below */
 main.content .ae-path img { display: block; width: 100%; height: auto; }
@@ -482,6 +480,8 @@ main.content img.ae-shot {
   main.content .ae-tiles { grid-template-columns: repeat(2, 1fr); }
   main.content .ae-path-steps { grid-template-columns: 1fr; }
   main.content .ae-models { font-size: 0.86rem; }
+  main.content .ae-models .ae-co, main.content .ae-models .ae-note { display: block; margin-left: 0; }
+  main.content .ae-models td { line-height: 1.3; }
   main.content .ae-models th, main.content .ae-models td { padding-left: 0.35rem; padding-right: 0.35rem; }
   main.content .ae-kf-controls { grid-template-columns: 1fr 1fr; }
   main.content .ae-kf-controls > :first-child { grid-column: 1 / -1; }
