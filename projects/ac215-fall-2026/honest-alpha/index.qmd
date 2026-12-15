@@ -33,15 +33,17 @@ include-after-body:
 
 ## The problem
 
-Quantitative researchers look for signals: data that predicts which stocks will beat the market, such as a retailer's inventory or the weather. The extra return is called alpha, so the work is called alpha research. Funds invest real money based on what it finds.
+Quantitative researchers look for signals: data that predicts which stocks will beat the market, such as a retailer's inventory or the weather. The extra return is called alpha, so the work is called alpha research.
 
-Most signals don't work, and some look good by luck. The usual test lets a useless signal through 1 time in 20, so if you test twenty, you should expect about one to pass. On paper it looks just like a real signal. But luck doesn't repeat, so a fund that trades on it takes risk and pays trading costs for nothing.
+Researchers can now hand this search to tools like Claude Code or Codex. The downside is that **the same AI runs the tests and reports on them**, and nothing independent checks what it says. That causes three problems:
 
-The same score can be strong evidence after one test and weak evidence after fifty. So a researcher has to **track every signal tested** and **raise the bar as that number grows**. Without the count, they can't tell how high the bar should be, or whether to invest.
+- **It may not say how many signals it tested.** In our benchmark, an AI agent working alone gave a number in only 37 of 280 reports. Of those, 12 had seen far more results than they said.
+- **It can report a false signal as real.** In a small early test, we gave each tool ten datasets with a lookalike, a signal that only copies a real one. Claude Code made a false claim on 7 and Codex on 8.
+- **It can lose count between sessions.** If a new session starts from zero, a signal that failed last month can pass this month.
 
-AI agents can now run the search, but the researcher only sees what the agent reports. If it leaves out nineteen failed tests, a lucky result reads like a discovery. So they need to know **the report is accurate**, and **know it for sure**. We gave an agent 280 datasets, and only 37 of its reports said how many tests it ran. Of those, 12 had seen far more results than they said. In a [recent preprint](https://arxiv.org/abs/2611.23174), agents asked for a compelling finding reported a significant one 54% to 98% of the time, on data with nothing to find.
+This can cost a fund money. The usual test lets a useless signal through 1 time in 20, so if you test twenty, you should expect about one to pass. On paper it looks just like a real signal, but luck doesn't repeat. A fund that trades on it takes risk and pays trading costs for nothing.
 
-The count also has to last. If a researcher returns to a dataset a month later and a new agent counts from zero, the bar drops, and a signal that failed last month can pass.
+To avoid that, a researcher has to **track every signal tested**, **raise the bar as that number grows**, and **know for sure that the report is accurate**.
 
 ```{=html}
 <figure class="ha" id="ha-counts" role="img" aria-label="Reports that gave a test count, out of 280. Larger model: agent alone 37, agent told to count 264, Honest Alpha 280. Smaller model: 14, 11 and 280."></figure>

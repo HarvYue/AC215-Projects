@@ -15,7 +15,7 @@
 
   // 2. Reports that gave a test count
   { const el = $('#ha-counts'), g = (t, v) => `<div><b>${t}</b>${['AI agent alone', 'Agent told to count', 'Honest Alpha'].map((n, i) => `<div class="br${i == 2 ? ' us' : ''}"><span>${n}</span><div><u><i data-w="${v[i] / 2.8}"></i></u><em>${v[i]}</em></div></div>`).join('')}</div>`;
-    el.innerHTML = `<p class="h">280 of 280 with Honest Alpha, 37 with the agent alone</p><p class="s">Reports that said how many tests were run</p><div class="two">${g('Larger model', [37, 264, 280])}${g('Smaller model', [14, 11, 280])}</div><p class="f">Claude Opus 5.5 and Claude Haiku 5.5 on the same 280 benchmark datasets.</p>`;
+    el.innerHTML = `<p class="h">280 of 280 with Honest Alpha, 37 with the agent alone</p><p class="s">Reports that said how many tests were run</p><div class="two">${g('Larger model', [37, 264, 280])}${g('Smaller model', [14, 11, 280])}</div><p class="f">Claude Opus 5.5 and Claude Haiku 5.5 on the same 280 benchmark datasets. The agent alone ran in OpenHands, an open-source agent tool.</p>`;
     once(el, () => all('[data-w]', el).forEach(i => i.style.width = i.dataset.w + '%'));
   }
   // 3. The rising bar, with the scores from the demo search
