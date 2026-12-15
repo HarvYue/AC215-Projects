@@ -166,22 +166,9 @@ main.content .ae-kept {
 main.content .ae-w {
   border-radius: 3px;
   cursor: pointer;
-  transition: background-color 1.6s ease;
+  transition: background-color 0.2s ease;
 }
 main.content .ae-w:hover { background: #efe3cf; }
-main.content .ae-w.ae-hard {
-  text-decoration: underline;
-  text-decoration-color: rgba(168, 70, 31, 0.45);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-main.content .ae-w.ae-saved {
-  text-decoration: underline dotted;
-  text-decoration-color: var(--ae-accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-main.content .ae-w.ae-new { background: rgba(232, 161, 122, 0.55); }
 main.content .ae-w.ae-open { background: var(--ae-navy); color: var(--ae-on-navy); }
 main.content .ae-wordcard {
   position: absolute;
@@ -226,34 +213,9 @@ main.content .ae-wc-close {
 }
 main.content .ae-wc-close:hover { background: #efe3cf; }
 
-/* The page turn between levels */
-main.content .ae-passage-wrap { perspective: 1800px; }
-main.content .ae-leaf {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 3;
-  overflow: hidden;
-  pointer-events: none;
-  backface-visibility: hidden;
-  transform-origin: left center;
-  box-shadow: 0 10px 30px -12px rgba(27, 31, 42, 0.35);
-  animation: ae-turn-fwd 0.7s cubic-bezier(0.45, 0.05, 0.3, 1) forwards;
-}
-main.content .ae-leaf::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(27, 31, 42, 0.25), rgba(27, 31, 42, 0) 60%);
-  opacity: 0;
-  animation: ae-shade 0.7s ease forwards;
-}
-main.content .ae-leaf-back { transform-origin: right center; animation-name: ae-turn-back; }
-main.content .ae-leaf-back::after { background: linear-gradient(270deg, rgba(27, 31, 42, 0.25), rgba(27, 31, 42, 0) 60%); }
-@keyframes ae-turn-fwd { from { transform: rotateY(0deg); } to { transform: rotateY(-150deg); opacity: 0.6; } }
-@keyframes ae-turn-back { from { transform: rotateY(0deg); } to { transform: rotateY(150deg); opacity: 0.6; } }
-@keyframes ae-shade { to { opacity: 1; } }
+/* A new level fades in */
+main.content .ae-passage.ae-fade { animation: ae-fade 0.3s ease; }
+@keyframes ae-fade { from { opacity: 0.15; } to { opacity: 1; } }
 
 /* The book as Ask indexed it */
 main.content .ae-galaxy .ae-gx-canvas { background: radial-gradient(70% 70% at 50% 50%, #f7efe0 0%, rgba(247, 239, 224, 0) 75%); }

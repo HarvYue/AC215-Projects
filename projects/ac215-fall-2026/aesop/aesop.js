@@ -100,44 +100,16 @@
       b.addEventListener("click", function () { go(i); range.focus(); });
     });
 
-    function isHard(t) {
-      return ["B1", "B2", "C1", "C2"].indexOf(t[3]) >= 0 || (t[3] === null && t[5] === "content");
-    }
-    function words(v) {
-      return v.tokens.map(function (t) { return v.text.slice(t[0], t[1]).toLowerCase(); });
-    }
-    // The positions in b that are not part of the longest common run with a: what changed.
-    function changed(a, b) {
-      var n = a.length, m = b.length, dp = [], i, j;
-      for (i = 0; i <= n; i++) dp.push(new Uint16Array(m + 1));
-      for (i = n - 1; i >= 0; i--)
-        for (j = m - 1; j >= 0; j--)
-          dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-      var keep = {}, out = {};
-      i = 0; j = 0;
-      while (i < n && j < m) {
-        if (a[i] === b[j]) { keep[j] = 1; i++; j++; }
-        else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
-        else j++;
-      }
-      for (j = 0; j < m; j++) if (!keep[j]) out[j] = 1;
-      return out;
-    }
     var cur = 0, focusAt = 0;
     function render(from) {
       var lv = LV[cur];
       var out = "";
       D.passage.forEach(function (row, pi) {
         var v = row[lv];
-        var fresh = from == null ? {} : changed(words(row[LV[from]]), words(v));
         var at = 0, p = "";
         v.tokens.forEach(function (t, ti) {
           var w = v.text.slice(t[0], t[1]);
-          var cls = "ae-w";
-          if (isHard(t)) cls += " ae-hard";
-          if (D.cards[lv + "|" + pi + "|" + w.toLowerCase()]) cls += " ae-saved";
-          if (fresh[ti]) cls += " ae-new";
-          p += esc(v.text.slice(at, t[0])) + '<span class="' + cls + '" data-p="' + pi + '" data-t="' + ti +
+          p += esc(v.text.slice(at, t[0])) + '<span class="ae-w" data-p="' + pi + '" data-t="' + ti +
             '" tabindex="-1">' + esc(w) + "</span>";
           at = t[1];
         });
@@ -149,11 +121,6 @@
       var spans = passage.querySelectorAll(".ae-w");
       focusAt = Math.min(focusAt, spans.length - 1);
       spans[focusAt].setAttribute("tabindex", "0");
-      if (from != null) {
-        setTimeout(function () {
-          passage.querySelectorAll(".ae-new").forEach(function (s) { s.classList.remove("ae-new"); });
-        }, 1500);
-      }
       range.value = cur;
       range.setAttribute("aria-valuetext", lv + ", " + NAMES[lv]);
       if (from != null) body.querySelector(".ae-sr[aria-live]").textContent = lv + ", " + NAMES[lv] + ".";
@@ -166,17 +133,12 @@
       var from = cur;
       cur = i;
       closeCard(false);
-      if (still) { render(from); return; }
-      // The old text turns away like a page, and the new one is underneath.
-      wrap.querySelectorAll(".ae-leaf").forEach(function (x) { x.remove(); });
-      var leaf = passage.cloneNode(true);
-      leaf.className = "ae-passage ae-leaf " + (i > from ? "ae-leaf-fwd" : "ae-leaf-back");
-      leaf.setAttribute("aria-hidden", "true");
-      leaf.style.height = passage.offsetHeight + "px";
-      leaf.querySelectorAll("[tabindex]").forEach(function (x) { x.removeAttribute("tabindex"); });
-      wrap.appendChild(leaf);
       render(from);
-      leaf.addEventListener("animationend", function () { leaf.remove(); });
+      if (still) return;
+      // the new text fades in
+      passage.classList.remove("ae-fade");
+      void passage.offsetWidth;
+      passage.classList.add("ae-fade");
     }
     range.addEventListener("input", function () { go(+range.value); });
 

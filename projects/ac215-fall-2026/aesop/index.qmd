@@ -55,14 +55,7 @@ later as flashcards.
 Ask answers questions about the book from the pages you have read, so it does not give away the
 ending.
 
-```{=html}
-<figure class="ae-card ae-galaxy" id="ae-galaxy">
-<p class="ae-eyebrow">How Ask searches</p>
-<p class="ae-title">Pride and Prejudice in 362 passages, placed by meaning</p>
-<div class="ae-js"></div>
-<noscript><p>Ask splits the book into 362 passages and turns each into a vector. Close vectors mean close meanings, and Ask only searches the chapters you have read.</p></noscript>
-</figure>
-```
+![Asking about Mrs. Bennet after Chapter I. The answer cites the chapter it comes from.](ask.png){.lightbox .ae-shot fig-alt="Screenshot of a chapter with the Ask about the book panel open on the right. The panel says answers use only what the reader has read so far, up to Chapter I. The reader asks why Mrs. Bennet cares so much about Mr. Bingley. The answer says he is a single man with a large fortune of four or five thousand a year, and that she has five daughters and hopes he might marry one of them, citing Chapter 1 twice, with Chapter I listed as the source."}
 
 You can also talk to the characters. Each one knows only what it knew at your point in the story.
 
@@ -148,6 +141,27 @@ Rewrites run on Gemini 4 Hydrogen, the best-scoring model we could use on our Go
 <figcaption>Each model rewrote the same 15 windows of text in English, French and Spanish, and the judges scored each rewrite from 0 to 1. A window whose rewrite failed scored 0, which pulls Grok 4.20 and gpt-oss-120b down most. Cost is for all 15 windows; time is the median per call. Claude Opus 5.5 and GPT-6.2 Sol scored higher than Gemini 4 Hydrogen but would have needed paid accounts. Run of 24 November.</figcaption>
 </figure>
 ```
+
+**Ask.** Each chapter has a summary, and the book is cut into passages of 120 to 400 words, each
+stored as an embedding in Postgres with pgvector. A question is matched to passages three ways, by
+meaning, by chapter summary and by exact words and names, only within what the reader has read,
+and the three rankings are merged. The answer arrives one sentence at a time, and a sentence that
+names someone the reader has not met yet is not sent.
+
+```{=html}
+<figure class="ae-card ae-galaxy" id="ae-galaxy">
+<p class="ae-eyebrow">How Ask searches</p>
+<p class="ae-title">Pride and Prejudice in 362 passages, placed by meaning</p>
+<div class="ae-js"></div>
+<noscript><p>Ask splits the book into 362 passages and turns each into a vector. Close vectors mean close meanings, and Ask only searches the chapters you have read.</p></noscript>
+</figure>
+```
+
+**Characters.** A model reads the book and writes a card for each main character at the end of
+every chapter: where they are, what they know, what they feel and how they speak. A reply uses the
+card for the reader's chapter and passages from what the reader has read, and names the reader
+has not met yet are blocked. Before readers can talk to a character, a test asks it questions meant
+to draw out later events. Replies can also be read aloud.
 
 ## Running it
 
