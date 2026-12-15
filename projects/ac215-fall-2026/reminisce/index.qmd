@@ -16,10 +16,9 @@ other-links:
   - text: Code on GitHub
     icon: github
     href: https://github.com/raadhayp/ac215_Reminisce
-# DEMO VIDEO NOT RECORDED YET. Before merge, uncomment and add the public link:
-#  - text: Demo video
-#    icon: play-btn
-#    href:
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1Xauqfe0UgEx0Y_F_vz2wNyxLUhEMfUph/view?usp=sharing
 ---
 
 For many families, photographs hold the stories of a wedding, a family trip or a Thanksgiving dinner. When someone starts experiencing cognitive decline, those stories get harder to reach. They can be lost before anyone writes them down.
