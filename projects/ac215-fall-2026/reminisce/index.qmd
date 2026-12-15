@@ -80,8 +80,10 @@ The app runs on Google Cloud with Kubernetes, which spreads copies of our servic
 
 Nearly 700 automated tests check our code, and an approved change goes online by itself once they pass. If the recall model's code or data changes, it retrains automatically and only replaces the current one if it predicts better.
 
-## Where the project stands
+## What comes next
 
-Our model hasn't made much difference. In simulated sessions, people recalled 59.9% of memories without help when it chose the photos and 59.8% when the app rotated through them. We missed [five of the eight targets](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/evaluation_plan.md) we measured for it. Nobody with dementia has used Reminisce yet, and we'd want a clinical partner before trying that.
+A family can already use Reminisce to keep its stories in one place and go through them with someone they love.
 
-To look around, [open the app](https://34-117-222-47.sslip.io), pick the Okafor family from the menu and ask when Grace became a citizen. You don't need an account, though uploads are off on the public demo.
+The part that picks the next photo needs more work. In simulations it did about as well as simply rotating through them, and we missed [most of the goals](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/evaluation_plan.md) we set for it. It needs to learn from real people, and we'd want a clinical partner for that.
+
+You can [try the app](https://34-117-222-47.sslip.io) without an account (uploads are off). Pick the Okafor family and ask when Grace became a citizen.
