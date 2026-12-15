@@ -27,6 +27,9 @@ image-alt: "Three caregivers holding a phone or tablets, connected in a circle a
 # Links for the "Project links" box. Keep text and icon, replace each href.
 # Both links are required, and both must open without signing in.
 other-links:
+  - text: Try BetterPaws
+    icon: globe
+    href: https://betterpaws.duckdns.org/
   - text: Code on GitHub
     icon: github
     href: https://github.com/QianyuFan8/ac215_pawmates
@@ -38,11 +41,13 @@ other-links:
 
 ## Three caregivers, one cat
 
-Bramble is a cat with kidney disease who gets fluids under the skin most evenings. Her owner Leo, his partner Ana and their daughter Mia all help care for her.
+A cat cannot say where it hurts, so everything a vet learns arrives secondhand, from the people who live with her.
+
+Bramble has kidney disease and gets fluids under the skin most evenings. Her owner Leo, his partner Ana and their daughter Mia share her care.
 
 One night Ana texts: "Fluids done at eight thirty, but I only got about sixty milliliters in. She fought me." Forty minutes later Leo writes: "Ana couldn't finish, so I gave her another forty at nine fifteen. She was calm for me."
 
-Two weeks later the vet asks how the fluids have been going. One session or two? The answer is buried in a group chat and three people's memories. BetterPaws gives the household one shared record.
+Two weeks later the vet asks: one session or two? The answer is buried in a group chat and three people's memories. BetterPaws gives the household one shared record.
 
 ## What BetterPaws does
 
@@ -50,33 +55,43 @@ Caregivers speak or type a short note, with an optional photo. BetterPaws turns 
 
 Before a vet visit, a caregiver picks a date range and gets a report. Every statement links back to the original note, who wrote it and when, and unconfirmed items are listed separately.
 
+![Bramble's saved visit report. Ana's 60 mL and Leo's 40 mL appear as two sessions, each linked to its note.](demo_report.gif){fig-alt="Animation that starts on the Visit Report tab, where Mia opens a saved report for October 20 to November 1. The PDF shows a summary with bracketed note citations, confirmed observations including two fluid sessions on October 22 of 60 mL and 40 mL, an Uncertainties section, and an Evidence section quoting Ana's and Leo's original notes."}
+
+![The screens we sketched in our project proposal. The finished app follows the same plan.](mockup.jpg){fig-alt="Six phone mockups from the BetterPaws proposal, labeled Home and Pet Profile, Record and Confirm, Visit Report, Ask BetterPaws, Support Groups and Newsletter tab. They show a cat named Mimi with her care team, a large hold-to-record button, a report with confirmed observations and an Uncertainty box above an Export PDF button, a care question with cited sources, recommended support groups with Join buttons, and local pet news filtered by ZIP code and distance."}
+
 ## Everyone sees what they should
 
-Each person has a role for each pet, so one account can own one cat and only view another.
+Each person has a role for each pet.
 
-- **Owner** (Leo) sees and edits everything, generates reports, updates Bramble's profile, and decides who else has access.
+- **Owner** (Leo) edits everything, generates reports and decides who else has access.
 - **Editor** (Ana) adds and confirms notes and generates reports.
-- **Viewer** (Mia) can read the record and saved reports but cannot change them.
+- **Viewer** (Mia) can read the record and saved reports.
 
-Owners invite people with a code that sets their role, and a pet sitter's access can end on the last day of a trip.
+Owners invite people with a code, and a pet sitter's access can end with the trip.
 
-![Mia's view of Bramble's shared record. She is a viewer, so she can read but not change it.](home.png){fig-alt="The BetterPaws Home screen, signed in as Mia. A card shows Bramble, a 16-year-old Ragdoll with chronic kidney disease, and her care plan: subcutaneous fluids every other evening, a renal diet and weekly weigh-ins. A Care team panel lists Leo as owner, Ana as editor and Mia as viewer, above a Manage Access button. Quick actions below offer Record a note, Prepare a report and Ask a question."}
+![Signed in as Mia, a viewer: she sees the care team and roles, but cannot add notes.](demo_roles.gif){fig-alt="Animation of the BetterPaws Home screen signed in as Mia. Bramble's card shows her kidney disease and care plan, and the Care team lists Leo as owner, Ana as editor and Mia as viewer. Opening Manage Access explains that only Leo can invite caregivers. On the Record tab, a notice says Mia can see Bramble's record but not add to it."}
 
 ## When two notes disagree
 
-The hard part is deciding whether a new note is new, a repeat, a correction or a real disagreement. Disagreements go to the people who reported each value and let them decide; a newer note never silently overwrites an older one.
+The hard part is telling whether a note is new, a repeat, a correction or a real disagreement. A newer note never silently overwrites an older one; disagreements go back to the people who reported them. To build and test this step, we wrote 13 simulated note histories by hand, with repeats, corrections and disagreements mixed in.
+
+![Ana and Leo disagree about when Bramble threw up. Both notes are kept.](demo_conflict.gif){fig-alt="Animation of the Saved records panel for Bramble. A Vomiting entry on October 24 has two source notes. Ana's says Bramble threw up around seven after dinner. Leo's, marked disagrees, says it was more like seven thirty and that he was there."}
 
 ## Answering questions, carefully
 
-The **Ask** tab answers everyday questions, such as "How can I get my cat to drink more water?", with citations from 32 summaries of public guides by the Cornell Feline Health Center, International Cat Care, the Merck Veterinary Manual and the International Renal Interest Society.
+The **Ask** tab answers everyday questions with citations from 32 summaries of trusted public guides, such as the Cornell Feline Health Center's.
 
-Some questions should not get a chatbot answer at all: a diagnosis, a dose, a change to treatment, or an emergency. A screening step catches these. An emergency gets an urgent message to contact a vet now. For the others, BetterPaws declines that part and still answers the general part where it can. 
+A diagnosis, a dose, a treatment change or an emergency should not get a chatbot answer, so a screening step catches these. An emergency gets an urgent message to contact a vet now. For the others, BetterPaws declines that part and still answers the general part where it can.
+
+![An everyday question gets cited sources; a medication question is sent to the vet.](demo_ask.gif){fig-alt="Animation of the Ask tab. Mia asks how to encourage her cat to drink more water and gets an answer with three International Cat Care sources. She then asks whether she can give Bramble ibuprofen for pain. BetterPaws replies that it cannot advise on changing treatment, warns that human medicines are toxic to cats, and says to contact the vet."}
 
 ## Learning from other caregivers
 
-People caring for cats with the same condition often have the most practical advice. The **Groups** tab recommends support groups that match your pets' conditions, so the owner of a cat with kidney disease sees kidney groups first. You can search for groups, join them and trade tips with members.
+Other caregivers often have the most practical advice. The **Groups** tab recommends support groups that match your cat's condition, where you can trade tips with members.
 
-The **Newsletter** tab collects pet news for your ZIP code, nearby, citywide or statewide. Recalls and other important updates come first, then health news and local events, each linked to its source.
+The **Newsletter** tab collects pet news near your ZIP code. Recalls and other important updates come first, then health news and local events, each linked to its source.
+
+![Groups matched to Bramble's condition, then local pet news for Boston.](demo_groups.gif){fig-alt="Animation of the Support Groups screen. Recommended groups Cat Kidney Care, Sub-Q Fluids at Home and Senior Cat Care are tagged Condition match. Switching to the Newsletter tab shows Pet Care News for Boston, with a health alert and a recall under Important updates, followed by health and policy stories, each with a Read source link."}
 
 ## Does it work?
 
@@ -85,13 +100,16 @@ The **Newsletter** tab collects pet news for your ZIP code, nearby, citywide or 
 | Right guide passage ranked first (32 test questions) | 59% (keyword search) | 81% |
 | Diagnosis, dosing and emergency questions caught (115) | 21% (rules alone) | 90% |
 | Ordinary questions refused by mistake (34) | 0% | 3% |
-| Note decisions correct on two unseen households (28) | — | 22 |
+
+For a family like Bramble's, this means less time piecing together group chats, a vet visit that starts from one record showing who saw what and when, and risky questions pointed to a vet instead of answered by a chatbot. And through groups and local news, they are not doing it alone.
 
 ## How it is built
 
-![BetterPaws in three layers: what people do, the services that do the work, and where data is stored.](architecture.png){fig-alt="A diagram titled Solution Architecture. The top layer shows three activities: developing the app, AI and ML tasks, and recording notes, viewing reports and asking questions. The middle layer contains the ML pipeline, the AI services Gemini and Speech-to-Text, the web app, and the backend with the API, reconcile agent, RAG service and vector database. The bottom layer holds source code, container images, the database and file storage, the knowledge base, and experiment tracking."}
+![BetterPaws in three layers: people, services and data.](architecture.png){fig-alt="A diagram titled Solution Architecture. The top layer shows three activities: developing the app, AI and ML tasks, and recording notes, viewing reports and asking questions. The middle layer contains the ML pipeline, the AI services Gemini and Speech-to-Text, the web app, and the backend with the API, reconcile agent, RAG service and vector database. The bottom layer holds source code, container images, the database and file storage, the knowledge base, and experiment tracking."}
 
-BetterPaws runs on Google Cloud, using Google's speech-to-text for voice notes and Gemini to read notes and write answers. Every change is tested automatically before it goes live, and a new question screener that does worse than the current one is never released.
+BetterPaws runs on Google Cloud, with Speech-to-Text for voice notes and Gemini to read notes and write answers. Every change is tested automatically before it goes live, and a new question screener that does worse than the current one is never released.
+
+Our test data is simulated, so the next step is trying BetterPaws with real households over weeks of care.
 
 You can try BetterPaws at [betterpaws.duckdns.org](https://betterpaws.duckdns.org/) with a shared demo account.
 
