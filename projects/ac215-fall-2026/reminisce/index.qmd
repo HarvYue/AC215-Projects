@@ -1,0 +1,86 @@
+---
+title: "Reminisce"
+subtitle: "A photo and story app for families living with memory loss"
+description: "People in our families have been affected by dementia. We built an app that helps families look through old photos together and practice the memories behind them. AI helps organize the stories, and a relative checks the details."
+author:
+  - name: Raadhay Patel
+    github: raadhayp
+  - name: Zani Xu
+categories: [LLM, RAG, Kubernetes, Healthcare]
+image: cover.jpg
+image-alt: "A man cooks while a toddler holds up a wooden spoon, under the question Who remembers the story behind this photo? A note from Haeun says Sungmin was teaching the boy to taste soup carefully."
+other-links:
+  - text: Try Reminisce
+    icon: globe
+    href: https://34-117-222-47.sslip.io
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/raadhayp/ac215_Reminisce
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1Xauqfe0UgEx0Y_F_vz2wNyxLUhEMfUph/view?usp=sharing
+---
+
+For many families, photographs hold the stories of a wedding, a family trip or a Thanksgiving dinner. When someone starts experiencing cognitive decline, those stories get harder to reach. They can be lost before anyone writes them down.
+
+People in our families, and others we love, have been affected by dementia. That's why we built Reminisce, an app where a family keeps its photos and stories and goes back through them together.
+
+## When a memory is hard to reach
+
+Memory loss is often gradual. Familiar names and places may still be there, but it can take a photo or the right question to bring them back. In the US, [nearly 13 million people](https://www.alz.org/alzheimers-dementia/facts-figures) provide unpaid care for a family member or friend with dementia.
+
+Talking through old photos is common in dementia care. A [review of 22 studies](https://pubmed.ncbi.nlm.nih.gov/29493789/) found some benefits, including for communication and mood, but they were often small and varied a lot. We don't expect an app to slow memory loss. We wanted to make these conversations easier to have at home, where the photo might be on someone's phone and only one aunt knows the story.
+
+Take the Yoons, a family we invented for the demo. In one photo, Sungmin is cooking while a toddler holds up a wooden spoon. Nothing in it says that he was teaching his son, Donghyun, to taste soup carefully. Sungmin's wife, Haeun, remembers. If she never writes it down, nobody else will know.
+
+## What a session looks like
+
+Relatives upload photos with a few sentences or a voice note about each. Later, one of them sits down with the person and opens a session. The app shows a photo and asks, "What comes to mind?" If nothing does, the relative can reveal a hint, such as where the photo was taken.
+
+![A session with the Yoons. Their photos are AI-generated.](session.png){fig-alt="A photo of people at a train station kiosk beside the prompt: Take a look at this photo. What comes to mind? The first hint is open and says: This was at the train station in Daegu, South Korea. Two more hints are still hidden."}
+
+Afterward the relative records whether the person remembered on their own, with a hint, or not that day. Over time the family sees which memories come easily. Reminisce isn't a medical device and doesn't diagnose anything.
+
+## Checking what the AI says
+
+After an upload, AI models transcribe the voice notes and describe the photos, then pull out names and dates.
+
+![From upload to practice session.](how-it-works.png){fig-alt="Six steps: the family uploads a photo and story; AI drafts guesses marked unverified; the family confirms; confirmed facts enter a private memory library; practice sessions use a recall model to pick what to practice next; caregivers see progress."}
+
+Sometimes they get things wrong, and being told the wrong person was at your wedding could be upsetting. We mark everything a model adds as unverified until a relative has checked it, and hints leave those details out. If relatives disagree about a date, the app shows both versions.
+
+![Suggestions waiting for a relative in another invented family.](review.png){fig-alt="The app's Review screen. Cards marked Unverified and AI guess each show a suggested detail with three buttons: Confirm, Not right and Not sure."}
+
+You can also ask questions. The app finds the family's closest matching memories, and a language model answers from those.
+
+![Two questions we asked the live app. The second has no matching memory.](ask.png){fig-alt="Asked what Sungmin taught Donghyun in the kitchen, the app says he taught him to taste soup carefully, and lists the memory it used. Asked how to fix a flat tire, it says it has no memory about that yet."}
+
+## Why most of our families are invented
+
+To choose which photo to show next, we trained a small model to estimate how likely someone is to remember a memory without help, using details like how earlier attempts went.
+
+Real sessions with people who have dementia are private health data, and we don't have a clinical partner. So we made up the data. AI models wrote stories for 299 invented families, and a program we wrote simulated practice sessions for 332 people, some healthy and some with memory decline.
+
+To see what ordinary remembering looks like, we asked ten healthy adults to tell us about five photos each, then look at them again about three weeks later. A memory counted as recalled if they got at least two details right and didn't contradict what they'd told us before.
+
+## Our model underestimated the volunteers
+
+They recalled all 50 memories, though three times they read from their notes. Our model at the time had predicted about half.
+
+![The volunteers compared with our predictions.](recall-results.png){fig-alt="Bar chart of memories recalled without a hint: volunteers 100 percent, our model's average prediction 51 percent, our simulator's healthy profiles 44 percent."}
+
+Most memories were recent, which helped, and our simulator makes healthy people forget too much. AI models did the scoring and nobody has checked it by hand, so [these results](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/collection/followup_results.md) are provisional.
+
+## Keeping it running
+
+The app runs on Google Cloud with Kubernetes, which spreads copies of our services across machines. When we asked for six copies of the backend, it grew from one machine to three, then shrank back afterward.
+
+Nearly 700 automated tests check our code, and an approved change goes online by itself once they pass. If the recall model's code or data changes, it retrains automatically and only replaces the current one if it predicts better.
+
+## What comes next
+
+A family can already use Reminisce to keep its stories in one place and go through them with someone they love.
+
+The part that picks the next photo needs more work. In simulations it did about as well as simply rotating through them, and we missed [most of the goals](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/evaluation_plan.md) we set for it. It needs to learn from real people, and we'd want a clinical partner for that.
+
+You can [try the app](https://34-117-222-47.sslip.io) without an account (uploads are off). Pick the Yoon family and ask what Sungmin taught Donghyun in the kitchen.
