@@ -276,12 +276,16 @@
     render(null);
   }
 
-  /* 5. The level filter on one simulated reader. The same steps as
-     learner/services/level_filter.py, with the numbers it uses. */
+  /* 5. One simulated reader, twelve chapters. The same steps and numbers as
+     learner/services/level_filter.py and score.py. The reader is drawn as flat.py
+     draws the logo's; the rest is ink. */
+  var READER = {"base": "<circle r=\"168\" fill=\"#1c2232\"/><path d=\"M-128 112 L-122 70 C-112 44 -72 34 -32 31 L32 31 C72 34 112 44 122 70 L128 112 Z\" fill=\"#a8461f\"/><rect x=\"-21\" y=\"2\" width=\"42\" height=\"34\" rx=\"8\" fill=\"#d9a47c\"/><path d=\"M-34 31 Q0 56 34 31 Q0 44 -34 31 Z\" fill=\"#8a3716\"/><ellipse cx=\"-60\" cy=\"-50\" rx=\"11\" ry=\"16\" fill=\"#d9a47c\"/><ellipse cx=\"60\" cy=\"-50\" rx=\"11\" ry=\"16\" fill=\"#d9a47c\"/><ellipse cx=\"0\" cy=\"-55\" rx=\"58\" ry=\"74\" fill=\"#ecbf9a\"/><path d=\"M-62 -66 C-70 -118 -40 -150 2 -150 C46 -150 72 -120 62 -66 C58 -92 44 -104 26 -108 C8 -96 -18 -98 -38 -94 C-50 -90 -58 -80 -62 -66 Z\" fill=\"#6b4423\"/><path d=\"M3 -44 L-4 -20 L5 -19\" fill=\"none\" stroke=\"#c98d68\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "kf-o": "<ellipse cx=\"-23\" cy=\"-50\" rx=\"9\" ry=\"7.5\" fill=\"#fff\"/><circle cx=\"-22\" cy=\"-50\" r=\"4.6\" fill=\"#33384a\"/><circle cx=\"-20.5\" cy=\"-52\" r=\"1.4\" fill=\"#fff\"/><ellipse cx=\"23\" cy=\"-50\" rx=\"9\" ry=\"7.5\" fill=\"#fff\"/><circle cx=\"24\" cy=\"-50\" r=\"4.6\" fill=\"#33384a\"/><circle cx=\"25.5\" cy=\"-52\" r=\"1.4\" fill=\"#fff\"/>", "kf-s": "<path d=\"M-32 -50 Q-23 -44 -14 -50\" fill=\"none\" stroke=\"#33384a\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M14 -50 Q23 -44 32 -50\" fill=\"none\" stroke=\"#33384a\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>", "kf-bc": "<path d=\"M-35 -66 Q-23 -73 -11 -67\" fill=\"none\" stroke=\"#6b4423\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M11 -67 Q23 -73 35 -66\" fill=\"none\" stroke=\"#6b4423\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "kf-bw": "<path d=\"M-36 -62 Q-24 -66 -11 -75\" fill=\"none\" stroke=\"#6b4423\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M11 -75 Q24 -66 36 -62\" fill=\"none\" stroke=\"#6b4423\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "kf-ms": "<path d=\"M-17 -3 Q0 9 17 -3\" fill=\"none\" stroke=\"#7a3b22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", "kf-mw": "<path d=\"M-16 2 Q-8 -4 0 2 Q8 8 16 2\" fill=\"none\" stroke=\"#7a3b22\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "kf-my": "<ellipse cx=\"0\" cy=\"4\" rx=\"10\" ry=\"14\" fill=\"#6b2a18\"/>", "kf-mh": "<path d=\"M-20 -6 Q0 22 20 -6 Z\" fill=\"#6b2a18\" stroke=\"#7a3b22\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"-38\" cy=\"-18\" rx=\"10\" ry=\"6\" fill=\"#e8a17a\" opacity=\".55\"/><ellipse cx=\"38\" cy=\"-18\" rx=\"10\" ry=\"6\" fill=\"#e8a17a\" opacity=\".55\"/>", "kf-sw": "<g class=\"kf-d1\"><path d=\"M52 -110 q-7 11 -7 16 a7 7 0 0 0 14 0 q0 -5 -7 -16 z\" fill=\"#9cc7e6\" stroke=\"#6a9cc0\" stroke-width=\"1.5\"/></g><g class=\"kf-d2\"><path d=\"M-50 -100 q-7 11 -7 16 a7 7 0 0 0 14 0 q0 -5 -7 -16 z\" fill=\"#9cc7e6\" stroke=\"#6a9cc0\" stroke-width=\"1.5\"/></g>"};
   function filter() {
     var box = byId("ae-kf");
     if (!box) return;
-    var P = { beta: 6, r0: 450, q: 1 }, TRUE = 62, CHAPTERS = 12, SD0 = 6, Z80 = 1.2816;
+    var P = { beta: 6, r0: 450, q: 1 }, TRUE = 62, CHAPTERS = 12, SD0 = 6, Z80 = 1.2816, TARGET = 1 / 3;
+    var LEVELS = ["A1", "A2", "B1", "B2", "C1"];
+    var INK = "#2a2e3a", PEN = "#6b6f7c", RUST = "#a8461f";
     var body = box.querySelector(".ae-js");
     body.innerHTML = '<div class="ae-kf-controls ae-ui">' +
       '<div><label for="ae-kf-err">The word check starts <output>20</output> points <span data-dir>too high</span></label>' +
@@ -289,34 +293,16 @@
       '<button type="button" class="ae-btn" data-play>Replay</button>' +
       '<button type="button" class="ae-btn ae-btn-ghost" data-dice>New reader</button></div>' +
       '<div class="ae-kf-svg"></div><p class="ae-readout ae-ui"></p><p class="ae-sr" aria-live="polite"></p>';
-    var W = 760, H = 300, L = 46, R = 92, T = 12, B = 34;
-    function X(c) { return L + c * (W - L - R) / CHAPTERS; }
-    function Y(v) { return T + (100 - Math.max(40, Math.min(100, v))) * (H - T - B) / 60; }
-    var s = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img",
-      "aria-label": "A chart of the reader's estimated level over 12 chapters, against their true level of 62." },
-      body.querySelector(".ae-kf-svg"));
-    ["A1", "A2", "B1", "B2", "C1", "C2"].forEach(function (b, i) {
-      var lo = 40 + 10 * i;
-      el("rect", { x: L, y: Y(lo + 10), width: W - L - R, height: Y(lo) - Y(lo + 10), fill: i % 2 ? "#f8f3ea" : "#f1e9da" }, s);
-      var t = el("text", { x: L - 8, y: (Y(lo) + Y(lo + 10)) / 2 + 4, "text-anchor": "end", "font-size": 11, fill: "#5a6072" }, s);
-      t.textContent = b;
-    });
-    for (var c = 0; c <= CHAPTERS; c += 2) {
-      var tx = el("text", { x: X(c), y: H - 12, "text-anchor": c === 0 ? "start" : c === CHAPTERS ? "end" : "middle",
-        "font-size": 11, fill: "#5a6072" }, s);
-      tx.textContent = c === 0 ? "start" : "ch. " + c;
-    }
-    el("line", { x1: L, x2: W - R + 8, y1: Y(TRUE), y2: Y(TRUE), stroke: "#1b1f2a", "stroke-dasharray": "5 5", "stroke-width": 1.4 }, s);
-    el("image", { href: "reader.svg", x: W - R + 12, y: Y(TRUE) - 38, width: 74, height: 74 }, s);
-    hand(s, W - 4, Y(TRUE) + 56, "the reader: 62", { "text-anchor": "end", fill: "#1b1f2a" });
-    var band = el("path", { fill: "rgba(232,161,122,0.38)", stroke: "none" }, s);
-    var obs = el("g", {}, s);
-    var line = el("path", { fill: "none", stroke: "#a8461f", "stroke-width": 2.6, "stroke-linejoin": "round" }, s);
-    var dots = el("g", {}, s), notes = el("g", {}, s);
-    var range = body.querySelector("input"), readout = body.querySelector(".ae-readout");
-    var live = body.querySelector("[aria-live]");
-    var seed = 7, timer = null;
+    var wrap = body.querySelector(".ae-kf-svg"), range = body.querySelector("input");
+    var readout = body.querySelector(".ae-readout"), live = body.querySelector("[aria-live]");
+    var seed = 7, token = 0, timers = [], run = null, G, s, V = {};
 
+    // The version a score is served, and its level on the scale (score.version_of and text_level).
+    function version(m) {
+      if (m >= 90) return { name: "Original", tab: 5, level: 95 };
+      var band = m < 50 ? 0 : Math.floor((m - 40) / 10), mid = 45 + 10 * band, plus = m >= mid;
+      return { name: LEVELS[band] + (plus ? "+" : ""), tab: band, level: mid + (plus ? 2.5 : -2.5) };
+    }
     function poisson(lam, rnd) {
       var lim = Math.exp(-lam), k = 0, p = 1;
       do { k++; p *= rnd(); } while (p > lim);
@@ -327,83 +313,329 @@
       var out = [{ c: 0, mean: mean, sd: SD0 }];
       for (var c = 1; c <= CHAPTERS; c++) {
         v += P.q;
-        var text = Math.min(97.5, Math.max(42.5, Math.floor(mean / 5) * 5 + 2.5));
-        var n = 20 + Math.floor(rnd() * 61), lam = Math.pow(2, (text - TRUE) / P.beta) / 3, looked = 0;
-        for (var i = 0; i < n; i++) looked += Math.min(2, poisson(lam, rnd));
-        var z = text + P.beta * Math.log2((1 / 3) / ((looked + 0.5) / n)), r = P.r0 / n;
-        var gain = v / (v + r);
+        var ver = version(mean), n = 20 + Math.floor(rnd() * 61);
+        var lam = Math.pow(2, (ver.level - TRUE) / P.beta) / 3, per = [], looked = 0;
+        for (var i = 0; i < n; i++) { var k = Math.min(2, poisson(lam, rnd)); per.push(k); looked += k; }
+        var z = ver.level + P.beta * Math.log2(TARGET / ((looked + 0.5) / n));
+        var gain = v / (v + P.r0 / n), prev = mean, prior = Math.sqrt(v);
         mean = Math.min(100, Math.max(0, mean + gain * (z - mean)));
         v *= 1 - gain;
-        out.push({ c: c, mean: mean, sd: Math.sqrt(v), z: z, n: n, looked: looked, text: text });
+        out.push({ c: c, mean: mean, sd: Math.sqrt(v), prev: prev, prior: prior, z: z, gain: gain,
+          n: n, looked: looked, per: per, ver: ver });
       }
       return out;
     }
-    function draw(run, upto) {
-      var pts = run.slice(0, upto + 1);
-      var top = pts.map(function (p) { return X(p.c) + " " + Y(p.mean + Z80 * p.sd); });
-      var bot = pts.slice().reverse().map(function (p) { return X(p.c) + " " + Y(p.mean - Z80 * p.sd); });
-      band.setAttribute("d", "M" + top.concat(bot).join(" L") + " Z");
-      line.setAttribute("d", "M" + pts.map(function (p) { return X(p.c) + " " + Y(p.mean); }).join(" L"));
-      obs.innerHTML = "";
-      dots.innerHTML = "";
-      pts.forEach(function (p) {
-        if (p.c > 0) el("circle", { cx: X(p.c), cy: Y(p.z), r: 4, fill: "none", stroke: "#5a6072", "stroke-width": 1.4 }, obs);
-        el("circle", { cx: X(p.c), cy: Y(p.mean), r: 4, fill: "#a8461f" }, dots);
+    function mood(looked, n) {
+      var x = looked / n / TARGET;
+      return x > 1.6 ? "hard" : x < 0.6 ? "easy" : "ok";
+    }
+    function rateText(looked, n) {
+      if (!looked) return "no lookups";
+      var r = looked / n;
+      return r >= 1 ? r.toFixed(1) + " per paragraph" : "1 per " + (1 / r).toFixed(1) + " paragraphs";
+    }
+
+    // Two layouts: side by side, or stacked for narrow screens.
+    function layout(narrow) {
+      return narrow ? {
+        W: 420, H: 690, rx: 92, ry: 100, rs: 0.42,
+        head: [198, 50, 26], count: [198, 106, 22],
+        tiles: { x: 14, y: 204, w: 16, h: 13, gx: 3.6, gy: 3.5, cols: 20 },
+        gauge: { x0: 30, x1: 390, y: 330 },
+        chart: { L: 42, R: 60, T: 404, B: 640, served: 392, pic: 50 }
+      } : {
+        W: 760, H: 540, rx: 122, ry: 118, rs: 0.52,
+        head: [272, 40, 0], count: [272, 163, 0],
+        tiles: { x: 272, y: 58, w: 20, h: 16, gx: 4, gy: 6, cols: 20 },
+        gauge: { x0: 290, x1: 730, y: 212 },
+        chart: { L: 46, R: 92, T: 290, B: 504, served: 278, pic: 74 }
+      };
+    }
+    function X(c) { var k = G.chart; return k.L + c * (G.W - k.L - k.R) / CHAPTERS; }
+    function Y(v) { var k = G.chart; return k.T + (100 - Math.max(40, Math.min(100, v))) * (k.B - k.T) / 60; }
+    function GX(r) {
+      var g = G.gauge, l = Math.log(Math.max(r, 1e-3)) / Math.log(3);
+      return g.x0 + (Math.max(-3.5, Math.min(1, l)) + 3.5) / 4.5 * (g.x1 - g.x0);
+    }
+
+    function build() {
+      wrap.innerHTML = "";
+      G = layout(wrap.clientWidth > 0 && wrap.clientWidth < 560);
+      s = el("svg", { viewBox: "0 0 " + G.W + " " + G.H, role: "img",
+        "aria-label": "Animation of one simulated reader at level 62 over 12 chapters. Each chapter is served at " +
+          "Aesop's current estimate, the reader's lookups are counted, and the estimate moves toward what they suggest." }, wrap);
+
+      // The reader, holding the book.
+      var rd = el("g", { class: "ae-kf-reader f-ok", transform: "translate(" + G.rx + " " + G.ry + ") scale(" + G.rs + ")" }, s);
+      var face = READER.base;
+      ["kf-o", "kf-s", "kf-bc", "kf-bw", "kf-ms", "kf-mw", "kf-my", "kf-mh", "kf-sw"].forEach(function (k) {
+        face += '<g class="' + k + '">' + READER[k] + "</g>";
       });
-      var last = pts[pts.length - 1];
-      readout.innerHTML = (last.c === 0
-        ? "Start: the word check says <strong>" + last.mean.toFixed(0) + "</strong>."
-        : "After chapter " + last.c + " (" + last.n + " paragraphs, " + last.looked + " lookups): Aesop thinks <strong>" +
-          last.mean.toFixed(1) + " ± " + (Z80 * last.sd).toFixed(1) + "</strong>; the reader is 62.") +
-        ' <span style="color:#5a6072">Hollow circles: what each chapter alone suggests.</span>';
+      rd.innerHTML = face;
+      var zz = el("g", { class: "kf-z" }, rd);
+      [[78, -116, 30], [102, -146, 40], [130, -182, 52]].forEach(function (z, i) {
+        hand(zz, z[0], z[1], i === 2 ? "Z" : "z", { "font-size": z[2], fill: i ? RUST : PEN });
+      });
+      var book = el("g", {}, rd);
+      el("rect", { x: -188, y: 78, width: 392, height: 146, rx: 10, fill: "#f2cdb8" }, book);
+      el("rect", { x: -196, y: 70, width: 392, height: 146, rx: 10, fill: "#6fa3a0", stroke: INK, "stroke-width": 5 }, book);
+      V.tabs = [];
+      for (var k = 0; k < 6; k++) {
+        V.tabs.push(el("rect", { x: 194, y: 80 + k * 21, width: 28, height: 17, rx: 4, fill: "#f4efe2", stroke: INK, "stroke-width": 3.5 }, book));
+      }
+      ["M-186 74 Q-96 60 -3 80 L-3 206 Q-96 190 -186 202 Z", "M186 74 Q96 60 3 80 L3 206 Q96 190 186 202 Z"].forEach(function (d) {
+        el("path", { d: d, fill: "#fffdf8", stroke: INK, "stroke-width": 4, "stroke-linejoin": "round" }, book);
+      });
+      [[-160, 150, -30], [-160, 170, -50], [-160, 190, -40], [30, 174, 160], [30, 192, 130]].forEach(function (l) {
+        el("path", { d: "M" + l[0] + " " + l[1] + " L" + l[2] + " " + (l[1] - 2), stroke: PEN, "stroke-width": 5, "stroke-linecap": "round", opacity: 0.45 }, book);
+      });
+      V.chap = hand(book, -96, 128, "", { "font-size": 42, "text-anchor": "middle", fill: INK });
+      V.ver = hand(book, 96, 146, "", { "font-size": 58, "text-anchor": "middle", fill: RUST });
+      V.reader = rd;
+      V.bubbles = el("g", {}, s);
+
+      // What Aesop serves, and what the reader made of it.
+      var h = G.head;
+      V.head = hand(s, h[0], h[1], "", { "font-size": 23, fill: INK });
+      V.count = hand(s, G.count[0], G.count[1], "", { "font-size": 18 });
+      V.tiles = el("g", {}, s);
+
+      // The gauge: lookups per paragraph, on a log scale, with the goal in the middle.
+      var g = G.gauge, a = GX(0.2), b = GX(0.533);
+      el("rect", { x: g.x0 + 4, y: g.y - 3, width: g.x1 - g.x0, height: 14, rx: 7, fill: "#f2cdb8", opacity: 0.6 }, s);
+      [[g.x0, a, "#cfe3e0"], [a, b, "#f6e5b5"], [b, g.x1, "#f2cdb8"]].forEach(function (z) {
+        el("rect", { x: z[0], y: g.y - 7, width: z[1] - z[0], height: 14, fill: z[2] }, s);
+      });
+      el("rect", { x: g.x0, y: g.y - 7, width: g.x1 - g.x0, height: 14, rx: 7, fill: "none", stroke: INK, "stroke-width": 2 }, s);
+      el("path", { d: "M" + GX(TARGET) + " " + (g.y - 13) + " L" + GX(TARGET) + " " + (g.y + 13), stroke: INK, "stroke-width": 2.6, "stroke-linecap": "round" }, s);
+      hand(s, g.x0, g.y + 30, "too easy", { "font-size": 17 });
+      hand(s, g.x1, g.y + 30, "too hard", { "font-size": 17, "text-anchor": "end" });
+      hand(s, GX(TARGET), g.y + 30, "goal: 1 lookup per 3 paragraphs", { "font-size": 16, "text-anchor": "middle", fill: INK });
+      V.needle = el("g", { opacity: 0 }, s);
+      el("path", { d: "M-8 -20 L8 -20 L0 -8 Z", fill: INK, stroke: INK, "stroke-width": 2, "stroke-linejoin": "round" }, V.needle);
+      V.verdict = hand(V.needle, 0, -26, "", { "font-size": 18, "text-anchor": "middle", fill: INK });
+
+      // The chart: the estimate over twelve chapters, against the reader's real level.
+      var k2 = G.chart;
+      LEVELS.concat("C2").forEach(function (lab, i) {
+        var lo = 40 + 10 * i;
+        el("rect", { x: k2.L, y: Y(lo + 10), width: G.W - k2.L - k2.R, height: Y(lo) - Y(lo + 10), fill: i % 2 ? "#f8f3ea" : "#f1e9da" }, s);
+        el("text", { x: k2.L - 8, y: (Y(lo) + Y(lo + 10)) / 2 + 4, "text-anchor": "end", "font-size": 11, fill: "#5a6072" }, s).textContent = lab;
+      });
+      for (var c = 0; c <= CHAPTERS; c += G.W < 500 ? 4 : 2) {
+        el("text", { x: X(c), y: k2.B + 18, "text-anchor": c === 0 ? "start" : c === CHAPTERS ? "end" : "middle",
+          "font-size": 11, fill: "#5a6072" }, s).textContent = c === 0 ? "start" : "ch. " + c;
+      }
+      hand(s, k2.L - 6, k2.served, "served", { "font-size": 14, "text-anchor": "end" });
+      V.served = el("g", {}, s);
+      el("line", { x1: k2.L, x2: G.W - k2.R + 8, y1: Y(TRUE), y2: Y(TRUE), stroke: INK, "stroke-dasharray": "5 5", "stroke-width": 1.4 }, s);
+      el("image", { href: "reader.svg", x: G.W - k2.R + 10, y: Y(TRUE) - k2.pic / 2, width: k2.pic, height: k2.pic }, s);
+      hand(s, G.W - 4, Y(TRUE) + k2.pic / 2 + 18, "the reader: 62", { "text-anchor": "end", fill: INK, "font-size": G.W < 500 ? 15 : 17 });
+      V.band = el("path", { fill: "rgba(232,161,122,0.38)" }, s);
+      V.obs = el("g", {}, s);
+      V.guide = el("path", { fill: "none", stroke: PEN, "stroke-width": 1.4, "stroke-dasharray": "3 4" }, s);
+      V.line = el("path", { fill: "none", stroke: RUST, "stroke-width": 2.6, "stroke-linejoin": "round" }, s);
+      V.dots = el("g", {}, s);
+      V.notes = el("g", {}, s);
     }
-    // where the word check put the reader, written beside the first point
-    function annotate(run) {
-      notes.innerHTML = "";
-      var s0 = Math.round(run[0].mean), x0 = X(0), y0 = Y(s0), tx, ty, tip;
-      if (s0 >= TRUE) { tx = x0 + 44; ty = Math.max(T + 16, y0 - 26); tip = [x0 + 5, y0 - 6]; }
-      else if (y0 + 34 <= H - B - 4) { tx = x0 + 44; ty = y0 + 34; tip = [x0 + 5, y0 + 6]; }
-      else { tx = x0 + 74; ty = y0 + 4; tip = [x0 + 8, y0 + 1]; }
-      hand(notes, tx, ty, s0 === TRUE ? "word check: 62, right on" : "the word check said " + s0, { fill: "#1b1f2a" });
-      el("path", { d: pencilArrow(tx - 5, ty - 6, tip[0], tip[1], s0 >= TRUE ? -0.35 : 0.35), fill: "none", stroke: "#6b6f7c",
-        "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, notes);
+
+    function later(ms, fn) {
+      var t = token;
+      timers.push(setTimeout(function () { if (t === token) fn(); }, still ? 0 : ms));
     }
-    function settle(run) {
+    function stop() { token++; timers.forEach(clearTimeout); timers = []; V.bubbles && (V.bubbles.innerHTML = ""); }
+    function setMood(m) { V.reader.setAttribute("class", "ae-kf-reader f-" + m); }
+
+    // The chart up to chapter upto, its last point part of the way (p) from where it was.
+    function chart(upto, p) {
+      var pts = run.slice(0, upto + 1).map(function (q, i) {
+        if (i !== upto || i === 0) return { c: q.c, m: q.mean, sd: q.sd };
+        return { c: q.c, m: q.prev + (q.mean - q.prev) * p, sd: q.prior + (q.sd - q.prior) * p };
+      });
+      var top = pts.map(function (q) { return X(q.c) + " " + Y(q.m + Z80 * q.sd); });
+      var bot = pts.slice().reverse().map(function (q) { return X(q.c) + " " + Y(q.m - Z80 * q.sd); });
+      V.band.setAttribute("d", "M" + top.concat(bot).join(" L") + " Z");
+      V.line.setAttribute("d", "M" + pts.map(function (q) { return X(q.c) + " " + Y(q.m); }).join(" L"));
+      V.obs.innerHTML = ""; V.dots.innerHTML = "";
+      pts.forEach(function (q) {
+        if (q.c > 0) el("circle", { cx: X(q.c), cy: Y(run[q.c].z), r: 4.5, fill: "#fffdf8", stroke: PEN, "stroke-width": 1.6 }, V.obs);
+        el("circle", { cx: X(q.c), cy: Y(q.m), r: q.c === upto ? 5.5 : 4, fill: RUST }, V.dots);
+      });
+    }
+    function startNote() {
+      var s0 = Math.round(run[0].mean), x0 = X(0), y0 = Y(s0), tx = x0 + 44, ty, tip, up = s0 >= TRUE;
+      ty = up ? Math.max(G.chart.T + 16, y0 - 26) : Math.min(G.chart.B - 6, y0 + 34);
+      tip = [x0 + 5, y0 + (up ? -6 : 6)];
+      hand(V.notes, tx, ty, s0 === TRUE ? "word check: 62, right on" : "the word check said " + s0, { fill: INK });
+      el("path", { d: pencilArrow(tx - 5, ty - 6, tip[0], tip[1], up ? -0.35 : 0.35), fill: "none", stroke: PEN,
+        "stroke-width": 1.5, "stroke-linecap": "round" }, V.notes);
+    }
+    function serve(c) {
+      var q = run[c], ver = q.ver;
+      V.chap.textContent = "Ch. " + c;
+      V.ver.textContent = ver.name === "Original" ? "Orig." : ver.name;
+      V.tabs.forEach(function (t, i) { t.setAttribute("fill", i === ver.tab ? RUST : "#f4efe2"); });
+      V.head.textContent = "";
+      var t1 = el("tspan", {}, V.head); t1.textContent = "Chapter " + c;
+      var t2 = el("tspan", { fill: PEN }, V.head); t2.textContent = " · Aesop serves ";
+      var t3 = el("tspan", { fill: RUST }, V.head); t3.textContent = ver.name;
+      if (G.head[2]) { t2.setAttribute("x", G.head[0]); t2.setAttribute("dy", G.head[2]); t2.textContent = "Aesop serves "; }
+      Array.prototype.forEach.call(V.served.querySelectorAll("text"), function (t) {
+        if (+t.getAttribute("data-c") === c) t.remove(); else t.setAttribute("fill", PEN);
+      });
+      hand(V.served, X(c), G.chart.served, ver.name === "Original" ? "Orig." : ver.name,
+        { "font-size": 14, "text-anchor": "middle", fill: RUST, "data-c": c });
+    }
+    function tiles(c, upto) {
+      var q = run[c], t = G.tiles, looked = 0;
+      V.tiles.innerHTML = "";
+      for (var i = 0; i < q.n; i++) {
+        var x = t.x + (i % t.cols) * (t.w + t.gx), y = t.y + Math.floor(i / t.cols) * (t.h + t.gy), read = i < upto;
+        el("rect", { x: x, y: y, width: t.w, height: t.h, rx: 3, fill: read ? (q.per[i] ? "#f2cdb8" : "#f6efdf") : "#fffdf8",
+          stroke: read ? INK : "#cfc5ad", "stroke-width": read ? 1.4 : 1.1 }, V.tiles);
+        if (read) {
+          looked += q.per[i];
+          for (var j = 0; j < q.per[i]; j++) {
+            el("circle", { cx: x + t.w / 2 + (q.per[i] === 2 ? (j ? 4 : -4) : 0), cy: y + t.h / 2, r: 2.6, fill: RUST }, V.tiles);
+          }
+        }
+      }
+      V.count.textContent = "";
+      if (!G.count[2]) V.count.setAttribute("y", t.y + Math.ceil(q.n / t.cols) * (t.h + t.gy) + 16);
+      var a = el("tspan", {}, V.count); a.textContent = upto + " paragraphs read";
+      var b = el("tspan", {}, V.count); b.textContent = (G.count[2] ? "" : " · ") + looked + " words looked up";
+      if (G.count[2]) { b.setAttribute("x", G.count[0]); b.setAttribute("dy", G.count[2]); }
+      return looked;
+    }
+    function bubble() {
+      // from the top of the right-hand page, beside the reader's head
+      var x = G.rx + (110 + Math.random() * 90) * G.rs, y = G.ry + (30 + Math.random() * 40) * G.rs;
+      var outer = el("g", { transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")" }, V.bubbles);
+      var g = el("g", { class: "ae-kf-q" }, outer);
+      el("circle", { r: 12, fill: "#fffdf8", stroke: INK, "stroke-width": 2 }, g);
+      hand(g, 0, 7, "?", { "font-size": 22, "text-anchor": "middle", fill: RUST });
+      setTimeout(function () { outer.remove(); }, 1100);
+    }
+    function needle(c) {
+      var q = run[c], x = GX(q.looked / q.n), g = G.gauge, m = mood(q.looked, q.n);
+      V.needle.setAttribute("opacity", 1);
+      V.needle.setAttribute("transform", "translate(" + x.toFixed(1) + " " + g.y + ")");
+      V.verdict.textContent = (m === "hard" ? "too hard" : m === "easy" ? "too easy" : "about right") + ": " + rateText(q.looked, q.n);
+      V.verdict.setAttribute("text-anchor", x < g.x0 + 110 ? "start" : x > g.x1 - 110 ? "end" : "middle");
+      V.verdict.setAttribute("x", x < g.x0 + 110 ? -10 : x > g.x1 - 110 ? 10 : 0);
+    }
+    function settled() {
       for (var i = 0; i < run.length; i++) {
-        if (run.slice(i).every(function (p) { return Math.abs(p.mean - TRUE) <= 5; })) return run[i].c;
+        if (run.slice(i).every(function (q) { return Math.abs(q.mean - TRUE) <= 5; })) return run[i].c;
       }
       return null;
     }
+    function say(c) {
+      var q = run[c];
+      if (!c) {
+        readout.innerHTML = "Start: the word check puts the reader at <strong>" + q.mean.toFixed(0) + "</strong>, so chapter 1 is served at " +
+          run[1].ver.name + ". The reader is really 62.";
+        return;
+      }
+      readout.innerHTML = "Chapter " + c + " at <strong>" + q.ver.name + "</strong>: " + q.looked + " lookups in " + q.n +
+        " paragraphs. On its own that says <strong>" + q.z.toFixed(0) + "</strong>. Aesop moves " + Math.round(q.gain * 100) +
+        "% of the way, to <strong>" + q.mean.toFixed(1) + " ± " + (Z80 * q.sd).toFixed(1) + "</strong>.";
+    }
+    function gainNote(c) {
+      var q = run[c], x = X(c), right = c < 9;
+      V.notes.querySelectorAll(".kf-gain").forEach(function (n) { n.remove(); });
+      var t = hand(V.notes, x + (right ? 10 : -10), Y(q.mean) + (q.z > q.mean ? 18 : -10), "moved " + Math.round(q.gain * 100) + "% of the way",
+        { "font-size": 15, "text-anchor": right ? "start" : "end" });
+      t.setAttribute("class", "ae-hand kf-gain");
+    }
+    function finish() {
+      var at = settled(), last = run[CHAPTERS];
+      if (Math.abs(last.mean - TRUE) <= 5 && mood(last.looked, last.n) === "ok") setMood("glad");
+      live.textContent = "After 12 chapters the estimate is " + last.mean.toFixed(1) + "; the reader is 62." +
+        (at !== null ? " It stays within 5 points from chapter " + at + " on." : "");
+    }
+    // Everything at once, for reduced motion and after a resize.
+    function whole() {
+      stop();
+      V.notes.innerHTML = ""; V.served.innerHTML = ""; startNote();
+      for (var c = 1; c <= CHAPTERS; c++) serve(c);
+      tiles(CHAPTERS, run[CHAPTERS].n);
+      needle(CHAPTERS);
+      setMood(mood(run[CHAPTERS].looked, run[CHAPTERS].n));
+      chart(CHAPTERS, 1);
+      gainNote(CHAPTERS);
+      say(CHAPTERS);
+      finish();
+    }
+    function reset() {
+      stop();
+      run = simulate(+range.value);
+      V.notes.innerHTML = ""; V.served.innerHTML = ""; V.guide.setAttribute("d", "");
+      V.needle.setAttribute("opacity", 0);
+      startNote();
+      serve(1);
+      tiles(1, 0);
+      setMood("ok");
+      chart(0, 1);
+      say(0);
+    }
+    function chapter(c) {
+      var q = run[c], f = c <= 3 ? 1 : 0.5, read = 1200 * f, t0 = 300 * f;
+      serve(c);
+      tiles(c, 0);
+      V.guide.setAttribute("d", "");
+      V.notes.querySelectorAll(".kf-gain").forEach(function (n) { n.remove(); });
+      V.needle.setAttribute("opacity", 0.35);
+      var marks = [], all = [];
+      q.per.forEach(function (k, i) { if (k) all.push(i); });
+      var every = Math.max(1, Math.ceil(all.length / 12));
+      all.forEach(function (i, j) { if (j % every === 0) marks.push(i); });
+      for (var i = 1; i <= q.n; i++) {
+        (function (i) {
+          later(t0 + i * read / q.n, function () {
+            var looked = tiles(c, i);
+            if (marks.indexOf(i - 1) >= 0) bubble();
+            if (i >= 6) setMood(mood(looked, i));
+          });
+        })(i);
+      }
+      later(t0 + read + 100 * f, function () { needle(c); setMood(mood(q.looked, q.n)); });
+      later(t0 + read + 600 * f, function () {
+        V.guide.setAttribute("d", "M" + X(c) + " " + Y(q.prev) + " L" + X(c) + " " + Y(q.z));
+        var t = token;
+        tween(600 * f, function (p) { if (t === token) chart(c, p); }, function () {
+          if (t !== token) return;
+          gainNote(c);
+          say(c);
+        });
+      });
+      later(t0 + read + 1450 * f, function () { if (c < CHAPTERS) chapter(c + 1); else finish(); });
+    }
     function play() {
-      clearInterval(timer);
-      var err = +range.value, run = simulate(err);
-      var k = still ? CHAPTERS : 0;
-      annotate(run);
-      draw(run, k);
-      var done = function () {
-        var at = settle(run);
-        live.textContent = "After 12 chapters the estimate is " + run[CHAPTERS].mean.toFixed(1) + "; the reader is 62." +
-          (at !== null ? " It stays within 5 points from chapter " + at + " on." : "");
-      };
-      if (still) { done(); return; }
-      timer = setInterval(function () {
-        k++;
-        draw(run, k);
-        if (k >= CHAPTERS) { clearInterval(timer); done(); }
-      }, 520);
+      reset();
+      if (still) { whole(); return; }
+      later(900, function () { chapter(1); });
     }
     function label() {
       var e = +range.value;
       body.querySelector("output").textContent = Math.abs(e);
       body.querySelector("[data-dir]").textContent = e > 0 ? "too high" : e < 0 ? "too low" : "(right on)";
     }
+
+    build();
+    label();
+    reset();
     range.addEventListener("input", function () { label(); play(); });
     body.querySelector("[data-play]").addEventListener("click", play);
     body.querySelector("[data-dice]").addEventListener("click", function () { seed++; play(); });
-    label();
-    draw(simulate(+range.value), 0);
-    annotate(simulate(+range.value));
-    whenSeen(s, play, 0.5);
+    var narrowNow = G.W < 500;
+    window.addEventListener("resize", function () {
+      var n = wrap.clientWidth > 0 && wrap.clientWidth < 560;
+      if (n === narrowNow) return;
+      narrowNow = n;
+      stop(); build(); run = simulate(+range.value); whole();
+    });
+    whenSeen(s, play, 0.4);
   }
 
   /* The book as Ask indexed it: one star per chunk, placed by its vector. */

@@ -26,6 +26,8 @@ css: aesop.css
 resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, team.svg, path.svg, reader.svg, architecture.png]
 ---
 
+## Why Aesop
+
 Adult novels are hard for language learners: you reach for the dictionary three times a sentence
 and give up by chapter two. Children's books are easy, but few adults want to read about a lost
 puppy.
@@ -35,19 +37,6 @@ read.
 
 ```{=html}
 <p class="ae-anim"><picture><source media="(prefers-reduced-motion: reduce)" srcset="opening.svg#still"><img src="opening.svg" class="img-fluid" width="1200" height="600" loading="lazy" alt="Animation: the Aesop reader opens Pride and Prejudice. Hard words light up one after another (universally, acknowledged, possession, fortune), the count of words looked up climbs to 31, the reader sweats and closes the book in chapter 2 of 61. A children&#x27;s book, The Lost Puppy, makes them yawn. Then the Aesop level slider moves from Original to B1, the opening sentence comes back as: Everyone knows this is true. A single man with a lot of money must need a wife. The reader smiles, taps single to see not married, and turns pages to chapter 9."></picture></p>
-```
-
-```{=html}
-<figure class="ae-card ae-levels" id="ae-levels">
-<p class="ae-eyebrow">Pride and Prejudice &middot; Chapter I</p>
-<p class="ae-title">Slide to change the level. Click a word.</p>
-<div class="ae-js"></div>
-<noscript>
-<p><strong>A1:</strong> Everyone knows this. A rich man with no wife wants a wife.</p>
-<p><strong>Original:</strong> It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife.</p>
-</noscript>
-<figcaption>The opening of the novel as Aesop rewrote it at each level. Changed words flash as you slide. Underlined words are above A2 on the CEFR-J word list, and words with a dotted underline have an explanation a reader asked for on the live site. A paragraph already at the level is kept as written. With a keyboard, tab into the text, move with the arrow keys and press Enter.</figcaption>
-</figure>
 ```
 
 ## Using Aesop
@@ -72,7 +61,6 @@ ending.
 <p class="ae-title">Pride and Prejudice in 362 passages, placed by meaning</p>
 <div class="ae-js"></div>
 <noscript><p>Ask splits the book into 362 passages and turns each into a vector. Close vectors mean close meanings, and Ask only searches the chapters you have read.</p></noscript>
-<figcaption>Each star is a passage, placed by its Gemini embedding (768 numbers, laid out in 3D with UMAP), so nearby stars are close in meaning. Stars light up as the book is read, and Ask searches only those. It also ranks passages by chapter summaries and exact words, which this picture leaves out.</figcaption>
 </figure>
 ```
 
@@ -92,6 +80,19 @@ foreshadowing, so a line in chapter 3 that matters in chapter 40 keeps the same 
 level. Each rewrite is checked for changed names and numbers, missing content and words above the
 level, and fixed once if needed.
 
+```{=html}
+<figure class="ae-card ae-levels" id="ae-levels">
+<p class="ae-eyebrow">Pride and Prejudice &middot; Chapter I</p>
+<p class="ae-title">Slide to change the level. Click a word.</p>
+<div class="ae-js"></div>
+<noscript>
+<p><strong>A1:</strong> Everyone knows this. A rich man with no wife wants a wife.</p>
+<p><strong>Original:</strong> It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife.</p>
+</noscript>
+<figcaption>The opening of the novel as Aesop rewrote it at each level. Changed words flash as you slide. Underlined words are above A2 on the CEFR-J word list, and words with a dotted underline have an explanation a reader asked for on the live site. A paragraph already at the level is kept as written. With a keyboard, tab into the text, move with the arrow keys and press Enter.</figcaption>
+</figure>
+```
+
 **Checking the level.** To check that a rewrite matches its level, we tuned Google's Gemini on
 UniversalCEFR, a research dataset of texts labelled by level. It scores 0.60 weighted F1, against
 0.41 before tuning, though on English books it has not yet shown a gain. Production runs it on
@@ -106,10 +107,10 @@ four chapters.
 ```{=html}
 <figure class="ae-card ae-kf" id="ae-kf">
 <p class="ae-eyebrow">One simulated reader</p>
-<p class="ae-title">A reader at 62 whose word check got it wrong</p>
+<p class="ae-title">How Aesop learns a reader's level, one chapter at a time</p>
 <div class="ae-js"></div>
-<noscript><p>A simulated reader at level 62 starts 20 points off; the filter's estimate comes within 5 points in a few chapters.</p></noscript>
-<figcaption>One simulated reader at 62 (B1), with lookups drawn as in our simulation. Each chapter&rsquo;s lookups suggest a level (hollow circles), and the filter weighs that against what it already believes. The band is its 80% interval. The steps and numbers are those of the app&rsquo;s filter, rewritten in JavaScript.</figcaption>
+<noscript><p>A simulated reader at level 62 starts with a word check 20 points too high. Each chapter is served at Aesop's estimate, and the reader's lookups pull the estimate toward 62; it comes within 5 points in a few chapters.</p></noscript>
+<figcaption>One simulated reader at 62 (B1), with lookups drawn as in our simulation. Each chapter is served at the version for Aesop&rsquo;s current estimate. Against the goal of one lookup every three paragraphs, the chapter&rsquo;s lookups suggest a level (hollow circles), and the filter moves its estimate part of the way there, less as it grows surer. The band is its 80% interval. The steps and numbers are those of the app&rsquo;s filter, rewritten in JavaScript; end-of-chapter answers are left out.</figcaption>
 </figure>
 ```
 
