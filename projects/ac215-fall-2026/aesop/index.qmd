@@ -23,7 +23,8 @@ other-links:
   #   icon: play-btn
   #   href: (the video's public link)
 css: aesop.css
-resources: [aesop.js, aesop-data.js, aesop-galaxy.js]
+resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, lesson-level.svg, lesson-load.svg,
+  lesson-spot.svg, team.svg]
 ---
 
 Anyone who has learned a language knows the gap. Adult novels are too hard: you reach for the
@@ -32,6 +33,10 @@ you are not eight years old, and you don't want to read about a lost puppy. The 
 actually enjoy sit just out of reach.
 
 We built **Aesop** to close that gap. You pick a book, any book, and read it at your level.
+
+```{=html}
+<p class="ae-anim"><picture><source media="(prefers-reduced-motion: reduce)" srcset="opening.svg#still"><img src="opening.svg" class="img-fluid" width="1200" height="600" loading="lazy" alt="Animation: the Aesop reader opens Pride and Prejudice. Hard words light up one after another (universally, acknowledged, possession, fortune), the count of words looked up climbs to 31, the reader sweats and closes the book in chapter 2 of 61. A children&#x27;s book, The Lost Puppy, makes them yawn. Then the Aesop level slider moves from Original to B1, the opening sentence comes back as: Everyone knows this is true. A single man with a lot of money must need a wife. The reader smiles, taps single to see not married, and turns pages to chapter 9."></picture></p>
+```
 
 ```{=html}
 <figure class="ae-card ae-levels" id="ae-levels">
@@ -179,6 +184,33 @@ the hundredth reader of a chapter costs nothing.
 - **Judging is harder than writing.** Deciding whether a rewrite is good took more work than
   producing it.
 
+```{=html}
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure ae-anim">
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="lesson-level.svg#still"><img src="lesson-level.svg" class="img-fluid figure-img" width="1200" height="420" loading="lazy" alt="Comic in three panels. 1: our first reading level, a board of 14 knobs set by hand one after another. 2: on simulated readers, its estimate wanders far above and below the true level; a red cross. 3: a Kalman filter tuned on 139,500 simulated readers climbs to the true level within a few chapters and stays about 4 points from it; a green check."></picture></p>
+<figcaption>Measure before you build: a filter replaced the 14 hand-set numbers.</figcaption>
+</figure>
+</div>
+```
+
+```{=html}
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure ae-anim">
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="lesson-load.svg#still"><img src="lesson-load.svg" class="img-fluid figure-img" width="1200" height="420" loading="lazy" alt="Comic in three panels. 1: a load test, simulated readers pile up from 0 to 200. 2: the AI is fine, but the small database turns red and shakes at about 50 readers. 3: with a bigger database and fewer calls, 200 readers in every run; green checks."></picture></p>
+<figcaption>In the load test the small database gave out first, not the AI.</figcaption>
+</figure>
+</div>
+```
+
+```{=html}
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure ae-anim">
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="lesson-spot.svg#still"><img src="lesson-spot.svg" class="img-fluid figure-img" width="1200" height="420" loading="lazy" alt="Comic in three panels. 1: three machines run the site; the one tagged Spot is cheaper. 2: a claw lifts the Spot machine away and its work falls out, three times while a sun crosses the sky for one day. 3: three regular machines, and a green check."></picture></p>
+<figcaption>Google took our Spot machines back three times in one day, so we dropped Spot.</figcaption>
+</figure>
+</div>
+```
+
 ## Impact
 
 Research on second-language reading finds you need to know about 98% of the words on a page to
@@ -190,6 +222,15 @@ has other uses: a teacher could give a whole class one text at several levels, a
 could make graded editions of its own books.
 
 *The live site ran through the showcase and is offline now.*
+
+```{=html}
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure ae-anim">
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="team.svg#still"><img src="team.svg" class="img-fluid figure-img" width="1200" height="540" loading="lazy" alt="Animation: a book drops into Alvaro&#x27;s hands and is tossed along the team. Alvaro, three languages, level checks and sign-in, adds the tags EN, FR and ES. Victor, model tests, the name and the logo, holds up a chart of 17 models. Ander, sub-levels, flashcards and your own books, fans out word cards. Boyang, services, the cloud and deploys, sends the book up into a cloud. Then all four hop, above a line that thanks the AC215 teaching staff and the people behind our data."></picture></p>
+<figcaption>The four of us. Thank you to the AC215 teaching staff, and to the people behind our data: Project Gutenberg, CEFR-J, Octanove, FLELex, ELELex, UniversalCEFR and PDNC.</figcaption>
+</figure>
+</div>
+```
 
 <!-- The demo video goes here once it is online, with English captions. -->
 
