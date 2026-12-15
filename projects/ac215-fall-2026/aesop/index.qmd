@@ -224,7 +224,7 @@ several levels.
 ```{=html}
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure ae-anim">
-<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="team.svg#still"><img src="team.svg" class="img-fluid figure-img" width="1200" height="440" loading="lazy" alt="Animation: A book drops into Alvaro&#x27;s hands and is tossed along the team, to Victor, Ander and Boyang. Then all four hop, and a handwritten note says thank you."></picture></p>
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="team.svg#still"><img src="team.svg" class="img-fluid figure-img" width="1200" height="480" loading="lazy" alt="Animation: A book drops into Alvaro&#x27;s hands and is tossed along the team, to Victor, Ander and Boyang. As each of us catches it, a thought bubble pops up: an exclamation mark, a light bulb that switches on, a beating heart, sparkles. Then all four hop, and a handwritten note says thank you."></picture></p>
 <figcaption>The four of us. Thank you to the AC215 teaching staff, and to the people behind our data: Project Gutenberg, CEFR-J, Octanove, FLELex, ELELex, UniversalCEFR and PDNC.</figcaption>
 </figure>
 </div>
