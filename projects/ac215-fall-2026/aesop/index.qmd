@@ -209,23 +209,17 @@ to draw out later events. Replies can also be read aloud.
 <p class="ae-eyebrow">The question path</p>
 <p class="ae-title">What happens when you ask a question</p>
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="askpath.svg#still"><img src="askpath.svg" width="1050" height="500" loading="lazy" alt="Animation of the steps listed below: a question moves between the reader, web, companion, Valkey, text, Postgres, the llm gateway and Vertex AI, and the answer comes back a sentence at a time, its last sentence folded under a spoiler note."></picture>
-<div class="ae-path-steps">
-<div>
+<div class="ae-path-steps ae-path-steps-flow">
 <ol>
 <li>A reader asks a question in the Ask panel, and web passes it on to companion.</li>
 <li>companion takes the reader&rsquo;s lock in Valkey, so one question runs at a time.</li>
 <li>It asks text how far the reader has read. A question that names someone the reader hasn&rsquo;t met yet gets a &ldquo;not yet&rdquo; answer here, with no model call.</li>
 <li>The llm gateway turns the question into a vector on Vertex AI.</li>
-</ol>
-</div>
-<div>
-<ol start="5">
 <li>In Postgres, the passages inside what the reader has read are ranked by meaning (pgvector), by chapter summary and by names and words, and the three rankings are merged.</li>
 <li>The question goes through the gateway to Gemini, with the summaries of the chapters read, the current chapter up to the reader&rsquo;s place and up to 8 of those passages.</li>
 <li>The answer comes back a sentence at a time, and companion checks each one before passing it on. From a sentence that names someone the reader hasn&rsquo;t met yet, the rest is folded under a spoiler note.</li>
 <li>The answer and its sources are saved, and the lock is released.</li>
 </ol>
-</div>
 </div>
 </figure>
 ```
