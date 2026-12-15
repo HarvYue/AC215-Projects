@@ -35,13 +35,16 @@ include-after-body:
 
 Quantitative researchers look for signals: data that predicts which stocks will beat the market, such as a retailer's inventory or the weather. The extra return is called alpha, so the work is called alpha research.
 
-Researchers can now hand this search to tools like Claude Code or Codex. The downside is that **the same AI runs the tests and reports on them**, and nothing independent checks what it says. That causes three problems:
+Researchers can now hand this search to tools like Claude Code or Codex. The downside is that **the same AI runs the tests and reports on them**, and nothing independent checks what it says. That causes several problems:
 
-- **It may not say how many signals it tested.** In our benchmark, an AI agent working alone gave a number in only 37 of 280 reports. Of those, 12 had seen far more results than they said.
-- **It can report a false signal as real.** In a small early test, we gave each tool ten datasets with a lookalike, a signal that only copies a real one. Claude Code made a false claim on 7 and Codex on 8.
-- **It can lose count between sessions.** If a new session starts from zero, a signal that failed last month can pass this month.
+- **Visibility:** you may not see how many signals it tested. In our benchmark, an AI agent working alone gave a number in only 37 of 280 reports.
+- **Self-reporting:** the number it gives can be wrong. Of those 37, 12 had seen far more results than they said.
+- **Logging and traceability:** without a log kept outside the AI, you can't trace a result back to every test behind it.
+- **Reliability:** it can report a false signal as real. In a small early test on ten datasets with a lookalike, a signal that only copies a real one, Claude Code made a false claim on 7 and Codex on 8.
+- **Cheating:** an agent with internet and file access could look up answers or change its own tests. Researchers have caught models [changing the code that scored them](https://metr.org/blog/2025-06-05-recent-reward-hacking).
+- **Memory:** if a new session counts from zero, a signal that failed last month can pass this month.
 
-This can cost a fund money. The usual test lets a useless signal through 1 time in 20, so if you test twenty, you should expect about one to pass. On paper it looks just like a real signal, but luck doesn't repeat. A fund that trades on it takes risk and pays trading costs for nothing.
+This can cost a fund money. The usual test lets a useless signal through 1 time in 20, so test twenty and about one should pass. It looks real on paper, but luck doesn't repeat, so the fund takes risk and pays trading costs for nothing.
 
 To avoid that, a researcher has to **track every signal tested**, **raise the bar as that number grows**, and **know for sure that the report is accurate**.
 
@@ -77,11 +80,11 @@ Honest Alpha gives each dataset an ID calculated from its stock returns. If you 
 <figure class="ha" id="ha-memory" role="img" aria-label="Two uploads of the same returns, a month apart and under different file names, get the same ID. The first search ran tests 1 to 11. The second starts at test 12, with a bar of 2.87."></figure>
 ```
 
-The log also keeps what was asked, tested and decided. Past searches can be indexed in PostgreSQL, so you can ask why a signal was dropped months ago and get the original entries back.
+Past searches can be indexed in PostgreSQL, so you can ask why a signal was dropped months ago and get the original entries back.
 
 ## Running the agent in a container
 
-The agent runs in its own container with no stock returns and no route to the database, so it can't run a test without it being counted. It only sees a score after the test is saved.
+The agent runs in its own container with no stock returns and no route to the database, so it can't run a test without it being counted or change how it is scored. It only sees a score after the test is saved.
 
 Kubernetes network rules enforce this, and every release checks them with real connections. In our public demo the agent has no internet access either. With a live model, it can connect out to call that model. 
 
@@ -91,7 +94,7 @@ Kubernetes network rules enforce this, and every release checks them with real c
 
 ## Testing it
 
-With real returns, nobody knows for certain which signals work. So we built 280 benchmark datasets with known answers, using real predictors from [Chen and Zimmermann's open dataset](https://www.openassetpricing.com/) and simulated returns.
+We built 280 benchmark datasets with known answers, using real predictors from [Chen and Zimmermann's open dataset](https://www.openassetpricing.com/) and simulated returns.
 
 ```{=html}
 <figure class="ha" id="ha-data" role="img" aria-label="Each dataset uses ten real predictors. Returns are simulated and shuffled between companies, then known signals are planted in 160 of the 280 datasets. 120 have nothing to find, 120 have one signal and 40 have a signal and a lookalike."></figure>
