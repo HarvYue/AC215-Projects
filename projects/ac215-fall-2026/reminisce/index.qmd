@@ -1,0 +1,77 @@
+---
+title: "Reminisce"
+subtitle: "A family memory app that never puts words in your family's mouth"
+description: "When one person holds a family's stories and their memory slips, the stories go too. Reminisce turns family photos and voice notes into gentle memory practice, and keeps what relatives said strictly apart from what AI guesses."
+author:
+  - name: Raadhay Patel
+    github: raadhayp
+  - name: Zani Xu
+categories: [LLM, RAG, Kubernetes, Healthcare]
+image: cover.jpg
+image-alt: "A family portrait at a courthouse, with a mother in a green and gold wrapper holding a small American flag, beside two labels: 1992, says Emeka, and 1993, says Ada."
+other-links:
+  - text: Try Reminisce
+    icon: globe
+    href: https://34-117-222-47.sslip.io
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/raadhayp/ac215_Reminisce
+# DEMO VIDEO NOT RECORDED YET. Before merge, uncomment and add the public link:
+#  - text: Demo video
+#    icon: play-btn
+#    href:
+---
+
+Emeka Okafor says his mother, Grace, became an American citizen in 1992. His sister Ada says 1993. Both remember the Houston courthouse, the green and gold wrapper and the small flag.
+
+Most software would pick a year. Reminisce keeps both.
+
+![Two relatives, two answers. The app never picks a winner.](family-disagrees.png){fig-alt="A panel from the app titled Family members disagree. It says both answers are kept and nothing is changed automatically, then lists 1992 from Emeka Okafor and 1993 from Ada Bell." width="75%"}
+
+The Okafors are an invented sample family, and their photos are AI-generated, but the problem is real. Often one person holds a family's stories, and when their memory slips, the stories go too. Looking at old photos together is gentle memory practice, yet families rarely know which memories come back easily and which need a nudge.
+
+## The AI suggests, the family decides
+
+Relatives upload a photo with a few sentences or a voice note. Reminisce works out who was there, where, when and what happened. A companion then guides a short session: a photo, an open question and, only if needed, gentle hints. Over time the family sees which memories come back on their own. It is not a medical device and makes no diagnosis.
+
+![From a photo to a practice session, with a relative in the middle.](how-it-works.png){fig-alt="Six steps: the family uploads a photo and story; AI drafts guesses marked unverified; the family confirms; confirmed facts enter a private memory library; practice sessions use a recall model to pick what to practise next; caregivers see progress."}
+
+AI models describe photos well. They also confidently invent things. An app that tells your grandmother her sister was at a wedding she missed has done harm.
+
+So only what a relative wrote, said or confirmed counts as a **verified fact**. Everything a model adds stays labelled **unverified** until someone in the family presses Confirm. Hints use verified facts only.
+
+![A guess becomes a fact only when a relative presses Confirm.](review.png){fig-alt="The app's Review screen. Cards marked Unverified and AI guess each show a suggested detail with three buttons: Confirm, Not right and Not sure."}
+
+The same rule covers questions. Ask when Grace became a citizen, and the app first searches the family's own memories, then lets the AI answer only from what it found. It shows which memory it used and admits the disagreement. (Common questions replay a saved answer; new ones go to a live AI model.)
+
+![Ask gives both years and names its source.](ask.png){fig-alt="The question When did Mom become a citizen is answered: family members remember the year differently, some say 1992, while others say 1993. The memory used, Mom becomes a citizen, is listed below."}
+
+## We trained on made-up families, on purpose
+
+A prediction model estimates how likely someone is to recall a memory today without help, and sessions use it to choose what comes next. Training it properly needs months of sessions from people living with dementia. That is private health information, and as students with no clinical partner we should not collect it.
+
+Instead, we simulated it. Code planned each family's people and events, and AI writers from OpenAI, Anthropic and Google told the stories of 299 families. A simulator then played out practice sessions for 332 invented people, from healthy to moderate decline. Our model sees what they recalled, never the rules that made them forget.
+
+## Volunteers recalled all 50 memories. Our model expected half.
+
+Then we checked against reality. Ten healthy adults, with their consent, each shared five photos and the stories behind them. About three weeks later they saw the photos again.
+
+Every memory came back without a hint, along with about two thirds of the original details. Our model had predicted about half the memories.
+
+![Healthy volunteers did far better than our model and simulator expected.](recall-results.png){fig-alt="Bar chart of memories recalled with no hints: real volunteers 100 percent, our model's average prediction 51 percent, our simulator's prediction 44 percent."}
+
+A memory counted when the person gave at least two of who, where, when and what, without contradicting their own earlier story. Two AI models did the scoring and no person has reviewed it yet. Still, the gap is too big to explain away: our simulated people forget too much, and that is the first thing to fix.
+
+## The retrained model did not get the job
+
+The app runs on Google Cloud with Kubernetes, which adds computers as demand grows. In a test it went from one machine to three, then back to one. Every approved change must pass our automated tests, 698 in all, before it goes online by itself.
+
+Models face a gate too. A retrained model replaces the current one only if it predicts better and its percentages still match reality. In the first run of this pipeline on GitHub, the new model only tied the old one, so the gate kept the old one.
+
+## What it does not do yet
+
+Choosing memories with our model beat a simple rotation by only a hair, and we missed most of the targets we set in advance. Our real data comes from ten healthy adults, not people with dementia.
+
+What works today is the part we care about most: a family can keep its stories in one private place, disagreements included, and always see who said what. The most important feature of an AI memory tool turned out to be restraint.
+
+[Open the Okafor family and ask about 1992](https://34-117-222-47.sslip.io). You don't need an account.
