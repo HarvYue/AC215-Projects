@@ -41,30 +41,25 @@ lightbox: true
 # date: 2026-12-14   # optional; without it the page shows your term's showcase date
 ---
 
-<!--
-Write for a reader who has not taken the course: an employer, a future student, a
-user of your app, in 600-800 words. Replace the text, rename or remove headings as you
-need, and delete these comments.
-Images go in this folder. Code blocks are fine, but the site does not run code.
--->
-
 ## Problem
 
 After a practice interview, it can be hard to know what to change. Was your answer missing a concrete example? Were you speaking too quickly? Were you reading from your notes without realizing it? Practicing alone gives you repetition, but little guidance.
 
-As students navigating the job market ourselves, we wanted a coaching tool that makes it easier to know what to work on next.
+Recent graduates face [5.6% unemployment](https://www.cnbc.com/select/class-of-2026-hiring-stats-and-ai-trends/), and [63% of job seekers](https://www.greenhouse.com/de/newsroom/63-of-job-seekers-have-faced-an-ai-interview-most-havent-had-a-good-one-yet) have faced an AI interview, often a one-way video. Delivery counts: listeners [judge accented speech as less credible](https://news.uchicago.edu/story/foreign-accents-make-speakers-seem-less-truthful-listeners-research-shows), which raises the stakes for non-native speakers.
+
+As students navigating this job market ourselves, we wanted a coaching tool that shows what to work on next.
 
 ## Our App: InterviewLens
 
 ![InterviewLens in three steps: record an answer, read the notes, and try again with a goal for improvement.](app-overview.png){fig-alt="Three numbered panels from the app. Record: a question in large type above a recording area with think-time and live-hint options. Notes: a 'keep this' highlight followed by a table of short notes with scores for content, pace, filler words, and eye contact. Try again: two exercise cards, each with one goal for the next attempt."}
 
-We built InterviewLens to help job seekers turn practice into specific improvements. Upload a resume and job description, answer a relevant question, and receive feedback on content, delivery, and eye contact. Then choose one or two concrete goals and try again, giving you a chance to apply that feedback. 
+We built InterviewLens to help job seekers turn practice into specific improvements. Upload a resume and job description, answer a relevant question, and receive feedback on content, delivery, and eye contact. Then choose one or two concrete goals and try again, giving a chance to apply that feedback. 
 
 Each retry is compared with your previous attempt, so you can see whether you've made progress on your goals, such as slowing down or using fewer fillers. Feedback also points to the relevant transcript passage and timestamp, letting you revisit the moment and decide whether the suggestion makes sense.
 
 ## Data
 
-Our question bank contains 1,000 human-written questions from UC Berkeley, Beatview, and Division50, covering 81 roles. We also mapped 15 questions each for Microsoft, Amazon, and Google to their public hiring competencies. The bank is versioned with file hashes. These collections remain copyrighted, so  we link each question to its source and have requested permission via email for our project.
+Our question bank contains 1,000 human-written questions from UC Berkeley, Beatview, and Division50, covering 81 roles. The bank is versioned with file hashes. These collections remain copyrighted, so  we link each question to its source and have requested permission via email for our project.
 
 For delivery evaluation, we manually labelled five clips from four speakers, marking 21 fillers, 45 pauses, and 25 technical terms. For eye contact, seven consenting participants recorded camera gaze, screen corners, and reading from notes or a screen. We checked labels against the videos, producing 23 clips and 12,490 labelled frames.
 
@@ -77,10 +72,10 @@ We use RAG to retrieve questions by embedding similarity, then Gemini reranks th
 
 We use Whisper base through WhisperX for transcription, wav2vec2 to align words with precise timestamps, and Praat for pitch and loudness. These outputs support feedback on speaking pace, pauses, and fillers.
 
-One obstacle was that Whisper silently removed the fillers we wanted to count. Prompting it with "um" and "uh" examples increased detection from zero to 13 of 21 labelled fillers. We retained `base` because `small.en` detected half as many fillers and ran 1.6 times slower, despite having slightly better transcription accuracy.
+One obstacle was that Whisper silently removed the fillers we wanted to count. Prompting it with "um" and "uh" examples increased detection from zero to 13 of 21 labelled fillers. We retained `base` because `small.en` detected half as many fillers and ran 1.6 times slower, despite slightly better transcription accuracy.
 
-The live app counts a frame as eye contact when MediaPipe's gaze estimate is within 12$^\circ$ sideways and 15$^\circ$ vertically of the camera, but this  often mistakes reading for eye contact. We trained logistic regression classifiers on several feature sets, including eye openness, and evaluated them using leave-one-person-out cross-validation across seven participants.
-The strongest classifier recognized reading off a script better, but created too many false look-away warnings. It therefore runs in shadow mode in the background while the threshold continues to provide user feedback.
+The live app counts a frame as eye contact when MediaPipe's gaze estimate is within 12$^\circ$ sideways and 15$^\circ$ vertically of the camera, but this often mistakes reading for eye contact. We trained logistic regression classifiers on several feature sets, including eye openness, and evaluated them using leave-one-person-out cross-validation across seven participants.
+The strongest classifier recognized reading off a script better, but created too many false look-away warnings. It therefore runs in shadow mode, scoring in the background, while the angle rule delivers user-facing feedback.
 
 ![The best classifier recognizes reading far more often than the angle threshold, but its false warnings are eleven times our release limit.](eye-contact-tradeoff.png){fig-alt="Two bar charts comparing the angle threshold with the trained classifier. Reading from notes recognized as looking away: 17% for the threshold, 98% for the classifier. False look-away warnings per minute of eye contact: 0 for the threshold, 2.2 for the classifier, against a release limit of 0.2."}
 
@@ -92,16 +87,11 @@ Five containerized services run on Google Kubernetes Engine, alongside Postgres 
 
 Automated checks trigger gaze-model retraining when consented data or training code changes. A promotion gate requires the candidate model to have improved cross-validated accuracy and no more than 0.2 false look-away warnings per minute of actual eye contact.
 
-<!--
-Optional: a diagram. Put the image (under 1 MB) in this folder and add a line like this,
-outside this comment:
-![One sentence that says what the diagram shows.](diagram.png){fig-alt="The diagram, described for people who cannot see it."}
--->
 ![How one recorded answer moves through InterviewLens, how the eye-contact model is retrained, and how the app is deployed.](system_architecture.png){fig-alt="Three lanes. Serving: the browser sends a recorded answer through the frontend to api-service, which calls the audio, interview-rag and visual services and saves history in Postgres; interview-rag uses ChromaDB and Gemini on Vertex AI. Training: consented calibration clips go through a Vertex AI pipeline that builds a table, trains three configurations and applies a promotion gate before the model registry. Deploy: GitHub Actions runs tests with a 70% coverage gate, builds one image per service, and deploys to Kubernetes on GKE on every merge; the app also runs on Cloud Run."}
 
 ## Results
 
-| Metric | Baseline | Our system |
+| Metric | Baseline | Our best version |
 |--------|----------|------------|
 | Transcript word error rate | 0.213 | 0.177 |
 | Filler words caught ("um", "uh") | 0 of 21 | 13 of 21 |
@@ -109,6 +99,8 @@ outside this comment:
 | Reading desk notes recognized | 0.17 | 0.98 |
 | Reading script on screen recognized | 0.02 | 0.65 |
 | False "you looked away" flags per minute | 0 | 2.2 |
+
+Speech rows compare Whisper with and without our filler prompt; eye-contact rows compare the app's angle threshold with our best classifier, which is not deployed.
 
 These evaluations demonstrate component improvements, and we have not yet established whether they improve interview outcomes.
 
