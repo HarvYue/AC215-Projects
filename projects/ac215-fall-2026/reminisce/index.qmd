@@ -1,14 +1,14 @@
 ---
 title: "Reminisce"
-subtitle: "A family memory app that never puts words in your family's mouth"
-description: "When one person holds a family's stories and their memory slips, the stories go too. Reminisce turns family photos and voice notes into gentle memory practice, and keeps what relatives said strictly apart from what AI guesses."
+subtitle: "A photo and story app for families living with memory loss"
+description: "People in our families have been affected by dementia. We built an app that helps relatives go through old photos with someone and practice the memories behind them, and that asks the family to check anything the AI suggests."
 author:
   - name: Raadhay Patel
     github: raadhayp
   - name: Zani Xu
 categories: [LLM, RAG, Kubernetes, Healthcare]
 image: cover.jpg
-image-alt: "A family portrait at a courthouse, with a mother in a green and gold wrapper holding a small American flag, beside two labels: 1992, says Emeka, and 1993, says Ada."
+image-alt: "Two paper notes under the question When did Mom become a citizen? Emeka, her son, says 1992. Ada, her daughter, says 1993."
 other-links:
   - text: Try Reminisce
     icon: globe
@@ -22,56 +22,54 @@ other-links:
 #    href:
 ---
 
-Emeka Okafor says his mother, Grace, became an American citizen in 1992. His sister Ada says 1993. Both remember the Houston courthouse, the green and gold wrapper and the small flag.
+People in our families, and others we love, have been affected by dementia. When our team had to choose a semester project, we wanted to build something that families like ours might use.
 
-Most software would pick a year. Reminisce keeps both.
+Families often sit down together with old photos. It goes best when someone in the room knows the stories, and even then relatives can remember them differently. In the Okafor family, which we invented to demonstrate the app, Emeka says his mother Grace became a US citizen in 1992, while his sister Ada says it was 1993. They both remember the courthouse in Houston and the green and gold wrapper Grace wore that day.
 
-![Two relatives, two answers. The app never picks a winner.](family-disagrees.png){fig-alt="A panel from the app titled Family members disagree. It says both answers are kept and nothing is changed automatically, then lists 1992 from Emeka Okafor and 1993 from Ada Bell." width="75%"}
+If an app picked one of those years and read it back to Grace as fact, it might confuse someone who already has trouble trusting her memory. Reminisce shows both dates, with the name of the person who gave each one.
 
-The Okafors are an invented sample family, and their photos are AI-generated, but the problem is real. Often one person holds a family's stories, and when their memory slips, the stories go too. Looking at old photos together is gentle memory practice, yet families rarely know which memories come back easily and which need a nudge.
+## What a session looks like
 
-## The AI suggests, the family decides
+Relatives upload photos ahead of time and add a few sentences or a voice note about each one. Later, one of them sits down with the person and opens a session. The app shows a photo and asks, "What comes to mind?" If nothing does, the relative can reveal a hint, such as where the photo was taken.
 
-Relatives upload a photo with a few sentences or a voice note. Reminisce works out who was there, where, when and what happened. A companion then guides a short session: a photo, an open question and, only if needed, gentle hints. Over time the family sees which memories come back on their own. It is not a medical device and makes no diagnosis.
+![A session with the Marsh family, another family we invented. The photo is AI-generated.](session.png){fig-alt="A wedding photo beside the prompt: Take a look at this photo. What comes to mind? The first hint is open and says: This was at Lakeside Presbyterian Church, Duluth, MN. Two more hints are still hidden."}
 
-![From a photo to a practice session, with a relative in the middle.](how-it-works.png){fig-alt="Six steps: the family uploads a photo and story; AI drafts guesses marked unverified; the family confirms; confirmed facts enter a private memory library; practice sessions use a recall model to pick what to practise next; caregivers see progress."}
+Over time the family can see which memories come easily and which need help. Reminisce isn't a medical device and doesn't diagnose anything.
 
-AI models describe photos well. They also confidently invent things. An app that tells your grandmother her sister was at a wedding she missed has done harm.
+## Checking what the AI says
 
-So only what a relative wrote, said or confirmed counts as a **verified fact**. Everything a model adds stays labelled **unverified** until someone in the family presses Confirm. Hints use verified facts only.
+Between the upload and the session, AI models transcribe the voice notes, describe the photos and pick out names, places and dates.
 
-![A guess becomes a fact only when a relative presses Confirm.](review.png){fig-alt="The app's Review screen. Cards marked Unverified and AI guess each show a suggested detail with three buttons: Confirm, Not right and Not sure."}
+![How a photo gets from a relative to a practice session.](how-it-works.png){fig-alt="Six steps: the family uploads a photo and story; AI drafts guesses marked unverified; the family confirms; confirmed facts enter a private memory library; practice sessions use a recall model to pick what to practice next; caregivers see progress."}
 
-The same rule covers questions. Ask when Grace became a citizen, and the app first searches the family's own memories, then lets the AI answer only from what it found. It shows which memory it used and admits the disagreement. (Common questions replay a saved answer; new ones go to a live AI model.)
+Sometimes they get things wrong, and being told the wrong person was at your wedding could be upsetting. We mark everything a model adds as unverified until a relative has checked it, and hints leave those details out.
 
-![Ask gives both years and names its source.](ask.png){fig-alt="The question When did Mom become a citizen is answered: family members remember the year differently, some say 1992, while others say 1993. The memory used, Mom becomes a citizen, is listed below."}
+![A relative can confirm or reject each suggestion.](review.png){fig-alt="The app's Review screen. Cards marked Unverified and AI guess each show a suggested detail with three buttons: Confirm, Not right and Not sure."}
 
-## We trained on made-up families, on purpose
+You can also ask questions. The app looks for that family's closest matching memories, has a language model answer from them, and shows which ones it used. When we asked how to fix a flat tire, it said it had no memory about that.
 
-A prediction model estimates how likely someone is to recall a memory today without help, and sessions use it to choose what comes next. Training it properly needs months of sessions from people living with dementia. That is private health information, and as students with no clinical partner we should not collect it.
+![Two questions we asked the live app.](ask.png){fig-alt="Asked when Grace became a citizen, the app says relatives remember the year differently, 1992 or 1993, and lists the memory it used. Asked how to fix a flat tire, it says it has no memory about that yet." width="75%"}
 
-Instead, we simulated it. Code planned each family's people and events, and AI writers from OpenAI, Anthropic and Google told the stories of 299 families. A simulator then played out practice sessions for 332 invented people, from healthy to moderate decline. Our model sees what they recalled, never the rules that made them forget.
+## Why most of our families are invented
 
-## Volunteers recalled all 50 memories. Our model expected half.
+The app can also choose which photo to show next. For that we trained a small model to estimate how likely someone is to remember a memory without help, using details such as how old it is and how earlier attempts went.
 
-Then we checked against reality. Ten healthy adults, with their consent, each shared five photos and the stories behind them. About three weeks later they saw the photos again.
+Ideally it would learn from months of sessions with people who have dementia. That is private health data, and we're students without a clinical partner, so we made up the data. AI models wrote stories for 299 invented families, and a program we wrote simulated practice sessions for 332 people, some healthy and some with memory decline.
 
-Every memory came back without a hint, along with about two thirds of the original details. Our model had predicted about half the memories.
+We also needed to know what ordinary remembering looks like. Ten healthy adults shared five photos each and told us about them, then looked at the photos again about three weeks later. A memory counted as recalled if they got at least two things right (who, where, when or what happened) and didn't contradict what they'd told us before.
 
-![Healthy volunteers did far better than our model and simulator expected.](recall-results.png){fig-alt="Bar chart of memories recalled with no hints: real volunteers 100 percent, our model's average prediction 51 percent, our simulator's prediction 44 percent."}
+## Our model underestimated the volunteers
 
-A memory counted when the person gave at least two of who, where, when and what, without contradicting their own earlier story. Two AI models did the scoring and no person has reviewed it yet. Still, the gap is too big to explain away: our simulated people forget too much, and that is the first thing to fix.
+They recalled all 50 memories, though in three cases they read from their own notes. The model we had at the time had predicted about half.
 
-## The retrained model did not get the job
+![Volunteers recalled every memory. We had predicted about half.](recall-results.png){fig-alt="Bar chart of memories recalled without a hint: volunteers 100 percent, our model's average prediction 51 percent, our simulator's healthy profiles 44 percent."}
 
-The app runs on Google Cloud with Kubernetes, which adds computers as demand grows. In a test it went from one machine to three, then back to one. Every approved change must pass our automated tests, 698 in all, before it goes online by itself.
+Most of the memories were recent, which helped. Our simulator also makes healthy people forget too much, and we still need to fix that. We have a newer model now but haven't tried it on the volunteers' answers. AI models did the scoring and nobody has checked it by hand, so [these results](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/collection/followup_results.md) are provisional.
 
-Models face a gate too. A retrained model replaces the current one only if it predicts better and its percentages still match reality. In the first run of this pipeline on GitHub, the new model only tied the old one, so the gate kept the old one.
+## Where the project stands
 
-## What it does not do yet
+The app is live on Google Cloud. Code changes are tested before they go out automatically, and a retrained model only replaces the current one if it predicts better.
 
-Choosing memories with our model beat a simple rotation by only a hair, and we missed most of the targets we set in advance. Our real data comes from ten healthy adults, not people with dementia.
+So far our model hasn't made much difference. In simulated sessions, people recalled 59.9% of memories without help when it chose the photos and 59.8% when the app just rotated through them. We missed [five of the eight targets](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/evaluation_plan.md) we measured for it. Nobody with dementia has used Reminisce yet, and we'd want a clinical partner before trying that.
 
-What works today is the part we care about most: a family can keep its stories in one private place, disagreements included, and always see who said what. The most important feature of an AI memory tool turned out to be restraint.
-
-[Open the Okafor family and ask about 1992](https://34-117-222-47.sslip.io). You don't need an account.
+If you'd like to look around, [open the app](https://34-117-222-47.sslip.io), pick the Okafor family from the menu and ask when Grace became a citizen. You don't need an account.
