@@ -22,19 +22,19 @@ other-links:
 #    href:
 ---
 
-For many families, photographs hold the stories of a wedding, a family trip or a Thanksgiving dinner. When someone starts experiencing cognitive decline, those stories become harder to access, and harder to preserve before they are lost.
+For many families, photographs hold the stories of a wedding, a family trip or a Thanksgiving dinner. When someone starts experiencing cognitive decline, those stories get harder to reach. They can be lost before anyone writes them down.
 
-People in our families, and others we love, have been affected by dementia. That's why we built Reminisce, an app that helps families collect their photos and stories, check the details, and revisit them together in short sessions.
+People in our families, and others we love, have been affected by dementia. That's why we built Reminisce, an app where a family keeps its photos and stories and goes back through them together.
 
 ## When a memory is hard to reach
 
-Memory loss is often gradual. Familiar names and places may still be there, but they become harder to reach without a conversation, a photo or a good prompt. In the US, [nearly 13 million people](https://www.alz.org/alzheimers-dementia/facts-figures) provide unpaid care for a family member or friend with dementia.
+Memory loss is often gradual. Familiar names and places may still be there, but it can take a photo or the right question to bring them back. In the US, [nearly 13 million people](https://www.alz.org/alzheimers-dementia/facts-figures) provide unpaid care for a family member or friend with dementia.
 
-Talking through old photos is common in dementia care. A [review of 22 studies](https://pubmed.ncbi.nlm.nih.gov/29493789/) found some benefits, including for communication and mood, but they were often small and varied a lot. We don't expect an app to slow memory loss. We wanted to make these conversations easier to have at home, where photos and stories are often scattered across phones, albums and people.
+Talking through old photos is common in dementia care. A [review of 22 studies](https://pubmed.ncbi.nlm.nih.gov/29493789/) found some benefits, including for communication and mood, but they were often small and varied a lot. We don't expect an app to slow memory loss. We wanted to make these conversations easier to have at home, where the photo might be on someone's phone and only one aunt knows the story.
 
 Relatives also remember things differently. In the Okafor family, which we invented for the demo, Emeka says his mother Grace became a US citizen in 1992, while his sister Ada says it was 1993.
 
-If an app picked one of those years and read it back to Grace as fact, it might confuse someone who already has trouble trusting her memory. Reminisce shows both dates, with the name of the person who gave each one.
+Which one should the app tell Grace? If it picks wrong, it might confuse someone who already has trouble trusting her memory. So Reminisce shows both dates and who gave each one.
 
 ## What a session looks like
 
@@ -46,7 +46,7 @@ Afterwards the relative records whether the person remembered on their own, with
 
 ## Checking what the AI says
 
-After an upload, AI models transcribe the voice notes, describe the photos and pick out names, places and dates.
+After an upload, AI models transcribe the voice notes and describe the photos. They also pick out details such as names and dates.
 
 ![From upload to practice session.](how-it-works.png){fig-alt="Six steps: the family uploads a photo and story; AI drafts guesses marked unverified; the family confirms; confirmed facts enter a private memory library; practice sessions use a recall model to pick what to practice next; caregivers see progress."}
 
@@ -54,7 +54,7 @@ Sometimes they get things wrong, and being told the wrong person was at your wed
 
 ![A relative can confirm or reject each suggestion.](review.png){fig-alt="The app's Review screen. Cards marked Unverified and AI guess each show a suggested detail with three buttons: Confirm, Not right and Not sure."}
 
-You can also ask questions. The app looks for that family's closest matching memories, has a language model answer from them, and shows which ones it used.
+You can also ask questions. The app finds that family's closest matching memories and has a language model answer from those. It lists the ones it used.
 
 ![Two questions we asked the live app. The second has no matching memory.](ask.png){fig-alt="Asked when Grace became a citizen, the app says relatives remember the year differently, 1992 or 1993, and lists the memory it used. Asked how to fix a flat tire, it says it has no memory about that yet." width="75%"}
 
@@ -64,7 +64,7 @@ To choose which photo to show next, we trained a small model to estimate how lik
 
 Ideally it would learn from people who have dementia. That is private health data, and we're students without a clinical partner, so we made up the data. AI models wrote stories for 299 invented families, and a program we wrote simulated practice sessions for 332 people, some healthy and some with memory decline.
 
-We also needed to know what ordinary remembering looks like. Ten healthy adults shared five photos each and told us about them, then looked at the photos again about three weeks later. A memory counted as recalled if they got at least two things right (who, where, when or what happened) and didn't contradict what they'd told us before.
+We also needed to know what ordinary remembering looks like. Ten healthy adults shared five photos each and told us about them, then looked at the photos again about three weeks later. A memory counted as recalled if they got at least two details right, such as who was there or where it was, and didn't contradict what they'd told us before.
 
 ## Our model underestimated the volunteers
 
