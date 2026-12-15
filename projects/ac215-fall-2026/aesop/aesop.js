@@ -746,7 +746,102 @@
     kick();
   }
 
-  [levels, galaxy, filter].forEach(function (fn) {
+  // ---- Using Aesop: one window, the four screenshots in turn, each for data-ms; the tabs' bars
+  // count down to the next. Hovering or focusing pauses it; picking a tab stops the turning.
+  // Without JavaScript the four stand one under another.
+  function tour() {
+    var fig = byId("ae-tour");
+    if (!fig) return;
+    var slides = [].slice.call(fig.querySelectorAll(".ae-tour-slide"));
+    var tabs = html("div", { class: "ae-tour-tabs", role: "tablist", "aria-label": "What a reader can do" });
+    fig.insertBefore(tabs, fig.firstChild);
+    var canAnimate = !still && typeof fig.animate === "function";
+    var cur = -1, auto = canAnimate, visible = false, hover = false, dialogOpen = false;
+    var bar = null, dlg = null;
+
+    var btns = slides.map(function (s, i) {
+      s.id = "ae-tour-" + i;
+      s.setAttribute("role", "tabpanel");
+      var b = html("button", { type: "button", role: "tab", class: "ae-tour-tab", id: s.id + "-tab",
+        "aria-controls": s.id, "aria-selected": "false", tabindex: "-1" }, s.getAttribute("data-tab"), tabs);
+      html("span", { class: "ae-tour-bar", "aria-hidden": "true" }, null, b);
+      s.setAttribute("aria-labelledby", b.id);
+      b.addEventListener("click", function () { auto = false; show(i); });
+      var screen = s.querySelector(".ae-tour-screen");
+      screen.setAttribute("tabindex", "0");
+      screen.setAttribute("role", "button");
+      screen.setAttribute("aria-label", "Open the full screenshot");
+      screen.addEventListener("click", open);
+      screen.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      });
+      return b;
+    });
+    tabs.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      auto = false;
+      var n = (cur + d + slides.length) % slides.length;
+      show(n);
+      btns[n].focus();
+    });
+
+    function sync() {
+      if (!bar || bar.playState === "finished") return;
+      if (visible && !hover && !dialogOpen && !document.hidden) bar.play(); else bar.pause();
+    }
+    function show(i) {
+      if (bar) { bar.onfinish = null; bar.cancel(); bar = null; }
+      cur = i;
+      slides.forEach(function (s, k) {
+        s.classList.toggle("is-on", k === i);
+        s.setAttribute("aria-hidden", k === i ? "false" : "true");
+      });
+      btns.forEach(function (b, k) {
+        b.setAttribute("aria-selected", k === i ? "true" : "false");
+        b.tabIndex = k === i ? 0 : -1;
+      });
+      if (tabs.scrollWidth > tabs.clientWidth) {
+        tabs.scrollLeft = btns[i].offsetLeft - (tabs.clientWidth - btns[i].offsetWidth) / 2;
+      }
+      if (!auto) return;
+      var ms = +slides[i].getAttribute("data-ms");
+      bar = btns[i].querySelector(".ae-tour-bar").animate(
+        [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: ms, fill: "forwards" });
+      bar.onfinish = function () { if (auto) show((i + 1) % slides.length); };
+      sync();
+    }
+    function open() {
+      var src = slides[cur].querySelector("img");
+      if (typeof HTMLDialogElement !== "function") { window.open(src.src, "_blank"); return; }
+      if (!dlg) {
+        dlg = html("dialog", { class: "ae-tour-dlg", "aria-label": "Screenshot" }, null, document.body);
+        dlg.addEventListener("click", function () { dlg.close(); });
+        dlg.addEventListener("close", function () { dialogOpen = false; sync(); });
+      }
+      dlg.innerHTML = "";
+      html("img", { src: src.getAttribute("src"), alt: src.getAttribute("alt") }, null, dlg);
+      dialogOpen = true;
+      sync();
+      dlg.showModal();
+    }
+
+    fig.addEventListener("mouseenter", function () { hover = true; sync(); });
+    fig.addEventListener("mouseleave", function () { hover = false; sync(); });
+    fig.addEventListener("focusin", function () { hover = true; sync(); });
+    fig.addEventListener("focusout", function (e) {
+      if (!fig.contains(e.relatedTarget)) { hover = false; sync(); }
+    });
+    document.addEventListener("visibilitychange", sync);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; sync(); }, { threshold: 0.3 }).observe(fig);
+    } else { visible = true; }
+    fig.classList.add("is-tour");
+    show(0);
+  }
+
+  [tour, levels, galaxy, filter].forEach(function (fn) {
     try { fn(); } catch (e) { if (window.console) console.error("aesop:", fn.name, e); }
   });
 })();

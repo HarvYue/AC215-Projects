@@ -23,7 +23,7 @@ other-links:
   #   icon: play-btn
   #   href: (the video's public link)
 css: aesop.css
-resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, team.svg, path.svg, cicd.svg, architecture.png]
+resources: [aesop.js, aesop-data.js, aesop-galaxy.js, chapter.png, word-card.png, ask.png, characters.png, opening.svg, team.svg, path.svg, askpath.svg, architecture.png]
 ---
 
 ## Why Aesop
@@ -41,25 +41,32 @@ read.
 
 ## Using Aesop
 
-A short word check places you on the CEFR scale used by language courses, from A1 (beginner) to
-C2 (near native). Each chapter you open is rewritten at that level, with the same characters, plot
-and jokes.
-
-![A chapter of *Pride and Prejudice*, rewritten at B1.](chapter.png){.lightbox .ae-shot fig-alt="Screenshot of Aesop's reader. Chapter I of Pride and Prejudice, marked B1 version, rewritten for intermediate readers. It begins: Everyone knows this is true. A single man with a lot of money must need a wife. Each paragraph has a link to show the original, and buttons for Characters and Ask sit at the bottom right."}
-
-Clicking a word shows its level and an explanation that fits the sentence. Saved words come back
-later as flashcards.
-
-![A word card explaining *carriage* in the B1 rewrite.](word-card.png){.lightbox .ae-shot fig-alt="Screenshot of a word card over the text of a chapter. The card shows the word carriage, a noun at level B1, not met yet by this reader. It explains: a large vehicle pulled by horses used to travel before cars were invented, and adds that here it refers to the horse-drawn vehicles of the 19th century. Below are a box for a follow-up question and a button to save the word."}
-
-Ask answers questions about the book from the pages you have read, so it does not give away the
-ending.
-
-![Asking about Mrs. Bennet after Chapter I. The answer cites the chapter it comes from.](ask.png){.lightbox .ae-shot fig-alt="Screenshot of a chapter with the Ask about the book panel open on the right. The panel says answers use only what the reader has read so far, up to Chapter I. The reader asks why Mrs. Bennet cares so much about Mr. Bingley. The answer says he is a single man with a large fortune of four or five thousand a year, and that she has five daughters and hopes he might marry one of them, citing Chapter 1 twice, with Chapter I listed as the source."}
-
-You can also talk to the characters. Each one knows only what it knew at your point in the story.
-
-![Talking to Mrs. Bennet, who knows only what has happened up to Chapter I.](characters.png){.lightbox .ae-shot fig-alt="Screenshot of a chapter with a chat panel open on the right. The panel is headed Mrs. Bennet, marked AI, and says she knows only what has happened up to where the reader is, Chapter I. The reader asks: Good morning, Mrs. Bennet! Is there any news? She answers that a young gentleman of four or five thousand a year, a Mr. Bingley from the north of England, has taken Netherfield, and asks whether that is not wonderful for her girls."}
+```{=html}
+<figure class="ae-tour" id="ae-tour">
+<div class="ae-tour-slides">
+<div class="ae-tour-slide" data-tab="Read at your level" data-ms="7000">
+<div class="ae-tour-win"><div class="ae-tour-top" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="ae-tour-screen"><img src="chapter.png" width="1920" height="1080" alt="Screenshot of Aesop's reader. Chapter I of Pride and Prejudice, marked B1 version, rewritten for intermediate readers. It begins: Everyone knows this is true. A single man with a lot of money must need a wife. Each paragraph has a link to show the original, and buttons for Characters and Ask sit at the bottom right."></div></div>
+<p>A short word check places you on the CEFR scale used by language courses, from A1 (beginner) to C2 (near native). Each chapter you open is rewritten at that level, with the same characters, plot and jokes.</p>
+</div>
+<div class="ae-tour-slide" data-tab="Look up a word" data-ms="7000">
+<div class="ae-tour-win"><div class="ae-tour-top" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="ae-tour-screen"><img src="word-card.png" width="1920" height="1080" loading="lazy" alt="Screenshot of a word card over the text of a chapter. The card shows the word carriage, a noun at level B1, not met yet by this reader. It explains: a large vehicle pulled by horses used to travel before cars were invented, and adds that here it refers to the horse-drawn vehicles of the 19th century. Below are a box for a follow-up question and a button to save the word."></div></div>
+<p>Clicking a word shows its level and an explanation that fits the sentence. Saved words come back later as flashcards.</p>
+</div>
+<div class="ae-tour-slide" data-tab="Ask the book" data-ms="8000">
+<div class="ae-tour-win"><div class="ae-tour-top" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="ae-tour-screen"><img src="ask.png" width="1920" height="1080" loading="lazy" alt="Screenshot of a chapter with the Ask about the book panel open on the right. The panel says answers use only what the reader has read so far, up to Chapter I. The reader asks why Mrs. Bennet cares so much about Mr. Bingley. The answer says he is a single man with a large fortune of four or five thousand a year, and that she has five daughters and hopes he might marry one of them, citing Chapter 1 twice, with Chapter I listed as the source."></div></div>
+<p>Ask answers questions about the book from the pages you have read, so it does not give away the ending.</p>
+</div>
+<div class="ae-tour-slide" data-tab="Talk to a character" data-ms="8000">
+<div class="ae-tour-win"><div class="ae-tour-top" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="ae-tour-screen"><img src="characters.png" width="1920" height="1080" loading="lazy" alt="Screenshot of a chapter with a chat panel open on the right. The panel is headed Mrs. Bennet, marked AI, and says she knows only what has happened up to where the reader is, Chapter I. The reader asks: Good morning, Mrs. Bennet! Is there any news? She answers that a young gentleman of four or five thousand a year, a Mr. Bingley from the north of England, has taken Netherfield, and asks whether that is not wonderful for her girls."></div></div>
+<p>You can also talk to the characters. Each one knows only what it knew at your point in the story.</p>
+</div>
+</div>
+</figure>
+```
 
 ## How it works
 
@@ -198,10 +205,28 @@ to draw out later events. Replies can also be read aloud.
 ```
 
 ```{=html}
-<figure class="ae-card ae-cicd" id="ae-cicd">
-<p class="ae-eyebrow">CI/CD</p>
-<p class="ae-title">From a commit to production</p>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="cicd.svg#still"><img src="cicd.svg" width="680" height="750" loading="lazy" alt="Animation: a change goes down four steps. On the laptop, hooks check what the commit touches. A pull request runs the checks of only the projects it reaches, here 2 of 11, and skips the rest. A merge to main runs all 11, builds each service&rsquo;s image once, and runs end-to-end tests of both sites in a browser on those images. Any failure stops the deploy. Then the migrations run on Cloud SQL and GKE rolls out the services callees first: llm, nlp and identity, then text, then the rest, replacing each Pod only once its new copy is ready. The change is live about 15 minutes after the merge."></picture>
+<figure class="ae-card ae-path" id="ae-ask-path">
+<p class="ae-eyebrow">The question path</p>
+<p class="ae-title">What happens when you ask a question</p>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="askpath.svg#still"><img src="askpath.svg" width="1050" height="500" loading="lazy" alt="Animation of the steps listed below: a question moves between the reader, web, companion, Valkey, text, Postgres, the llm gateway and Vertex AI, and the answer comes back a sentence at a time, its last sentence folded under a spoiler note."></picture>
+<div class="ae-path-steps">
+<div>
+<ol>
+<li>A reader asks a question in the Ask panel, and web passes it on to companion.</li>
+<li>companion takes the reader&rsquo;s lock in Valkey, so one question runs at a time.</li>
+<li>It asks text how far the reader has read. A question that names someone the reader hasn&rsquo;t met yet gets a &ldquo;not yet&rdquo; answer here, with no model call.</li>
+<li>The llm gateway turns the question into a vector on Vertex AI.</li>
+</ol>
+</div>
+<div>
+<ol start="5">
+<li>In Postgres, the passages inside what the reader has read are ranked by meaning (pgvector), by chapter summary and by names and words, and the three rankings are merged.</li>
+<li>The question goes through the gateway to Gemini, with the summaries of the chapters read, the current chapter up to the reader&rsquo;s place and up to 8 of those passages.</li>
+<li>The answer comes back a sentence at a time, and companion checks each one before passing it on. From a sentence that names someone the reader hasn&rsquo;t met yet, the rest is folded under a spoiler note.</li>
+<li>The answer and its sources are saved, and the lock is released.</li>
+</ol>
+</div>
+</div>
 </figure>
 ```
 
