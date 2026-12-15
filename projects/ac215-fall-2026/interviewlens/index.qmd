@@ -72,9 +72,9 @@ We use RAG to retrieve questions by embedding similarity, then Gemini reranks th
 
 We use Whisper base through WhisperX for transcription, wav2vec2 to align words with precise timestamps, and Praat for pitch and loudness. These outputs support feedback on speaking pace, pauses, and fillers.
 
-One obstacle was that Whisper silently removed the fillers we wanted to count. Prompting it with "um" and "uh" examples increased detection from zero to 13 of 21 labelled fillers. We retained `base` because `small.en` detected half as many fillers and ran 1.6 times slower, despite slightly better transcription accuracy.
+One obstacle was that Whisper silently removed fillers. Prompting it with "um" and "uh" examples increased detection from zero to 13 of 21 labelled fillers. We retained `base` because `small.en` detected half as many fillers and ran 1.6 times slower, despite slightly better transcription accuracy.
 
-The live app counts a frame as eye contact when MediaPipe's gaze estimate is within 12$^\circ$ sideways and 15$^\circ$ vertically of the camera, but this often mistakes reading for eye contact. We trained logistic regression classifiers on several feature sets, including eye openness, and evaluated them using leave-one-person-out cross-validation across seven participants.
+The live app counts a frame as eye contact when MediaPipe's gaze estimate is within 12$^\circ$ sideways and 15$^\circ$ vertically of the camera, but this often mistakes reading for eye contact. We trained logistic regression classifiers on several feature sets, including eye openness, and tested each on a participant held out from training.
 The strongest classifier recognized reading off a script better, but created too many false look-away warnings. It therefore runs in shadow mode, scoring in the background, while the angle rule delivers user-facing feedback.
 
 ![The best classifier recognizes reading far more often than the angle threshold, but its false warnings are eleven times our release limit.](eye-contact-tradeoff.png){fig-alt="Two bar charts comparing the angle threshold with the trained classifier. Reading from notes recognized as looking away: 17% for the threshold, 98% for the classifier. False look-away warnings per minute of eye contact: 0 for the threshold, 2.2 for the classifier, against a release limit of 0.2."}
@@ -100,7 +100,7 @@ Automated checks trigger gaze-model retraining when consented data or training c
 | Reading script on screen recognized | 0.02 | 0.65 |
 | False "you looked away" flags per minute | 0 | 2.2 |
 
-Speech rows compare Whisper with and without our filler prompt; eye-contact rows compare the app's angle threshold with our best classifier, which is not deployed.
+Speech rows compare Whisper with and without filler prompt; eye-contact rows compare the app's angle rule with our best classifier, which does not give user-facing feedback.
 
 These evaluations demonstrate component improvements, and we have not yet established whether they improve interview outcomes.
 
