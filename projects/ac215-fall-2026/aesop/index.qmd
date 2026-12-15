@@ -23,7 +23,7 @@ other-links:
   #   icon: play-btn
   #   href: (the video's public link)
 css: aesop.css
-resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, team.svg]
+resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, team.svg, path.svg, reader.svg, architecture.png]
 ---
 
 Adult novels are hard for language learners: you reach for the dictionary three times a sentence
@@ -56,7 +56,7 @@ A short word check places you on the CEFR scale used by language courses, from A
 C2 (near native). Each chapter you open is rewritten at that level, with the same characters, plot
 and jokes.
 
-![A chapter of *Pride and Prejudice*, rewritten at B1.](chapter.png){.lightbox fig-alt="Screenshot of Aesop's reader. Chapter I of Pride and Prejudice, marked B1 version, rewritten for intermediate readers. It begins: Everyone knows this is true. A single man with a lot of money must need a wife. Each paragraph has a link to show the original, and buttons for Characters and Ask sit at the bottom right."}
+![A chapter of *Pride and Prejudice*, rewritten at B1.](chapter.png){.lightbox .ae-shot fig-alt="Screenshot of Aesop's reader. Chapter I of Pride and Prejudice, marked B1 version, rewritten for intermediate readers. It begins: Everyone knows this is true. A single man with a lot of money must need a wife. Each paragraph has a link to show the original, and buttons for Characters and Ask sit at the bottom right."}
 
 Clicking a word shows its level and an explanation that fits the sentence. Saved words come back
 later as flashcards.
@@ -65,7 +65,7 @@ Ask answers questions about the book from the pages you have read, so it does no
 ending.
 
 ```{=html}
-<figure class="ae-card ae-dark ae-galaxy" id="ae-galaxy">
+<figure class="ae-card ae-galaxy" id="ae-galaxy">
 <p class="ae-eyebrow">How Ask searches</p>
 <p class="ae-title">Pride and Prejudice in 362 passages, placed by meaning</p>
 <div class="ae-js"></div>
@@ -76,7 +76,7 @@ ending.
 
 You can also talk to the characters. Each one knows only what it knew at your point in the story.
 
-![Talking to Mrs. Bennet, who knows only what has happened up to Chapter I.](characters.png){.lightbox fig-alt="Screenshot of a chapter with a chat panel open on the right. The panel is headed Mrs. Bennet, marked AI, and says she knows only what has happened up to where the reader is, Chapter I. The reader asks: Good morning, Mrs. Bennet! Is there any news? She answers that a young gentleman of four or five thousand a year, a Mr. Bingley from the north of England, has taken Netherfield, and asks whether that is not wonderful for her girls."}
+![Talking to Mrs. Bennet, who knows only what has happened up to Chapter I.](characters.png){.lightbox .ae-shot fig-alt="Screenshot of a chapter with a chat panel open on the right. The panel is headed Mrs. Bennet, marked AI, and says she knows only what has happened up to where the reader is, Chapter I. The reader asks: Good morning, Mrs. Bennet! Is there any news? She answers that a young gentleman of four or five thousand a year, a Mr. Bingley from the north of England, has taken Netherfield, and asks whether that is not wonderful for her girls."}
 
 ## How it works
 
@@ -117,12 +117,25 @@ for lost information, changed facts, tone and coherence, without knowing which m
 Rewrites run on Gemini 4 Hydrogen, the best-scoring model we could use on our Google Cloud credits.
 
 ```{=html}
-<figure class="ae-card ae-arena" id="ae-arena">
+<figure class="ae-card ae-models-card" id="ae-models">
 <p class="ae-eyebrow">Choosing the model</p>
 <p class="ae-title">17 models scored on the same text</p>
-<div class="ae-js"></div>
-<noscript><p>Scores from 0 to 1: Claude Opus 5.5 0.85, GPT-6.2 Sol 0.83, Gemini 4 Hydrogen 0.82 (chosen), Gemini 3.8 Flash 0.77, Grok 4.20 0.67.</p></noscript>
-<figcaption>Each point is one model rewriting the same 15 windows of text in English, French and Spanish, scored from 0 to 1 by the judges. The dashed line joins the models that no cheaper (or faster) model beats. Claude Opus 5.5 and GPT-6.2 Sol scored higher than Gemini 4 Hydrogen but would have needed paid accounts. Run of 24 November.</figcaption>
+<div class="ae-table-wrap">
+<table class="ae-models">
+<thead><tr><th scope="col">Model</th><th scope="col" class="ae-n">Score</th><th scope="col" class="ae-n">Cost</th><th scope="col" class="ae-n">Seconds per call</th></tr></thead>
+<tbody>
+<tr><td>Claude Opus 5.5<span class="ae-co">Anthropic</span></td><td class="ae-n">0.85</td><td class="ae-n">$1.07</td><td class="ae-n">16</td></tr>
+<tr><td>GPT-6.2 Sol<span class="ae-co">OpenAI</span></td><td class="ae-n">0.83</td><td class="ae-n">$0.32</td><td class="ae-n">15</td></tr>
+<tr><td>Claude Sonnet 5.5<span class="ae-co">Anthropic</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.68</td><td class="ae-n">11</td></tr>
+<tr class="ae-ours"><td>Gemini 4 Hydrogen<span class="ae-co">Google</span><span class="ae-note">the one we use</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.58</td><td class="ae-n">20</td></tr>
+<tr><td>Gemini 4 Argon<span class="ae-co">Google</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.68</td><td class="ae-n">19</td></tr>
+<tr><td>GPT-6.1 Terra<span class="ae-co">OpenAI</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.16</td><td class="ae-n">12</td></tr>
+<tr><td>Gemini 4 Carbon<span class="ae-co">Google</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.69</td><td class="ae-n">26</td></tr>
+</tbody>
+<tfoot><tr><td colspan="4">The other 10 models scored between 0.22 and 0.81.</td></tr></tfoot>
+</table>
+</div>
+<figcaption>Each model rewrote the same 15 windows of text in English, French and Spanish, and the judges scored each rewrite from 0 to 1. Cost is for all 15 windows; time is the median per call. Claude Opus 5.5 and GPT-6.2 Sol scored higher than Gemini 4 Hydrogen but would have needed paid accounts. Run of 24 November.</figcaption>
 </figure>
 ```
 
@@ -134,11 +147,31 @@ Each rewrite is stored and served to every later reader at that level, so a chap
 calls only the first time.
 
 ```{=html}
-<figure class="ae-card ae-dark ae-arch" id="ae-arch">
+<figure class="ae-card ae-path" id="ae-path">
 <p class="ae-eyebrow">The request path</p>
 <p class="ae-title">What happens when you open a chapter</p>
-<div class="ae-js"></div>
-<noscript><img src="architecture.png" alt="Diagram of Aesop's services on Google Kubernetes Engine, from the load balancer to Vertex AI." style="width:100%;height:auto"></noscript>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="path.svg#still"><img src="path.svg" width="1050" height="500" loading="lazy" alt="Animation of the steps listed below: a request moves between the reader, web, text, Valkey, Postgres, rewrite-worker, the llm gateway and Gemini on Vertex AI, first for a reader who is the first at their level and then for the next one."></picture>
+<div class="ae-path-steps">
+<div>
+<p class="ae-path-h">The first reader at A2+</p>
+<ol>
+<li>A reader opens a chapter that nobody has read at their level yet.</li>
+<li>text takes a lock in Valkey, so the chapter is rewritten once however many readers ask.</li>
+<li>It queues a job in Postgres, and rewrite-worker claims it.</li>
+<li>Each window of about 700 words goes through the llm gateway to Gemini, and the tuned classifier checks its level.</li>
+<li>The rewritten paragraphs are saved in Postgres for every later reader.</li>
+<li>The reader&rsquo;s page fills in as the windows finish.</li>
+</ol>
+</div>
+<div>
+<p class="ae-path-h ae-path-h2">The next reader at A2+</p>
+<ol start="7">
+<li>Another reader opens the same chapter.</li>
+<li>text finds the finished rewrite in Valkey, or in Postgres if Valkey&rsquo;s copy has expired.</li>
+<li>The page arrives already rewritten. No model is called.</li>
+</ol>
+</div>
+</div>
 <figcaption>A simplified path through four of the eight services. <a href="architecture.png">The full diagram</a> shows them all.</figcaption>
 </figure>
 ```
@@ -181,7 +214,7 @@ several levels.
 ```{=html}
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure ae-anim">
-<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="team.svg#still"><img src="team.svg" class="img-fluid figure-img" width="1200" height="540" loading="lazy" alt="Animation: a book drops into Alvaro&#x27;s hands and is tossed along the team. Alvaro, three languages, level checks and sign-in, adds the tags EN, FR and ES. Victor, model tests, the name and the logo, holds up a chart of 17 models. Ander, sub-levels, flashcards and your own books, fans out word cards. Boyang, services, the cloud and deploys, sends the book up into a cloud. Then all four hop, above a line that thanks the AC215 teaching staff and the people behind our data."></picture></p>
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="team.svg#still"><img src="team.svg" class="img-fluid figure-img" width="1200" height="540" loading="lazy" alt="Animation: a book drops into Alvaro&#x27;s hands and is tossed along the team. Alvaro, three languages, level checks and sign-in, adds the tags EN, FR and ES. Victor, model tests, the name and the logo, holds up a chart of 17 models. Ander, sub-levels, flashcards and your own books, fans out word cards. Boyang, services, the cloud and deploys, sends the book up into a cloud. Then all four hop, and a handwritten note says thank you."></picture></p>
 <figcaption>The four of us. Thank you to the AC215 teaching staff, and to the people behind our data: Project Gutenberg, CEFR-J, Octanove, FLELex, ELELex, UniversalCEFR and PDNC.</figcaption>
 </figure>
 </div>

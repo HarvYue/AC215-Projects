@@ -1,7 +1,8 @@
 /* Aesop page styles. Loaded only by this page (front matter: css), so nothing else on the
    site changes. The colours and type follow the app: paper, navy and a burnt-orange accent,
-   Literata for reading and Fraunces for headings. */
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap");
+   Literata for reading and Fraunces for headings. The figures are drawn in ink with a wash of
+   colour set a little off the line, and notes are in pencil (Caveat). */
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap");
 
 :root {
   --ae-navy: #1c2232;
@@ -17,6 +18,11 @@
   --ae-rule: #e2d9c6;
   --ae-serif: "Literata", Georgia, serif;
   --ae-display: "Fraunces", Georgia, serif;
+  --ae-hand: "Caveat", "Segoe Print", cursive;
+  --ae-ink: #2a2e3a;
+  --ae-pencil: #6b6f7c;
+  --ae-wash: #f2cdb8;
+  --ae-teal: #6fa3a0;
 }
 
 /* The page */
@@ -42,11 +48,10 @@ main.content h2 {
 main.content h2::after {
   content: "";
   display: block;
-  width: 40px;
-  height: 3px;
-  margin-top: 0.5rem;
-  border-radius: 2px;
-  background: var(--ae-accent);
+  width: 74px;
+  height: 10px;
+  margin-top: 0.3rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 10'%3E%3Cpath d='M2 6 Q18 2 36 5 T72 4' fill='none' stroke='%23a8461f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
 }
 main.content a { color: var(--ae-accent); }
 main.content strong { font-weight: 600; }
@@ -58,14 +63,9 @@ main.content .ae-card {
   margin: 2rem 0;
   padding: 1.4rem 1.5rem 1.2rem;
   background: var(--ae-surface);
-  border: 1px solid var(--ae-rule);
-  border-radius: 16px;
-  box-shadow: 0 1px 0 rgba(27, 31, 42, 0.03), 0 12px 32px -18px rgba(27, 31, 42, 0.25);
-}
-main.content .ae-card.ae-dark {
-  background: var(--ae-navy);
-  border-color: var(--ae-navy2);
-  color: var(--ae-on-navy);
+  border: 2px solid var(--ae-ink);
+  border-radius: 18px 14px 20px 13px / 13px 20px 14px 18px;
+  box-shadow: 7px 7px 0 var(--ae-wash);
 }
 main.content .ae-eyebrow {
   margin: 0;
@@ -76,7 +76,6 @@ main.content .ae-eyebrow {
   text-transform: uppercase;
   color: var(--ae-accent);
 }
-main.content .ae-dark .ae-eyebrow { color: var(--ae-peach); }
 main.content .ae-title {
   margin: 0.25rem 0 0.9rem;
   font-family: var(--ae-display);
@@ -92,7 +91,6 @@ main.content .ae-note {
   line-height: 1.5;
   color: var(--ae-muted);
 }
-main.content .ae-dark figcaption { color: var(--ae-on-navy-muted); }
 main.content .ae-ui {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 0.86rem;
@@ -104,28 +102,6 @@ main.content .ae-sr {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-main.content .ae-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.8rem; }
-main.content .ae-chip {
-  padding: 0.28rem 0.75rem;
-  border: 1px solid var(--ae-rule);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ae-ink);
-  font: 500 0.82rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
-  cursor: pointer;
-}
-main.content .ae-chip:hover { border-color: var(--ae-accent); }
-main.content .ae-chip[aria-pressed="true"] {
-  background: var(--ae-navy);
-  border-color: var(--ae-navy);
-  color: var(--ae-on-navy);
-}
-main.content .ae-dark .ae-chip { color: var(--ae-on-navy); border-color: #3a4560; }
-main.content .ae-dark .ae-chip[aria-pressed="true"] {
-  background: var(--ae-peach);
-  border-color: var(--ae-peach);
-  color: var(--ae-navy);
 }
 main.content button:focus-visible,
 main.content input:focus-visible,
@@ -139,20 +115,10 @@ main.content input[type="range"] {
   accent-color: var(--ae-accent);
   cursor: pointer;
 }
-main.content .ae-panel {
-  min-height: 5.5rem;
-  margin-top: 0.8rem;
-  padding: 0.85rem 1rem;
-  border-radius: 12px;
-  background: var(--ae-paper);
-  font-size: 0.95rem;
-  line-height: 1.55;
-}
-main.content .ae-panel p { margin: 0 0 0.4rem; }
-main.content .ae-panel p:last-child { margin-bottom: 0; }
 main.content .ae-js { display: none; }
 main.content.ae-ready .ae-js { display: block; }
 main.content svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+main.content svg text.ae-hand { font-family: var(--ae-hand); font-weight: 600; }
 
 /* 1 and 2: the level slider and the word card */
 main.content .ae-levels .ae-levelbar { margin: 0.2rem 0 1.1rem; }
@@ -321,7 +287,7 @@ main.content .ae-leaf-back::after { background: linear-gradient(270deg, rgba(27,
 @keyframes ae-shade { to { opacity: 1; } }
 
 /* The book as Ask indexed it */
-main.content .ae-galaxy { background: radial-gradient(120% 90% at 50% 40%, #252f45 0%, #161b28 70%); }
+main.content .ae-galaxy .ae-gx-canvas { background: radial-gradient(70% 70% at 50% 50%, #f7efe0 0%, rgba(247, 239, 224, 0) 75%); }
 main.content .ae-gx-stage { position: relative; }
 main.content .ae-gx-canvas { display: block; width: 100%; border-radius: 12px; }
 main.content .ae-gx-hud {
@@ -332,16 +298,18 @@ main.content .ae-gx-hud {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--ae-on-navy-muted);
-  font-size: 0.75rem;
+  color: var(--ae-pencil);
+  font-family: var(--ae-hand);
+  font-size: 1.1rem;
+  font-weight: 600;
   pointer-events: none;
 }
-main.content .ae-gx-hud b { color: var(--ae-peach); font-variant-numeric: tabular-nums; }
+main.content .ae-gx-hud b { color: var(--ae-accent); font-variant-numeric: tabular-nums; }
 main.content .ae-gx-hud i {
   width: 90px;
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(90deg, rgb(143, 176, 232), rgb(243, 239, 230), rgb(232, 112, 58));
+  background: linear-gradient(90deg, rgb(59, 91, 146), rgb(201, 152, 58), rgb(168, 70, 31));
 }
 main.content .ae-gx-dust { margin-left: auto; }
 main.content .ae-gx-dust::before {
@@ -351,13 +319,13 @@ main.content .ae-gx-dust::before {
   height: 5px;
   margin-right: 0.4rem;
   border-radius: 50%;
-  background: rgba(195, 201, 215, 0.4);
-  vertical-align: 1px;
+  background: rgba(90, 96, 114, 0.35);
+  vertical-align: 2px;
 }
 main.content .ae-gx-cap {
   min-height: 2.9em;
   margin: 0.4rem 0 0 !important;
-  color: var(--ae-on-navy);
+  color: var(--ae-ink);
   font-size: 0.9rem;
   line-height: 1.45;
   transition: opacity 0.25s;
@@ -365,7 +333,7 @@ main.content .ae-gx-cap {
 main.content .ae-gx-cap.ae-off { opacity: 0; }
 
 /* 5: the level filter */
-main.content .ae-kf svg, main.content .ae-arena svg, main.content .ae-arch svg { display: block; width: 100%; height: auto; }
+main.content .ae-kf svg { display: block; width: 100%; height: auto; }
 main.content .ae-kf-controls {
   display: grid;
   grid-template-columns: 1fr auto auto;
@@ -388,49 +356,89 @@ main.content .ae-btn.ae-btn-ghost { background: transparent; color: var(--ae-nav
 main.content .ae-btn:hover { filter: brightness(1.15); }
 main.content .ae-readout { min-height: 1.6rem; margin: 0.5rem 0 0; font-size: 0.92rem; }
 
-/* 6: the model arena */
-main.content .ae-dot { cursor: pointer; transition: r 0.15s ease; }
-main.content .ae-dot:focus { outline: none; }
-main.content .ae-dot:focus-visible { stroke: var(--ae-peach); stroke-width: 3; }
-main.content .ae-arena .ae-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; }
-main.content .ae-vendors { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin: 0.4rem 0 0; color: var(--ae-muted); }
-main.content .ae-vendors i { display: inline-block; width: 9px; height: 9px; margin-right: 0.3rem; border-radius: 50%; }
-main.content .ae-moved { transition: cx 0.6s ease, cy 0.6s ease, x 0.6s ease, y 0.6s ease; }
+/* 6: the models, as a short table */
+main.content .ae-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+main.content .ae-models {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+main.content .ae-models th {
+  padding: 0.3rem 0.6rem 0.45rem;
+  border-bottom: 2px solid var(--ae-ink);
+  color: var(--ae-muted);
+  font: 600 0.74rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: left;
+  vertical-align: bottom;
+}
+main.content .ae-models td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--ae-rule);
+  vertical-align: baseline;
+}
+main.content .ae-models .ae-n { text-align: right; white-space: nowrap; }
+main.content .ae-models th.ae-n { white-space: normal; }
+main.content .ae-models td:first-child { font-weight: 600; }
+main.content .ae-models .ae-co { display: block; color: var(--ae-muted); font: 400 0.78rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main.content .ae-models tr.ae-ours td { background: rgba(242, 205, 184, 0.45); }
+main.content .ae-models tr.ae-ours td:first-child { box-shadow: inset 4px 0 0 var(--ae-accent); }
+main.content .ae-models .ae-note {
+  display: block;
+  margin: 0;
+  color: var(--ae-accent);
+  font: 600 1.1rem/1 var(--ae-hand);
+}
+main.content .ae-models tfoot td { border-bottom: 0; color: var(--ae-muted); font-size: 0.86rem; }
 
-/* 7: the request path */
-main.content .ae-node rect { fill: var(--ae-navy2); stroke: #3a4560; stroke-width: 1.2; transition: fill 0.25s ease, stroke 0.25s ease; }
-main.content .ae-node text { fill: var(--ae-on-navy); font-size: 13px; font-weight: 600; }
-main.content .ae-node text.ae-sub { fill: var(--ae-on-navy-muted); font-size: 10.5px; font-weight: 400; }
-main.content .ae-node.ae-lit rect { fill: #5a3424; stroke: var(--ae-peach); }
-main.content .ae-edge { stroke: #3a4560; stroke-width: 1.5; fill: none; transition: stroke 0.25s ease; }
-main.content .ae-edge.ae-lit { stroke: var(--ae-peach); stroke-width: 2.5; }
-main.content .ae-pulse { fill: var(--ae-peach); filter: drop-shadow(0 0 6px var(--ae-peach)); }
-main.content .ae-steps {
-  margin: 0.8rem 0 0;
-  padding-left: 1.3rem;
+/* 7: the request path, drawn in path.svg, with its steps listed below */
+main.content .ae-path img { display: block; width: 100%; height: auto; }
+main.content .ae-path-steps {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 0.4rem 1.6rem;
+  margin-top: 0.6rem;
   font-size: 0.9rem;
   line-height: 1.5;
-  color: var(--ae-on-navy-muted);
 }
-main.content .ae-steps li { padding: 0.08rem 0; transition: color 0.2s ease; }
-main.content .ae-steps li.ae-lit { color: var(--ae-on-navy); }
-main.content .ae-steps li.ae-lit::marker { color: var(--ae-peach); }
+main.content .ae-path-steps ol { margin: 0; padding-left: 1.4rem; }
+main.content .ae-path-steps li { padding: 0.08rem 0; }
+main.content .ae-path-steps li::marker { color: var(--ae-accent); font-family: var(--ae-hand); font-size: 1.15rem; font-weight: 600; }
+main.content .ae-path-h { margin: 0 0 0.2rem; color: var(--ae-accent); font: 600 1.3rem/1.2 var(--ae-hand); }
+main.content .ae-path-h2, main.content .ae-path-h2 + ol li::marker { color: #4f8582; }
 
-/* 8: the numbers */
+/* 8: the numbers, as library cards */
 main.content .ae-tiles {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.7rem;
-  margin: 1.6rem 0;
+  gap: 1rem 0.9rem;
+  margin: 1.8rem 0;
 }
 main.content .ae-tile {
-  padding: 0.9rem 0.9rem 0.8rem;
-  border: 1px solid var(--ae-rule);
-  border-radius: 14px;
-  background: var(--ae-surface);
+  position: relative;
+  padding: 0.8rem 0.85rem 1.5rem;
+  border: 2px solid var(--ae-ink);
+  border-radius: 6px 9px 5px 8px / 8px 5px 9px 6px;
+  background: #fffdf8;
+  box-shadow: 5px 5px 0 var(--ae-wash);
 }
-main.content .ae-tile:nth-child(4n + 1) { background: var(--ae-navy); border-color: var(--ae-navy); color: var(--ae-on-navy); }
-main.content .ae-tile:nth-child(4n + 1) .ae-tile-label { color: var(--ae-on-navy-muted); }
+main.content .ae-tile:nth-child(odd) { transform: rotate(-0.7deg); }
+main.content .ae-tile:nth-child(3n) { transform: rotate(0.8deg); }
+main.content .ae-tile:nth-child(4n + 2) { box-shadow: 5px 5px 0 #cfe3e0; }
+main.content .ae-tile:nth-child(4n + 3) { box-shadow: 5px 5px 0 #f6e5b5; }
+main.content .ae-tile::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.45rem;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border: 2px solid var(--ae-ink);
+  border-radius: 50%;
+  background: var(--ae-paper);
+}
 main.content .ae-tile-num {
   display: block;
   font-family: var(--ae-display);
@@ -441,27 +449,40 @@ main.content .ae-tile-num {
 }
 main.content .ae-tile-label {
   display: block;
-  margin-top: 0.3rem;
-  font: 400 0.8rem/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: var(--ae-muted);
+  margin-top: 0.25rem;
+  font: 600 1.12rem/1.15 var(--ae-hand);
+  color: var(--ae-pencil);
+}
+
+/* Screenshots sit in a hand-drawn tablet */
+main.content .ae-shot img,
+main.content img.ae-shot {
+  padding: 10px;
+  border: 2.5px solid var(--ae-ink);
+  border-radius: 22px 18px 24px 16px / 16px 24px 18px 22px;
+  background: #fffdf8;
+  box-shadow: 7px 7px 0 var(--ae-wash);
 }
 
 @media (max-width: 720px) {
-  main.content .ae-arena-svg, main.content .ae-kf-svg, main.content .ae-arch-svg {
+  main.content .ae-kf-svg {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
-  main.content .ae-arena-svg svg, main.content .ae-kf-svg svg, main.content .ae-arch-svg svg {
+  main.content .ae-kf-svg svg {
     min-width: 600px;
   }
   main.content .ae-ticks { height: 1.6rem; }
   main.content .ae-gx-hud i { width: 50px; }
   main.content .ae-gx-cap { min-height: 4.3em; font-size: 0.85rem; }
-  main.content .ae-card { padding: 1.1rem 1rem 1rem; border-radius: 14px; }
+  main.content .ae-card { padding: 1.1rem 1rem 1rem; box-shadow: 5px 5px 0 var(--ae-wash); }
   main.content .ae-tick small { display: none; }
   main.content .ae-stats { gap: 0.5rem; }
   main.content .ae-stat dd { font-size: 1.25rem; }
   main.content .ae-tiles { grid-template-columns: repeat(2, 1fr); }
+  main.content .ae-path-steps { grid-template-columns: 1fr; }
+  main.content .ae-models { font-size: 0.86rem; }
+  main.content .ae-models th, main.content .ae-models td { padding-left: 0.35rem; padding-right: 0.35rem; }
   main.content .ae-kf-controls { grid-template-columns: 1fr 1fr; }
   main.content .ae-kf-controls > :first-child { grid-column: 1 / -1; }
 }
@@ -472,4 +493,3 @@ main.content .ae-tile-label {
     transition-duration: 0.01ms !important;
   }
 }
-main.content .ae-dark a { color: var(--ae-peach); }
