@@ -1,0 +1,108 @@
+---
+title: "Aesop"
+subtitle: "A reader that rewrites any book at your level"
+description: "Language learners are stuck between children's books and novels that are too hard for them. Aesop rewrites any book, chapter by chapter, at the reader's level, and follows that level as they read."
+author:
+  - name: Victor Conchello Vendrell
+    github: Victoriano012
+  - name: Ander Palacios-Saracho
+    github: AnderPalacios
+  - name: Alvaro Jose Tello
+    github: aljotero
+  - name: Boyang Li
+    github: lbyng
+categories: [LLM, Fine-tuning, RAG, Kubernetes]
+image: cover.jpg
+image-alt: "The Aesop logo and the words Any book, at your level, beside a chapter of Pride and Prejudice rewritten at B1 and a word card that explains the word carriage."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/lbyng/AC215_AnyBookAtYourLevel
+  # The demo video goes here once it is online:
+  # - text: Demo video
+  #   icon: play-btn
+  #   href: (the video's public link)
+---
+
+Anyone who has learned a language knows the gap. Adult novels are too hard: you reach for the
+dictionary three times a sentence and give up by chapter two. Children's books are easy, but
+you are not eight years old, and you don't want to read about a lost puppy. The books you would
+actually enjoy sit just out of reach.
+
+We built **Aesop** to close that gap. You pick a book, any book, and read it at your level.
+
+![A chapter of *Pride and Prejudice*, rewritten at B1.](chapter.png){.lightbox fig-alt="Screenshot of Aesop's reader. Chapter I of Pride and Prejudice, marked B1 version, rewritten for intermediate readers. It begins: Everyone knows this is true. A single man with a lot of money must need a wife. Each paragraph has a link to show the original, and buttons for Characters and Ask sit at the bottom right."}
+
+## How it feels to use
+
+You start with a short word check, which places you on the CEFR scale that language courses use,
+from A1 (beginner) to C2 (near native). Then you open a book. Each chapter arrives rewritten for
+you, with the same characters, the same plot and the same jokes, in words you can follow.
+
+Click any word to see how hard it is and an explanation that fits its sentence. Save the words you
+want to keep, and they come back later as flashcards. If you lose the thread, ask the book a
+question. It answers only from the pages you have read, so it never spoils the ending. You can
+even talk to the characters, who know only what they knew at your point in the story.
+
+![Talking to Mrs. Bennet, who knows only what has happened up to Chapter I.](characters.png){.lightbox fig-alt="Screenshot of a chapter with a chat panel open on the right. The panel is headed Mrs. Bennet, marked AI, and says she knows only what has happened up to where the reader is, Chapter I. The reader asks: Good morning, Mrs. Bennet! Is there any news? She answers that a young gentleman of four or five thousand a year, a Mr. Bingley from the north of England, has taken Netherfield, and asks whether that is not wonderful for her girls."}
+
+Behind the scenes, the app keeps adjusting. If you look up many words, the next chapter gets
+easier; if you look up none, it gets a little harder. It aims for about one lookup every three
+paragraphs, which is enough to learn without breaking the flow.
+
+![A word card explaining *carriage* in the B1 rewrite.](word-card.png){.lightbox fig-alt="Screenshot of a word card over the text of a chapter. The card shows the word carriage, a noun at level B1, not met yet by this reader. It explains: a large vehicle pulled by horses used to travel before cars were invented, and adds that here it refers to the horse-drawn vehicles of the 19th century. Below are a box for a follow-up question and a button to save the word."}
+
+## How it works
+
+**The books and the words.** The books are public-domain texts from Project Gutenberg, five
+for the showcase in three languages. Word levels come from CEFR-J and Octanove for English
+(CC BY-SA 4.0), and FLELex and ELELex for French and Spanish (CC BY-NC-SA 4.0). DVC versions the
+data.
+
+**Rewriting without losing the story.** A large language model rewrites each chapter in pieces
+of about 700 words, with the paragraphs before each piece as context. Before that, it reads the
+whole book once to find the callbacks and foreshadowing: a line in chapter 3 that matters in
+chapter 40 keeps the same wording at every level. Each rewrite is then checked for changed names,
+numbers, missing content and words above the level, and fixed once if needed.
+
+**Checking the level.** How do you know a rewrite is really B1? We trained a model to tell. We
+tuned Google's Gemini on UniversalCEFR, a research dataset of texts labelled by level, and it
+scores 0.60 on weighted F1 against 0.41 before tuning. Production uses it to check each rewrite.
+
+**Following the reader.** Your level is a number from 0 to 100, updated after every chapter by a
+Kalman filter, the same tool used to track a moving object from noisy readings. Each lookup and
+each end-of-chapter answer is a noisy reading. On 139,500 simulated readers, it found the right
+level with a typical error of 4 points and settled in about four chapters.
+
+**Choosing models with evidence.** We tested 17 models from Google, Anthropic, OpenAI and xAI on
+the same chapters in English, French and Spanish. Three judge models from two companies scored
+each rewrite for lost information, changed facts, tone and coherence, without knowing who wrote
+it. Rewrites now run on Gemini 4 Hydrogen, the best model available on our Google Cloud credits.
+
+![How Aesop's services fit together.](architecture.png){.lightbox fig-alt="Technical diagram. Readers and the team reach a load balancer with Identity-Aware Proxy, in front of a GKE Autopilot cluster. Inside, web, a Next.js site, and admin-web, the admin site, call the services: text for books, rewrites, explanations and each reader's level and words; companion for Ask and the characters; admin for the admin pages; identity for accounts and sessions; and nlp for words and lemmas. Workers rewrite chapters, load books and start the Jobs that build characters. Every call to a model goes through llm, the LLM gateway, to Vertex AI: Gemini, embeddings, text to speech and the tuned level classifier. Sign-in goes through Firebase Auth."}
+
+## Built to run, not just to demo
+
+For the showcase, Aesop ran as eight services on Google Kubernetes Engine. Every merge ran more
+than 2,100 tests, plus 183 that click through the sites in a real browser, and then deployed
+itself in about 15 minutes. A rewrite is made once and shared by every reader at that level, so
+the hundredth reader of a chapter costs nothing.
+
+## What we learned
+
+- **Measure before you build.** Our first reading-level system was 14 hand-tuned numbers.
+  Simulating readers showed it was wrong, and the filter replaced it.
+- **Judging is harder than writing.** Deciding whether a rewrite is good took more work than
+  producing it.
+
+## Impact
+
+Research on second-language reading finds you need to know about 98% of the words on a page to
+follow it on your own (Hu & Nation, 2000). For learners, that leaves a short shelf: graded
+readers, rewritten by hand, a handful per level. Aesop turns any book into a graded reader. Any
+of the 70,000+ free books on Project Gutenberg, or one you upload, could be read at ten levels in
+three languages, and each rewrite, once made, serves every later reader for free. The same idea
+has other uses: a teacher could give a whole class one text at several levels, and a publisher
+could make graded editions of its own books.
+
+*The live site ran through the showcase and is offline now.*
