@@ -49,14 +49,14 @@ We deliberately avoided models pretrained on iNaturalist data: our photos come f
 
 ## System architecture
 
-PalmPal runs as four containers:
+PalmPal runs as four services in Kubernetes pods:
 
-- a **Streamlit** web app;
+- a **Streamlit** frontend web app;
 - a **FastAPI** gateway that serves the image classifier;
-- a **RAG API** that calls Gemini on Vertex AI;
-- **ChromaDB**.
+- a **RAG API** that retrieves passages from ChromaDB and calls Gemini on Vertex AI;
+- **ChromaDB**, which stores the palm tree information the RAG API searches.
 
-They run on **Google Kubernetes Engine**, defined in code with **Pulumi**, and an autoscaler runs two to six copies of the classifier service, adding more as photo traffic grows.
+They run on a three-node **Google Kubernetes Engine** cluster, defined in code with **Pulumi**, and an autoscaler runs two to six copies of the classifier service, adding more as photo traffic grows.
 
 Every change goes through **GitHub Actions**. A linter and 377 automated tests (unit, integration and end-to-end) must pass, with at least 70% code coverage per service (ours: 93–100%). Merging into the main branch builds new container images and rolls them out to the cluster. Training runs as a **Vertex AI pipeline** (prepare data, train, evaluate). When the training code or data changes, GitHub Actions reruns it, and a quality gate keeps the new model only if its macro-F1 is at least 0.58. Switching the live app to it is a one-line, reviewed change.
 
