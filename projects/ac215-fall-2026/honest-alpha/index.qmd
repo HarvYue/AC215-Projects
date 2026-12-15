@@ -93,11 +93,11 @@ Past searches can be added to the same database, including the hypotheses, actio
 <figure class="ha" id="ha-ask" role="img" aria-label="An example search of the log. The question is why the weather signal was dropped. The results are the original test, with a score of 2.46, and the later decision to drop it because the bar had reached 2.73."></figure>
 ```
 
-## Running the agent in a container
+## Limiting what the agent can do
 
-The agent runs in its own container with no stock returns and no route to the database, so it can't run a test without it being counted or change how it is scored.
+The agent connects to our test service through **MCP**, a standard way for AI agents to use tools. It gets four tools: run a test, list the datasets, check the count and read the limits. None of them can change a record or skip the count. If the agent asks for something outside the rules, such as testing the months held back for the final check, the service refuses and logs the request.
 
-Kubernetes network rules enforce this, and every release checks them with real connections. Our public demo uses scripted AI responses, so its agent has no internet access either. With a live model, the agent can connect out to reach that model. 
+It also runs in its own container, with no stock returns and no route to the database, so it can't go around the test service. Kubernetes network rules enforce this, and every release checks them with real connections. Our public demo uses scripted AI responses, so its agent has no internet access either. With a live model, the agent can connect out to reach that model.
 
 ```{=html}
 <figure class="ha" id="ha-pods" role="img" aria-label="Four containers on Kubernetes. The web app can connect to the test service and the database. The AI agent can connect to the test service only; the database and web app are blocked. The test service can connect to the database. The database opens no connections."></figure>
