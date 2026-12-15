@@ -72,7 +72,7 @@ They recalled all 50 memories, though three times they read from their notes. Ou
 
 ![The volunteers compared with our predictions.](recall-results.png){fig-alt="Bar chart of memories recalled without a hint: volunteers 100 percent, our model's average prediction 51 percent, our simulator's healthy profiles 44 percent."}
 
-Most of the memories were recent, which helped, and our simulator makes healthy people forget too much. AI models did the scoring and nobody has checked it by hand, so [these results](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/collection/followup_results.md) are provisional.
+Most memories were recent, which helped, and our simulator makes healthy people forget too much. AI models did the scoring and nobody has checked it by hand, so [these results](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/collection/followup_results.md) are provisional.
 
 ## Keeping it running
 
@@ -82,6 +82,6 @@ Nearly 700 automated tests check our code, and an approved change goes online by
 
 ## Where the project stands
 
-So far our model hasn't made much difference. In simulated sessions, people recalled 59.9% of memories without help when it chose the photos and 59.8% when the app just rotated through them. We missed [five of the eight targets](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/evaluation_plan.md) we measured for it. Nobody with dementia has used Reminisce yet, and we'd want a clinical partner before trying that.
+Our model hasn't made much difference. In simulated sessions, people recalled 59.9% of memories without help when it chose the photos and 59.8% when the app rotated through them. We missed [five of the eight targets](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/evaluation_plan.md) we measured for it. Nobody with dementia has used Reminisce yet, and we'd want a clinical partner before trying that.
 
 To look around, [open the app](https://34-117-222-47.sslip.io), pick the Okafor family from the menu and ask when Grace became a citizen. You don't need an account, though uploads are off on the public demo.
