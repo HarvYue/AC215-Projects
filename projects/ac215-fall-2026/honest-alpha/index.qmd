@@ -1,7 +1,7 @@
 ---
 title: "Honest Alpha"
 subtitle: "Find signals that predict stock returns, and see every test behind them"
-description: "An AI agent can test dozens of ideas and only show you the one that worked. Honest Alpha gives financial researchers the full story: every idea tested, every result, and whether it still holds up once all the tests are counted."
+description: "Honest Alpha is a controlled environment for AI financial research. The agent works in its own container, and every test is run and recorded by code it can't change."
 author:
   - name: Roshan Patel
     github: roshan-k-patel
@@ -11,7 +11,7 @@ author:
     github: librandon123
 categories: [LLM, Agent, Vector search, Kubernetes]
 image: cover.jpg
-image-alt: "Honest Alpha, bringing traceability to agentic financial research: eight signals tested, with one t-statistic above the bar of 2.84 after eleven tests."
+image-alt: "Honest Alpha, bringing traceability to agentic financial research: the top five of eight signals, with one t-statistic above the bar of 2.84 after eleven tests."
 other-links:
   - text: Try Honest Alpha
     icon: graph-up
