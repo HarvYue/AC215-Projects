@@ -46,7 +46,7 @@ Afterwards the relative records whether the person remembered on their own, with
 
 ## Checking what the AI says
 
-After an upload, AI models transcribe the voice notes and describe the photos. They also pick out details such as names and dates.
+After an upload, AI models transcribe the voice notes and describe the photos, then pull out names and dates.
 
 ![From upload to practice session.](how-it-works.png){fig-alt="Six steps: the family uploads a photo and story; AI drafts guesses marked unverified; the family confirms; confirmed facts enter a private memory library; practice sessions use a recall model to pick what to practice next; caregivers see progress."}
 
@@ -54,17 +54,17 @@ Sometimes they get things wrong, and being told the wrong person was at your wed
 
 ![A relative can confirm or reject each suggestion.](review.png){fig-alt="The app's Review screen. Cards marked Unverified and AI guess each show a suggested detail with three buttons: Confirm, Not right and Not sure."}
 
-You can also ask questions. The app finds that family's closest matching memories and has a language model answer from those. It lists the ones it used.
+You can also ask questions. The app finds the family's closest matching memories, and a language model answers from those.
 
 ![Two questions we asked the live app. The second has no matching memory.](ask.png){fig-alt="Asked when Grace became a citizen, the app says relatives remember the year differently, 1992 or 1993, and lists the memory it used. Asked how to fix a flat tire, it says it has no memory about that yet." width="75%"}
 
 ## Why most of our families are invented
 
-To choose which photo to show next, we trained a small model to estimate how likely someone is to remember a memory without help, based on details like how old the memory is and how earlier attempts went.
+To choose which photo to show next, we trained a small model to estimate how likely someone is to remember a memory without help, using details like how earlier attempts went.
 
-Ideally it would learn from people who have dementia. That is private health data, and we're students without a clinical partner, so we made up the data. AI models wrote stories for 299 invented families, and a program we wrote simulated practice sessions for 332 people, some healthy and some with memory decline.
+Real sessions with people who have dementia are private health data, and we don't have a clinical partner. So we made up the data. AI models wrote stories for 299 invented families, and a program we wrote simulated practice sessions for 332 people, some healthy and some with memory decline.
 
-We also needed to know what ordinary remembering looks like. Ten healthy adults shared five photos each and told us about them, then looked at the photos again about three weeks later. A memory counted as recalled if they got at least two details right, such as who was there or where it was, and didn't contradict what they'd told us before.
+To see what ordinary remembering looks like, we asked ten healthy adults to tell us about five photos each, then look at them again about three weeks later. A memory counted as recalled if they got at least two details right and didn't contradict what they'd told us before.
 
 ## Our model underestimated the volunteers
 
@@ -72,12 +72,16 @@ They recalled all 50 memories, though three times they read from their notes. Ou
 
 ![The volunteers compared with our predictions.](recall-results.png){fig-alt="Bar chart of memories recalled without a hint: volunteers 100 percent, our model's average prediction 51 percent, our simulator's healthy profiles 44 percent."}
 
-Most of the memories were recent, which helped, and our simulator makes healthy people forget too much. We haven't tested our newer model on the volunteers yet. AI models did the scoring and nobody has checked it by hand, so [these results](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/collection/followup_results.md) are provisional.
+Most of the memories were recent, which helped, and our simulator makes healthy people forget too much. AI models did the scoring and nobody has checked it by hand, so [these results](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/collection/followup_results.md) are provisional.
+
+## Keeping it running
+
+The app runs on Google Cloud with Kubernetes, which spreads copies of our services across machines. When we asked for six copies of the backend, it grew from one machine to three, then shrank back afterwards.
+
+Nearly 700 automated tests check our code, and an approved change goes online by itself once they pass. If the recall model's code or data changes, it retrains automatically and only replaces the current one if it predicts better.
 
 ## Where the project stands
 
-The app is live on Google Cloud. Code changes are tested before they go out, and a retrained model only replaces the current one if it predicts better.
-
 So far our model hasn't made much difference. In simulated sessions, people recalled 59.9% of memories without help when it chose the photos and 59.8% when the app just rotated through them. We missed [five of the eight targets](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/evaluation_plan.md) we measured for it. Nobody with dementia has used Reminisce yet, and we'd want a clinical partner before trying that.
 
-To look around, [open the app](https://34-117-222-47.sslip.io), pick the Okafor family from the menu and ask when Grace became a citizen. You don't need an account.
+To look around, [open the app](https://34-117-222-47.sslip.io), pick the Okafor family from the menu and ask when Grace became a citizen. You don't need an account, though uploads are off on the public demo.
