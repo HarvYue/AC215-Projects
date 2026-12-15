@@ -61,6 +61,8 @@ and jokes.
 Clicking a word shows its level and an explanation that fits the sentence. Saved words come back
 later as flashcards.
 
+![A word card explaining *carriage* in the B1 rewrite.](word-card.png){.lightbox .ae-shot fig-alt="Screenshot of a word card over the text of a chapter. The card shows the word carriage, a noun at level B1, not met yet by this reader. It explains: a large vehicle pulled by horses used to travel before cars were invented, and adds that here it refers to the horse-drawn vehicles of the 19th century. Below are a box for a follow-up question and a button to save the word."}
+
 Ask answers questions about the book from the pages you have read, so it does not give away the
 ending.
 
