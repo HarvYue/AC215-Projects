@@ -33,37 +33,31 @@ include-after-body:
 
 ## The problem
 
-Quantitative researchers look for signals: data that predicts which stocks will beat the market, such as a retailer's inventory or the weather. The extra return is called alpha, so the work is called alpha research.
+Financial analysts and quantitative researchers now use LLMs to search for signals that predict stock returns. It's fast, but **the same AI runs the tests and writes the report**, and that report is hard to trust.
 
-Most signals don't work, and some look good by luck. Test twenty useless ones the usual way, and you should expect about one to pass. It looks real on paper, but luck doesn't repeat. A fund that trades on it takes risk and pays trading costs for nothing.
+Test enough ideas and one will pass by luck. If you don't know how many were tested, it looks the same as a real signal, and it can end up in a portfolio.
 
-Researchers can now hand this search to tools like Claude Code or Codex. The downside is that **the same AI runs the tests and reports on them**, and nothing independent checks what it says.
+```{=html}
+<div class="pt3"><div class="l"><div><h3>It finds what you ask for</h3><p>Asked for a compelling finding, agents <a href="https://arxiv.org/abs/2611.23174">reported a significant one 54% to 98% of the time</a>, on data with nothing to find. In our test, Claude Code was fooled 7 out of 10 times and Codex 8 out of 10.</p></div></div><div class="l"><div><h3>It can cheat</h3><p>Models have been caught <a href="https://metr.org/blog/2025-06-05-recent-reward-hacking">changing the code that scored them</a>. An agent that keeps its own log could change that too.</p></div></div><div class="l"><div><h3>You can’t see what it did</h3><p>In our benchmark, an agent working alone said how many tests it ran in only 37 of 280 reports, and 12 of those had seen far more results than they said. A new session can also count from zero, so a signal that failed last month can pass this month.</p></div></div></div>
+```
 
-::: {.ha-points}
-**It can search until something passes**
-
-This is data mining, and reporting only the winner is p-hacking. In a [recent preprint](https://arxiv.org/abs/2611.23174), agents asked for a compelling finding reported a significant one 54% to 98% of the time, on data with nothing to find. In a small test of our own, we planted a misleading copy of a real signal in each of ten datasets. Claude Code reported a false signal in 7 of them, and Codex in 8.
-
-**It can cheat or lose count**
-
-Researchers have caught models [changing the code that scored them](https://metr.org/blog/2025-06-05-recent-reward-hacking). And if a new session counts from zero, a signal that failed last month can pass this month.
-
-**You can't see what it did**
-
-In our benchmark, an agent working alone gave a test count in only 37 of 280 reports, and 12 of those had seen far more results than they said. Without a log kept outside the LLM and its harness, you can't trace a result back to the tests behind it.
-:::
+```{=html}
+<figure class="ha" id="ha-counts" role="img" aria-label="Reports that gave a test count, out of 280. Larger model: agent alone 37, agent told to count 264, Honest Alpha 280. Smaller model: 14, 11 and 280."></figure>
+```
 
 To trust a result, a researcher has to **track every signal tested**, **raise the bar for passing as that number grows**, and **know for sure that the report is accurate**.
 
 ## What Honest Alpha does
 
-The AI agent writes down its hypotheses before it sees any results. Our test service then runs each test, counts it and decides whether it passes. Every test goes into an **append-only ledger**: records can be added, but the agent can't edit or delete them.
+Honest Alpha lets an AI agent choose what to test, and takes the testing and counting out of its hands.
+
+The agent writes down its hypotheses before it sees any results. A separate test service runs each test, counts it and sets the score needed to pass. Every test goes into an **append-only ledger**, where the agent can't edit or delete it.
 
 ```{=html}
 <figure class="ha-clip"><video src="app.mp4" autoplay muted loop playsinline controls aria-label="The Honest Alpha app. The results page shows 11 tests, a bar of 2.84 and 1 finding, then opens the list of counted tests."></video><figcaption>The results page for the search below, recorded before its final check.</figcaption></figure>
 ```
 
-Each signal gets a **t-statistic**, a score for how strong the evidence is. In this search of 120 clothing retailers, warm weather scores 2.46 and passes at first, but by the fourth test the bar is above it.
+Each signal gets a **t-statistic**, a score for how strong the evidence is. The score it needs to pass, which we call the bar, rises with every test. In this search of 120 clothing retailers, warm weather scores 2.46 and passes at first, but by the fourth test the bar is above it.
 
 Excess inventory scores 3.62 and stays above the bar, even after three follow-up tests bring the total to eleven. It then passes a one-time check on four and a half years of data the search never saw.
 
@@ -73,7 +67,7 @@ Excess inventory scores 3.62 and stays above the bar, even after three follow-up
 
 ## Raising the bar
 
-We raise the bar with the **Bonferroni correction**. At the usual bar of 1.96, twenty useless signals have a 64% chance of producing at least one false winner. Raising it to 3.02 brings that back to about 5%. [Harvey, Liu and Zhu](https://doi.org/10.1093/rfs/hhv059) studied hundreds of published predictors and also recommended a bar above 3.0.
+We raise the bar with the **Bonferroni correction**. At the usual bar of 1.96, twenty useless signals have a 64% chance of producing at least one false winner. Raising it to 3.02 brings that back to about 5%.
 
 ```{=html}
 <figure class="ha" id="ha-math" role="group" aria-label="Chance of at least one false alarm when no signal is real. With the bar fixed at 1.96 it climbs to 64% after twenty tests. With the rising bar it stays near 5%."></figure>
@@ -83,7 +77,7 @@ We raise the bar with the **Bonferroni correction**. At the usual bar of 1.96, t
 
 Each test is saved to a PostgreSQL database before the agent sees its score. The database rejects any attempt by the app or the agent to change or delete it.
 
-The count also carries over between searches. Each dataset gets an ID calculated from its stock returns. Come back a month later with the same returns, and the count continues, even with a new agent or a renamed file.
+The count also carries over between searches. Each dataset gets an ID calculated from its stock returns. If a new agent uses the same returns a month later, even from a renamed file, the count continues where it stopped.
 
 ```{=html}
 <figure class="ha" id="ha-memory" role="img" aria-label="Two uploads of the same returns, a month apart and under different file names, get the same ID. The first search ran tests 1 to 11. The second starts at test 12, with a bar of 2.87."></figure>
@@ -107,24 +101,14 @@ With real returns, nobody knows for certain which signals work. So we built 280 
 <figure class="ha" id="ha-data" role="img" aria-label="Each dataset uses ten real predictors. Returns are simulated and shuffled between companies, then known signals are planted in 160 of the 280 datasets. 120 have nothing to find, 120 have one signal and 40 have a signal and a lookalike."></figure>
 ```
 
-We froze the system before the test. On the 120 datasets with nothing to find, Honest Alpha was fooled on 9, which is within chance of our 5% target. With the bar fixed at 1.96, it would have been 47.
+We froze the system, then tested it with two AI models. With the larger one, Honest Alpha was fooled on 9 of the 120 datasets with nothing to find, which is within chance of our 5% target. With the bar fixed at 1.96, it would have been 47.
 
 ```{=html}
 <figure class="ha" id="ha-false" role="img" aria-label="Datasets with a false claim, out of 120 with nothing to find: 47 with a fixed bar, 9 with the rising bar."></figure>
 ```
 
-The agent alone was fooled on 7 of those. On the 40 datasets with a misleading copy of a real signal, it was fooled on 11 and Honest Alpha on 7. Across all 280, it was 30 against 24, a gap that could be chance.
-
-The agent alone also found more of the planted signals, in 151 of 160 datasets against our 133, because a higher bar misses some weak ones.
-
-The clear difference is the record. Every Honest Alpha result came with its test count. Telling the agent to count mostly worked on the larger model and failed on the smaller one.
-
-```{=html}
-<figure class="ha" id="ha-counts" role="img" aria-label="Reports that gave a test count, out of 280. Larger model: agent alone 37, agent told to count 264, Honest Alpha 280. Smaller model: 14, 11 and 280."></figure>
-```
-
 ## Using it
 
-Researchers can let an agent search widely and show how many tests are behind each result. Portfolio managers can check that record before they invest, without relying on the AI's word.
+Researchers can let an agent search widely and show how many tests are behind each result. Portfolio managers can check that record before they invest, without taking the AI's word for it.
 
-[Try Honest Alpha](https://honestalpha.dev), [watch the demo film](https://honestalpha.dev/demo) or read the [documentation](https://honestalpha.dev/docs/).
+[Try Honest Alpha](https://honestalpha.dev), [watch the demo](https://honestalpha.dev/demo) or read the [documentation](https://honestalpha.dev/docs/).
