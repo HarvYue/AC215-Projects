@@ -321,25 +321,8 @@ main.content .ae-models .ae-note {
   font: 600 1.1rem/1 var(--ae-hand);
 }
 
-/* 7: the request path, drawn in path.svg, with its steps listed below */
+/* 7: the request path and the question path, drawn in path.svg and askpath.svg */
 main.content .ae-path img { display: block; width: 100%; height: auto; }
-main.content .ae-path-steps {
-  display: grid;
-  grid-template-columns: 3fr 2fr;
-  gap: 0.4rem 1.6rem;
-  margin-top: 0.6rem;
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-main.content .ae-path-steps ol { margin: 0; padding-left: 1.4rem; }
-main.content .ae-path-steps li { padding: 0.08rem 0; }
-main.content .ae-path-steps li::marker { color: var(--ae-accent); font-family: var(--ae-hand); font-size: 1.15rem; font-weight: 600; }
-main.content .ae-path-h { margin: 0 0 0.2rem; color: var(--ae-accent); font: 600 1.3rem/1.2 var(--ae-hand); }
-main.content .ae-path-h2, main.content .ae-path-h2 + ol li::marker { color: #4f8582; }
-/* one list that the browser balances over two columns */
-main.content .ae-path-steps-flow { display: block; }
-main.content .ae-path-steps-flow ol { padding-left: 0; columns: 2; column-gap: 1.6rem; }
-main.content .ae-path-steps-flow li { margin-left: 1.4rem; break-inside: avoid; }
 
 /* 0: Using Aesop, one window and four tabs (aesop.js, tour). Without JavaScript the slides stand
    one under another. */
@@ -435,8 +418,6 @@ main.content .ae-tour.is-tour .ae-tour-slide.is-on { opacity: 1; visibility: vis
   main.content .ae-gx-cap { min-height: 4.3em; font-size: 0.85rem; }
   main.content .ae-card { padding: 1.1rem 1rem 1rem; box-shadow: 5px 5px 0 var(--ae-wash); }
   main.content .ae-tick small { display: none; }
-  main.content .ae-path-steps { grid-template-columns: 1fr; }
-  main.content .ae-path-steps-flow ol { columns: 1; }
   main.content .ae-models { font-size: 0.86rem; }
   main.content .ae-models .ae-co, main.content .ae-models .ae-note { display: block; margin-left: 0; }
   main.content .ae-models td { line-height: 1.3; }

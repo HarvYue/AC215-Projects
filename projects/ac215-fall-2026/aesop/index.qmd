@@ -23,7 +23,7 @@ other-links:
   #   icon: play-btn
   #   href: (the video's public link)
 css: aesop.css
-resources: [aesop.js, aesop-data.js, aesop-galaxy.js, chapter.png, word-card.png, ask.png, characters.png, opening.svg, team.svg, path.svg, askpath.svg, architecture.png]
+resources: [aesop.js, aesop-data.js, aesop-galaxy.js, chapter.png, word-card.png, ask.png, characters.png, opening.svg, class.svg, path.svg, askpath.svg, architecture.png]
 ---
 
 ## Why Aesop
@@ -178,28 +178,7 @@ to draw out later events. Replies can also be read aloud.
 <figure class="ae-card ae-path" id="ae-path">
 <p class="ae-eyebrow">The request path</p>
 <p class="ae-title">What happens when you open a chapter</p>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="path.svg#still"><img src="path.svg" width="1050" height="500" loading="lazy" alt="Animation of the steps listed below: a request moves between the reader, web, text, Valkey, Postgres, rewrite-worker, the llm gateway and Gemini on Vertex AI, first for a reader who is the first at their level and then for the next one."></picture>
-<div class="ae-path-steps">
-<div>
-<p class="ae-path-h">The first reader at A2+</p>
-<ol>
-<li>A reader opens a chapter that nobody has read at their level yet.</li>
-<li>text takes a lock in Valkey, so the chapter is rewritten once however many readers ask.</li>
-<li>It queues a job in Postgres, and rewrite-worker claims it.</li>
-<li>Each window of about 700 words goes through the llm gateway to Gemini, and the tuned classifier checks its level.</li>
-<li>The rewritten paragraphs are saved in Postgres for every later reader.</li>
-<li>The reader&rsquo;s page fills in as the windows finish.</li>
-</ol>
-</div>
-<div>
-<p class="ae-path-h ae-path-h2">The next reader at A2+</p>
-<ol start="7">
-<li>Another reader opens the same chapter.</li>
-<li>text finds the finished rewrite in Valkey, or in Postgres if Valkey&rsquo;s copy has expired.</li>
-<li>The page arrives already rewritten. No model is called.</li>
-</ol>
-</div>
-</div>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="path.svg#still"><img src="path.svg" width="1050" height="500" loading="lazy" alt="Animation: A reader opens a chapter that nobody has read at A2+. The request goes from the reader to web and text; text takes a lock in Valkey, queues a job in Postgres, and rewrite-worker claims it. The chapter&#x27;s windows go one by one through the llm gateway to Gemini on Vertex AI and come back checked. The rewrite is kept in Postgres and the reader&#x27;s page fills in. Then a second reader opens the same chapter at A2+: text finds the rewrite in Valkey and the page arrives with no model call."></picture>
 <figcaption>A simplified path through four of the eight services. <a href="architecture.png">The full diagram</a> shows them all.</figcaption>
 </figure>
 ```
@@ -208,19 +187,7 @@ to draw out later events. Replies can also be read aloud.
 <figure class="ae-card ae-path" id="ae-ask-path">
 <p class="ae-eyebrow">The question path</p>
 <p class="ae-title">What happens when you ask a question</p>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="askpath.svg#still"><img src="askpath.svg" width="1050" height="500" loading="lazy" alt="Animation of the steps listed below: a question moves between the reader, web, companion, Valkey, text, Postgres, the llm gateway and Vertex AI, and the answer comes back a sentence at a time, its last sentence folded under a spoiler note."></picture>
-<div class="ae-path-steps ae-path-steps-flow">
-<ol>
-<li>A reader asks a question in the Ask panel, and web passes it on to companion.</li>
-<li>companion takes the reader&rsquo;s lock in Valkey, so one question runs at a time.</li>
-<li>It asks text how far the reader has read. A question that names someone the reader hasn&rsquo;t met yet gets a &ldquo;not yet&rdquo; answer here, with no model call.</li>
-<li>The llm gateway turns the question into a vector on Vertex AI.</li>
-<li>In Postgres, the passages inside what the reader has read are ranked by meaning (pgvector), by chapter summary and by names and words, and the three rankings are merged.</li>
-<li>The question goes through the gateway to Gemini, with the summaries of the chapters read, the current chapter up to the reader&rsquo;s place and up to 8 of those passages.</li>
-<li>The answer comes back a sentence at a time, and companion checks each one before passing it on. From a sentence that names someone the reader hasn&rsquo;t met yet, the rest is folded under a spoiler note.</li>
-<li>The answer and its sources are saved, and the lock is released.</li>
-</ol>
-</div>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="askpath.svg#still"><img src="askpath.svg" width="1050" height="500" loading="lazy" alt="Animation: A reader asks a question. It goes from the reader to web and companion. companion takes the reader&#x27;s lock in Valkey, asks text how far the reader has read and checks the question for names they haven&#x27;t met. The llm gateway turns the question into a vector on Vertex AI. In Postgres, passages inside what the reader has read are ranked by meaning, by chapter summary and by names, and the rankings are merged. The question and the best passages go through the gateway to Gemini, and the answer comes back a sentence at a time; companion checks each one, and folds the third, which names someone the reader hasn&#x27;t met, under a spoiler note. The answer is saved and the lock released."></picture>
 </figure>
 ```
 
@@ -249,11 +216,12 @@ several levels.
 ```{=html}
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure ae-anim">
-<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="team.svg#still"><img src="team.svg" class="img-fluid figure-img" width="1200" height="540" loading="lazy" alt="Animation: a book drops into Alvaro&#x27;s hands and is tossed along the team. Alvaro, three languages, level checks and sign-in, adds the tags EN, FR and ES. Victor, model tests, the name and the logo, holds up a chart of 17 models. Ander, sub-levels, flashcards and your own books, fans out word cards. Boyang, services, the cloud and deploys, sends the book up into a cloud. Then all four hop, and a handwritten note says thank you."></picture></p>
-<figcaption>The four of us. Thank you to the AC215 teaching staff, and to the people behind our data: Project Gutenberg, CEFR-J, Octanove, FLELex, ELELex, UniversalCEFR and PDNC.</figcaption>
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="class.svg#still"><img src="class.svg" class="img-fluid figure-img" width="1200" height="540" loading="lazy" alt="Animation: A teacher holds one chapter and hands a copy to each of four readers. Each copy opens at a different level: A2, B1, B2 and the original. The A2 page has short lines with space between them, and the original&#x27;s lines are long and close together. Each reader reads, and all four hop."></picture></p>
 </figure>
 </div>
 ```
+
+Thank you to the AC215 teaching staff, and to the people behind our data: Project Gutenberg, CEFR-J, Octanove, FLELex, ELELex, UniversalCEFR and PDNC.
 
 <!-- The demo video goes here once it is online, with English captions. -->
 
