@@ -83,7 +83,7 @@
     var body = box.querySelector(".ae-js");
     body.innerHTML =
       '<div class="ae-levelbar"><label class="ae-sr" for="ae-level-range">Reading level</label>' +
-      '<input type="range" id="ae-level-range" min="0" max="5" step="1" value="0">' +
+      '<input type="range" id="ae-level-range" min="0" max="5" step="1" value="2">' +
       '<div class="ae-ticks"></div></div>' +
       '<div class="ae-passage-wrap" style="position:relative">' +
       '<div class="ae-passage"></div><p class="ae-sr" aria-live="polite"></p>' +
@@ -100,7 +100,7 @@
       b.addEventListener("click", function () { go(i); range.focus(); });
     });
 
-    var cur = 0, focusAt = 0;
+    var cur = 2, focusAt = 0; // B1 to start
     function render(from) {
       var lv = LV[cur];
       var out = "";
