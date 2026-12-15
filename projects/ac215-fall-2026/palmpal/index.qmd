@@ -39,7 +39,7 @@ PalmPal is an educational tool for these non-experts. You upload a photo of a pa
 
 ![Fine-tuning more of the network helped more than a bigger model or twice the data.](results.png){fig-alt="Bar chart of test macro-F1 across 32 species. Baseline frozen EfficientNet-B0: 0.533. Bigger frozen model, ConvNeXt-Tiny: 0.560. Twice the training data: 0.553. Fine-tuning the top 16 layers of EfficientNet-B0: 0.614."}
 
-The answer surprised us. Using a bigger model or doubling the training photos (from 400 to 800 per species) each helped only 2–3 points. Retraining the top layers of a small model (EfficientNet-B0) helped 8 points. For look-alike species, adapting what the model has already learned matters more than size or data.
+Suprisingly, using a bigger model or doubling the training photos (from 400 to 800 per species) each helped only 2–3 points, while retraining the top layers of a small model (EfficientNet-B0) helped 8 points. For look-alike species, adapting what the model has already learned matters more than size or data.
 
 We deliberately avoided models pretrained on iNaturalist data: our photos come from iNaturalist, so those models may already have seen our test images.
 
