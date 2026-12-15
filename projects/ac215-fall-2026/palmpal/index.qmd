@@ -21,22 +21,17 @@ other-links:
     href: https://drive.google.com/file/d/15ymb4oh9rrNKPLT7kTdvVkR6kIui4Ate/view
 ---
 
-<!--
-Before merging: Aljazi and Jonathan, add your GitHub usernames if you want them shown.
-The GitHub repository must be public. Delete this comment before the PR is merged.
--->
-
 ## Problem
 
-There are about 2,600 species of palm, and many of them look almost the same: a trunk topped by a crown of fronds. A homeowner choosing a palm for the garden, a nursery worker checking a label, or a student on a field trip usually cannot tell which species is in front of them. Even with a name, useful information (how big it grows, how much cold it tolerates, whether it is invasive) is spread across botanical databases and scientific papers written for specialists.
+There are about 2,600 species of palm, and many of them look almost the same: a trunk topped by a crown of fronds. A homeowner choosing a palm for the garden, a nursery worker checking a label, or a student on a field trip usually cannot tell which species is in front of them. Even with a name, useful information (size, cold tolerance, whether it is invasive) is scattered across databases and papers written for specialists.
 
-PalmPal is an educational tool for these non-experts. You upload a photo of a palm and PalmPal suggests the most likely species, with its five best guesses and how confident it is in each. You can then ask follow-up questions in plain language, such as "Can this grow in a pot?", and get answers drawn from trusted references, with the sources shown.
+PalmPal is an educational tool for these non-experts. You upload a photo of a palm and PalmPal suggests its five most likely species and how confident it is in each. You can then ask follow-up questions in plain language, such as "Can this grow in a pot?", and get answers drawn from trusted references, with the sources shown.
 
 ## Data
 
 - **Photos:** 33,600 research-grade photos of 32 palm species from iNaturalist, a citizen-science platform. We kept only Creative Commons-licensed photos and recorded each photo's license.
 - **Fair test set:** iNaturalist users often upload several photos of the same tree. We kept all photos of one tree in the same split, so the model is never tested on a near-copy of a training photo. When we later added more photos, we froze the original test photos, so results from different versions stay comparable.
-- **Reference documents:** about 80 articles on palm species from sources such as the Royal Botanic Gardens, Kew, and peer-reviewed journals, used by the chatbot.
+- **Reference documents:** about 80 documents on palm species from sources such as the Royal Botanic Gardens, Kew, and peer-reviewed journals, used by the chatbot.
 
 ## Approach
 
@@ -44,7 +39,7 @@ PalmPal is an educational tool for these non-experts. You upload a photo of a pa
 
 ![Fine-tuning more of the network helped more than a bigger model or twice the data.](results.png){fig-alt="Bar chart of test macro-F1 across 32 species. Baseline frozen EfficientNet-B0: 0.533. Bigger frozen model, ConvNeXt-Tiny: 0.560. Twice the training data: 0.553. Fine-tuning the top 16 layers of EfficientNet-B0: 0.614."}
 
-The answer surprised us. Using a bigger model or doubling the training photos each helped only 2–3 points. Retraining the top layers of a small model (EfficientNet-B0) helped 8 points. For look-alike species, adapting what the model has already learned matters more than size or data.
+The answer surprised us. Using a bigger model or doubling the training photos (from 400 to 800 per species) each helped only 2–3 points. Retraining the top layers of a small model (EfficientNet-B0) helped 8 points. For look-alike species, adapting what the model has already learned matters more than size or data.
 
 We deliberately avoided models pretrained on iNaturalist data: our photos come from iNaturalist, so those models may already have seen our test images.
 
@@ -61,13 +56,13 @@ PalmPal runs as four containers:
 - a **RAG API** that calls Gemini on Vertex AI;
 - **ChromaDB**.
 
-They run on **Google Kubernetes Engine**, defined in code with **Pulumi**, and an autoscaler adds copies of a service under heavy traffic.
+They run on **Google Kubernetes Engine**, defined in code with **Pulumi**, and an autoscaler runs two to six copies of the classifier service, adding more as photo traffic grows.
 
-Every change goes through **GitHub Actions**. A linter and 377 automated tests (unit, integration and end-to-end) must pass, with at least 70% code coverage for every service; ours ranges from 93% to 100%. When a change is merged into the main branch, the pipeline builds new container images and rolls them out to the cluster. Training runs as a **Vertex AI pipeline** (prepare data, train, evaluate). When the training code or data changes, GitHub Actions reruns it, and a quality gate keeps only a model that scores above a set threshold.
+Every change goes through **GitHub Actions**. A linter and 377 automated tests (unit, integration and end-to-end) must pass, with at least 70% code coverage per service (ours: 93–100%). Merging into the main branch builds new container images and rolls them out to the cluster. Training runs as a **Vertex AI pipeline** (prepare data, train, evaluate). When the training code or data changes, GitHub Actions reruns it, and a quality gate keeps the new model only if its macro-F1 is at least 0.58. Switching the live app to it is a one-line, reviewed change.
 
 ## Results
 
-Measured on a held-out test set of 100 photos per species (3,201 photos), where random guessing would be right 3% of the time:
+Measured on 3,201 held-out test photos (about 100 per species), where random guessing would be right 3% of the time:
 
 | Metric | Baseline (frozen EfficientNet-B0) | Best model (fine-tuned EfficientNet-B0) |
 |--------|-----------------|----------------------------|
@@ -75,17 +70,19 @@ Measured on a held-out test set of 100 photos per species (3,201 photos), where 
 | Top-5 accuracy (right species among 5 guesses) | 84.7% | 89.2% |
 | Macro-F1 (every species counts equally) | 0.533 | 0.614 |
 
-The right species is among PalmPal's five suggestions nine times out of ten, which is why the app shows all five.
+The right species is among PalmPal's five suggestions nine times out of ten, which is why the app shows all five. A gardener gets a short list to check instead of an open question.
 
 ## Demo
 
-![PalmPal identifies a palm from a photo, then answers a follow-up question in the same chat. When its references do not cover a question, it says so instead of guessing.](app.png){fig-alt="Screenshot of the PalmPal chat. The user attaches a photo of a potted palm beside a pool and asks what it is; PalmPal predicts Chrysalidocarpus lutescens with 33.8% confidence. The user asks how often to water it, and PalmPal replies that its sources do not cover watering for this species."}
+![PalmPal identifies a Moriche palm from a photo, then answers a follow-up question from its references and lists the sources it used.](demo_fruit.jpg){fig-alt="Screenshot of the PalmPal chat. The user attaches a photo of a stand of tall palms; PalmPal predicts Mauritia flexuosa with 99.9% confidence. The user asks whether it produces fruit, and PalmPal answers that the fruit is 4–6 cm long and edible, eaten raw, dried into flour and used for juices and oil, with three retrieved sources listed below the answer."}
 
-The video walks through identifying a palm from a photo, asking the chatbot about it, and scaling the app on Kubernetes.
+![When its references do not cover a question, PalmPal says so instead of guessing.](app.png){fig-alt="Screenshot of the PalmPal chat. The user attaches a photo of a potted palm beside a pool and asks what it is; PalmPal predicts Chrysalidocarpus lutescens with 33.8% confidence. The user asks how often to water it, and PalmPal replies that its sources do not cover watering for this species."}
+
+The video shows PalmPal identifying a palm, answering questions about it, and scaling on Kubernetes.
 
 ## What we learned
 
-- **Test the cheapest change first.** Fine-tuning a small model beat a bigger model and twice the data, at a fraction of the cost.
+- **Test the cheapest change first.** Fine-tuning a small model beat both a bigger model and twice the data.
 - **Splits decide whether results mean anything.** Grouping photos by tree and freezing the test set kept our accuracy honest across dataset versions.
 - **Automate early.** Tests in CI caught broken changes before they reached the shared app, so the four of us could work on it at once.
 
