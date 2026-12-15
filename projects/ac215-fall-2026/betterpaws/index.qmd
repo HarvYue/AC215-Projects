@@ -11,10 +11,13 @@ description: "BetterPaws helps families and pet sitters coordinate care for cats
 author:
   - name: Qianyu Fan
     github: QianyuFan8
+    linkedin: qianyu-fan
   - name: Lavinia Xu
     github: laviniaxu2003
+    linkedin: tingxuan-xu-3906b3264
   - name: Iris Zhang
     github: xukanz
+    linkedin: xukan-zhang
 # 3 to 5 tags. Reuse tags that other projects use, for example:
 # LLM, RAG, Fine-tuning, Computer vision, Audio, Time series, Forecasting, Kubernetes, Serverless
 categories: [LLM, RAG, Kubernetes]
