@@ -57,13 +57,13 @@ To trust a result, a researcher has to **track every signal tested**, **raise th
 
 ## What Honest Alpha does
 
-The AI agent writes down its hypotheses before it sees any results, and the plan for testing them is locked before the first test. Our test service then runs each test, counts it and decides whether it passes. Every test and result goes into an **append-only ledger**: records can be added, but the agent can't edit or delete them. The record doesn't depend on what the AI says.
+The AI agent writes down its hypotheses before it sees any results. Our test service then runs each test, counts it and decides whether it passes. Every test and result goes into an **append-only ledger**: records can be added, but the agent can't edit or delete them. The record doesn't depend on what the AI says.
 
 ```{=html}
 <figure class="ha-clip"><video src="app.mp4" autoplay muted loop playsinline controls aria-label="The Honest Alpha app. The results page shows 11 tests, a bar of 2.84 and 1 finding, then opens the list of counted tests."></video><figcaption>The results page for the search below, recorded before its final check.</figcaption></figure>
 ```
 
-Each signal gets a **t-statistic**, a score for how strong the evidence is. Here, the agent tests eight signals for 120 clothing retailers. Warm weather scores 2.46 and passes at first, but by the fourth test the bar is above it. Excess inventory scores 3.62 and stays above it. Three follow-up tests on inventory count too, which makes eleven. Excess inventory then passes a final check on four and a half years of data the search never saw. That check runs once and closes the dataset to further tests, so nobody can keep trying until something passes.
+Each signal gets a **t-statistic**, a score for how strong the evidence is. Here, the agent tests eight signals for 120 clothing retailers. Warm weather scores 2.46 and passes at first, but by the fourth test the bar is above it. Excess inventory scores 3.62 and stays above it. Three follow-up tests on inventory count too, which makes eleven. Excess inventory then passes a one-time check on four and a half years of data the search never saw.
 
 ```{=html}
 <figure class="ha" id="ha-bar" role="group" aria-label="Eight signals are tested one by one. The bar rises from 1.96 to 2.84 over eleven tests. Only excess inventory, at 3.62, stays above it."></figure>
@@ -79,7 +79,7 @@ We use the **Bonferroni correction**, which shares the 5% chance of being fooled
 
 ## Recording every test
 
-The ledger is a PostgreSQL database. Each test is saved before the agent sees its score. If the save fails, the agent gets no score. Refused tests are saved too. The database rejects any attempt by the app or the agent to change or delete a test. Only a database administrator could.
+The ledger is a PostgreSQL database. Each test is saved before the agent sees its score, and refused tests are saved too. The database rejects any attempt by the app or the agent to change or delete a test. Only a database administrator could.
 
 The count also carries over between searches. Honest Alpha gives each dataset an ID calculated from its stock returns. If you come back a month later with a new agent, a renamed file or extra signals, the ID is the same and the count continues. If the returns themselves change, the dataset gets a new ID.
 
@@ -97,7 +97,7 @@ Past searches can be added to the same database, including the hypotheses, actio
 
 The agent connects to our test service through **MCP**, a standard way for AI agents to use tools. It gets four tools: run a test, list the datasets, check the count and read the limits. None of them can change a record or skip the count. If the agent asks for something outside the rules, such as testing the months held back for the final check, the service refuses and logs the request.
 
-It also runs in its own container, with no stock returns and no route to the database, so it can't go around the test service. Kubernetes network rules enforce this. Every change is tested automatically, and each release checks the rules with real connections. Our public demo uses scripted AI responses, so its agent has no internet access either. With a live model, the agent can connect out to reach that model.
+It also runs in its own container, with no stock returns and no route to the database, so it can't go around the test service. Kubernetes network rules enforce this, and every release checks them with real connections. Our public demo uses scripted AI responses, so its agent has no internet access either. With a live model, the agent can connect out to reach that model.
 
 ```{=html}
 <figure class="ha" id="ha-pods" role="img" aria-label="Four containers on Kubernetes. The web app can connect to the test service and the database. The AI agent can connect to the test service only; the database and web app are blocked. The test service can connect to the database. The database opens no connections."></figure>
@@ -111,25 +111,15 @@ With real returns, nobody knows for certain which signals work. So we built 280 
 <figure class="ha" id="ha-data" role="img" aria-label="Each dataset uses ten real predictors. Returns are simulated and shuffled between companies, then known signals are planted in 160 of the 280 datasets. 120 have nothing to find, 120 have one signal and 40 have a signal and a lookalike."></figure>
 ```
 
-We froze the system and the analysis plan first. Then we ran three setups on every dataset with two AI models, 1,680 runs in total: an agent alone, an agent given written rules, and Honest Alpha.
-
-**The rising bar works.** On the 120 datasets with nothing to find, Honest Alpha was fooled on 9 with the larger model, which is within chance of our 5% target. With the bar fixed at 1.96, it would have been 47. The agent alone was fooled on 7.
+We froze the system and the analysis plan first. On the 120 datasets with nothing to find, Honest Alpha was fooled on 9, which is within chance of our 5% target. With the bar fixed at 1.96, it would have been 47.
 
 ```{=html}
 <figure class="ha" id="ha-false" role="img" aria-label="Datasets with a false claim, out of 120 with nothing to find: 47 with a fixed bar, 9 with the rising bar."></figure>
 ```
 
-**The final check removes most false claims that are left.** Across all 280 datasets, testing each finding once on data the search never saw took Honest Alpha from 24 false claims to 2 with the larger model, and from 18 to 1 with the smaller one.
+The agent alone was fooled on 7 of those. On the 40 datasets with a misleading copy of a real signal, it was fooled on 11 and Honest Alpha on 7. Across all 280, it was 30 against 24, a gap that could be chance. The agent alone found more of the planted signals, in 151 of 160 datasets against our 133, because a higher bar misses some weak ones.
 
-```{=html}
-<figure class="ha" id="ha-final" role="img" aria-label="Datasets with a false claim, out of 280, before and after the final check. Larger model: agent alone 30 then 6, Honest Alpha 24 then 2. Smaller model: agent alone 35 then 8, Honest Alpha 18 then 1."></figure>
-```
-
-Before that check, Honest Alpha already made about half as many false claims as the agent alone with the smaller model. With the larger model, the gap could be chance. On the 40 datasets with a misleading copy of a real signal, Honest Alpha was fooled on 7 against 11 with the larger model, and 6 against 15 with the smaller one.
-
-Being strict has a cost. With the larger model, Honest Alpha found the planted signals in 133 of 160 datasets, against 151 for the agent alone, and the final check drops about a quarter of real findings.
-
-**The count is always there.** The agent given written rules made fewer false claims than Honest Alpha before the final check, 16 and 14, but nothing made it follow them. The smaller model gave its test count in only 11 of 280 reports. Honest Alpha gave one every time, and with the larger model it cost about 30% less per dataset than the agent alone.
+The clear difference is the record. Every Honest Alpha result came with its test count. Telling the agent to count mostly worked on the larger model and failed on the smaller one.
 
 ```{=html}
 <figure class="ha" id="ha-counts" role="img" aria-label="Reports that gave a test count, out of 280. Larger model: agent alone 37, agent told to count 264, Honest Alpha 280. Smaller model: 14, 11 and 280."></figure>
@@ -137,6 +127,6 @@ Being strict has a cost. With the larger model, Honest Alpha found the planted s
 
 ## Using it
 
-Researchers can let an agent search widely and show exactly how many tests are behind each result. Portfolio managers can check that record before they invest, without relying on the AI's word. Teams can also run Honest Alpha themselves and connect their own agent through MCP.
+Researchers can let an agent search widely and know how many tests are behind each result. Portfolio managers can check that record before they invest, without relying on the AI's word.
 
 [Try Honest Alpha](https://honestalpha.dev), [watch the demo film](https://honestalpha.dev/demo) or read the [documentation](https://honestalpha.dev/docs/).

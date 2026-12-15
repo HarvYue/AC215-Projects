@@ -78,10 +78,5 @@
     el.innerHTML = `<p class="h">9 false claims with the rising bar, 47 without it</p><p class="s">Each square is a dataset with nothing to find</p><div class="two">${g('Bar fixed at 1.96', 47, '')}${g('Honest Alpha', 9, 'us')}</div><p class="f">Same searches, larger model. The fixed-bar result is a recalculation.</p>`;
     once(el, () => all('.sq', el).forEach(s => [...s.children].slice(0, +s.dataset.n).forEach((i, k) => setTimeout(() => i.classList.add('on'), still ? 0 : k * 28))));
   }
-  // 7. False claims before and after the final check
-  { const el = $('#ha-final'), g = (t, v) => `<div><b>${t}</b>${['Agent alone', 'Agent alone, after the final check', 'Honest Alpha', 'Honest Alpha, after the final check'].map((n, i) => `<div class="br${i > 1 ? ' us' : ''}"><span>${n}</span><div><u><i data-w="${v[i] / .35}"></i></u><em>${v[i]}</em></div></div>`).join('')}</div>`;
-    el.innerHTML = `<p class="h">After the final check, 2 false claims in 280 datasets</p><p class="s">Datasets with a false claim, before and after the check</p><div class="two">${g('Larger model', [30, 6, 24, 2])}${g('Smaller model', [35, 8, 18, 1])}</div><p class="f">In the benchmark, the same check was run on both setups.</p>`;
-    once(el, () => all('[data-w]', el).forEach(i => i.style.width = i.dataset.w + '%'));
-  }
 })();
 </script>
