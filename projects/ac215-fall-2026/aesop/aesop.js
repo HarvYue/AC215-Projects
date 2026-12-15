@@ -228,22 +228,17 @@
     var LEVELS = ["A1", "A2", "B1", "B2", "C1"];
     var INK = "#2a2e3a", PEN = "#6b6f7c", RUST = "#a8461f";
     var body = box.querySelector(".ae-js");
-    body.innerHTML = '<div class="ae-kf-controls ae-ui">' +
-      '<div class="ae-kf-seg" role="group" aria-label="The simulated reader">' +
-      '<button type="button" aria-pressed="true" data-grow="0">Stays at 62</button>' +
-      '<button type="button" aria-pressed="false" data-grow="1">Gets better</button></div>' +
-      '<div><label for="ae-kf-err">The word check starts <output>20</output> points <span data-dir>too high</span></label>' +
-      '<input type="range" id="ae-kf-err" min="-20" max="20" step="5" value="20"></div>' +
-      '<button type="button" class="ae-btn" data-play>Replay</button>' +
-      '<button type="button" class="ae-btn ae-btn-ghost" data-dice>New reader</button></div>' +
+    body.innerHTML =
       '<div class="ae-kf-svg"></div><p class="ae-readout ae-ui"></p><p class="ae-sr" aria-live="polite"></p>';
-    var wrap = body.querySelector(".ae-kf-svg"), range = body.querySelector("input");
+    var wrap = body.querySelector(".ae-kf-svg"), ERR = 20;
     var readout = body.querySelector(".ae-readout"), live = body.querySelector("[aria-live]");
-    var seed = 7, token = 0, timers = [], run = null, G, s, V = {}, grow = false;
+    // It plays on a loop, a different reader each time (seeds checked to tell the story).
+    var SEEDS = [7, 3, 10, 13, 9, 1], round = 0, seed = SEEDS[0];
+    var token = 0, timers = [], run = null, G, s, V = {};
 
-    // The reader's real level before chapter c: fixed, or rising from 62 toward 77 with a time
-    // constant of 5 chapters, like the simulation's fast risers.
-    function truth(c) { return grow ? 77 - 15 * Math.exp(-c / 5) : TRUE; }
+    // The reader's real level before chapter c: rising from 62 toward 77 with a time constant of
+    // 5 chapters, like the simulation's fast risers.
+    function truth(c) { return 77 - 15 * Math.exp(-c / 5); }
 
     // The version a score is served, and its level on the scale (score.version_of and text_level).
     function version(m) {
@@ -290,13 +285,13 @@
         head: [198, 50, 26], count: [198, 106, 22],
         tiles: { x: 14, y: 204, w: 16, h: 13, gx: 3.6, gy: 3.5, cols: 20 },
         gauge: { x0: 30, x1: 390, y: 330 },
-        chart: { L: 42, R: 64, T: 404, B: 640, served: 392 }
+        chart: { L: 42, R: 14, T: 404, B: 640, served: 392 }
       } : {
         W: 760, H: 540, rx: 122, ry: 118, rs: 0.52,
         head: [272, 40, 0], count: [272, 163, 0],
         tiles: { x: 272, y: 58, w: 20, h: 16, gx: 4, gy: 6, cols: 20 },
         gauge: { x0: 290, x1: 730, y: 212 },
-        chart: { L: 46, R: 84, T: 290, B: 504, served: 278 }
+        chart: { L: 46, R: 18, T: 290, B: 504, served: 278 }
       };
     }
     function X(c) { var k = G.chart; return k.L + c * (G.W - k.L - k.R) / CHAPTERS; }
@@ -377,7 +372,6 @@
       hand(s, k2.L - 6, k2.served, "served", { "font-size": 14, "text-anchor": "end" });
       V.served = el("g", {}, s);
       V.truth = el("path", { fill: "none", stroke: INK, "stroke-dasharray": "5 5", "stroke-width": 1.4 }, s);
-      V.truthLab = hand(s, G.W - k2.R + 12, 0, "", { fill: INK, "font-size": G.W < 500 ? 14 : 17 });
       V.band = el("path", { fill: "rgba(232,161,122,0.38)" }, s);
       V.obs = el("g", {}, s);
       V.guide = el("path", { fill: "none", stroke: PEN, "stroke-width": 1.4, "stroke-dasharray": "3 4" }, s);
@@ -475,12 +469,7 @@
     function drawTruth() {
       var d = "", c;
       for (c = 0; c <= CHAPTERS; c++) d += (c ? " L" : "M") + X(c) + " " + Y(truth(c)).toFixed(1);
-      V.truth.setAttribute("d", d + " L" + (G.W - G.chart.R + 8) + " " + Y(truth(CHAPTERS)).toFixed(1));
-      var end = Math.round(truth(CHAPTERS)), y = Y(truth(CHAPTERS)), x = G.W - G.chart.R + (G.W < 500 ? 8 : 12);
-      V.truthLab.textContent = "";
-      V.truthLab.setAttribute("y", y - 4);
-      var a = el("tspan", { x: x }, V.truthLab); a.textContent = G.W < 500 ? "reader" : "the reader";
-      var b = el("tspan", { x: x, dy: 20 }, V.truthLab); b.textContent = grow ? "62 → " + end : "62";
+      V.truth.setAttribute("d", d);
     }
     function settled() {
       for (var i = 0; i < run.length; i++) {
@@ -492,7 +481,7 @@
       var q = run[c];
       if (!c) {
         readout.innerHTML = "Start: the word check puts the reader at <strong>" + q.mean.toFixed(0) + "</strong>, so chapter 1 is served at " +
-          run[1].ver.name + ". The reader is really 62" + (grow ? ", and getting better." : ".");
+          run[1].ver.name + ". The reader is really 62, and getting better (the dashed line).";
         return;
       }
       readout.innerHTML = "Chapter " + c + " at <strong>" + q.ver.name + "</strong>: " + q.looked + " lookups in " + q.n +
@@ -509,6 +498,7 @@
     function finish() {
       var at = settled(), last = run[CHAPTERS];
       if (Math.abs(last.mean - truth(CHAPTERS)) <= 5 && mood(last.looked, last.n) === "ok") setMood("glad");
+      if (!still) later(4500, function () { round++; seed = SEEDS[round % SEEDS.length]; play(); });
       live.textContent = "After 12 chapters the estimate is " + last.mean.toFixed(1) + "; the reader is " +
         truth(CHAPTERS).toFixed(0) + "." +
         (at !== null ? " It stays within 5 points from chapter " + at + " on." : "");
@@ -528,7 +518,7 @@
     }
     function reset() {
       stop();
-      run = simulate(+range.value);
+      run = simulate(ERR);
       V.notes.innerHTML = ""; V.served.innerHTML = ""; V.guide.setAttribute("d", "");
       V.needle.setAttribute("opacity", 0);
       startNote();
@@ -576,33 +566,16 @@
       if (still) { whole(); return; }
       later(900, function () { chapter(1); });
     }
-    function label() {
-      var e = +range.value;
-      body.querySelector("output").textContent = Math.abs(e);
-      body.querySelector("[data-dir]").textContent = e > 0 ? "too high" : e < 0 ? "too low" : "(right on)";
-    }
 
     build();
-    label();
     reset();
-    range.addEventListener("input", function () { label(); play(); });
-    body.querySelector("[data-play]").addEventListener("click", play);
-    body.querySelector("[data-dice]").addEventListener("click", function () { seed++; play(); });
-    Array.prototype.forEach.call(body.querySelectorAll("[data-grow]"), function (btn) {
-      btn.addEventListener("click", function () {
-        grow = btn.getAttribute("data-grow") === "1";
-        Array.prototype.forEach.call(body.querySelectorAll("[data-grow]"), function (b) {
-          b.setAttribute("aria-pressed", String(b === btn));
-        });
-        play();
-      });
-    });
     var narrowNow = G.W < 500;
     window.addEventListener("resize", function () {
       var n = wrap.clientWidth > 0 && wrap.clientWidth < 560;
       if (n === narrowNow) return;
       narrowNow = n;
-      stop(); build(); run = simulate(+range.value); whole();
+      stop(); build(); run = simulate(ERR); whole();
+      if (!still) later(4500, play);
     });
     whenSeen(s, play, 0.4);
   }
@@ -773,28 +746,7 @@
     kick();
   }
 
-  /* 8. The numbers count up the first time they are seen. */
-  function tiles() {
-    var box = byId("ae-tiles");
-    if (!box || still) return;
-    var nums = Array.prototype.map.call(box.querySelectorAll("[data-to]"), function (n) {
-      var o = { n: n, final: n.textContent, to: +n.dataset.to, dec: +(n.dataset.dec || 0),
-        pre: n.dataset.pre || "", post: n.dataset.post || "" };
-      n.setAttribute("aria-label", o.final);
-      return o;
-    });
-    function at(o, p) {
-      return o.pre + (o.to * p).toLocaleString("en-US", { minimumFractionDigits: o.dec, maximumFractionDigits: o.dec }) + o.post;
-    }
-    nums.forEach(function (o) { o.n.textContent = at(o, 0); });
-    whenSeen(box, function () {
-      nums.forEach(function (o) {
-        tween(1400, function (p) { o.n.textContent = p < 1 ? at(o, p) : o.final; });
-      });
-    });
-  }
-
-  [levels, galaxy, filter, tiles].forEach(function (fn) {
+  [levels, galaxy, filter].forEach(function (fn) {
     try { fn(); } catch (e) { if (window.console) console.error("aesop:", fn.name, e); }
   });
 })();

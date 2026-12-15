@@ -23,10 +23,14 @@ other-links:
   #   icon: play-btn
   #   href: (the video's public link)
 css: aesop.css
-resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, team.svg, path.svg, architecture.png]
+resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, team.svg, path.svg, checks.svg, architecture.png]
 ---
 
 ## Why Aesop
+
+```{=html}
+<p class="ae-anim"><picture><source media="(prefers-reduced-motion: reduce)" srcset="opening.svg#still"><img src="opening.svg" class="img-fluid" width="1200" height="600" loading="lazy" alt="Animation: the Aesop reader opens Pride and Prejudice. Hard words light up one after another (universally, acknowledged, possession, fortune), the count of words looked up climbs to 31, the reader sweats and closes the book in chapter 2 of 61. A children&#x27;s book, The Lost Puppy, makes them yawn. Then the Aesop level slider moves from Original to B1, the opening sentence comes back as: Everyone knows this is true. A single man with a lot of money must need a wife. The reader smiles, taps single to see not married, and turns pages to chapter 9."></picture></p>
+```
 
 Adult novels are hard for language learners: you reach for the dictionary three times a sentence
 and give up by chapter two. Children's books are easy, but few adults want to read about a lost
@@ -34,10 +38,6 @@ puppy.
 
 **Aesop** rewrites a book chapter by chapter at the reader's level, and adjusts that level as they
 read.
-
-```{=html}
-<p class="ae-anim"><picture><source media="(prefers-reduced-motion: reduce)" srcset="opening.svg#still"><img src="opening.svg" class="img-fluid" width="1200" height="600" loading="lazy" alt="Animation: the Aesop reader opens Pride and Prejudice. Hard words light up one after another (universally, acknowledged, possession, fortune), the count of words looked up climbs to 31, the reader sweats and closes the book in chapter 2 of 61. A children&#x27;s book, The Lost Puppy, makes them yawn. Then the Aesop level slider moves from Original to B1, the opening sentence comes back as: Everyone knows this is true. A single man with a lot of money must need a wife. The reader smiles, taps single to see not married, and turns pages to chapter 9."></picture></p>
-```
 
 ## Using Aesop
 
@@ -101,7 +101,7 @@ four chapters.
 <p class="ae-eyebrow">One simulated reader</p>
 <p class="ae-title">How Aesop learns a reader's level, one chapter at a time</p>
 <div class="ae-js"></div>
-<noscript><p>A simulated reader at level 62 starts with a word check 20 points too high. Each chapter is served at Aesop's estimate, and the reader's lookups pull the estimate toward 62; it comes within 5 points in a few chapters.</p></noscript>
+<noscript><p>A simulated reader at level 62 who is getting better starts with a word check 20 points too high. Each chapter is served at Aesop's estimate, and the reader's lookups pull the estimate down to the reader within two chapters, then up with them as they improve.</p></noscript>
 </figure>
 ```
 
@@ -196,16 +196,12 @@ to draw out later events. Replies can also be read aloud.
 ```
 
 ```{=html}
-<div class="ae-tiles" id="ae-tiles" role="list">
-<div class="ae-tile" role="listitem"><span class="ae-tile-num" data-to="2100" data-post="+">2,100+</span><span class="ae-tile-label">tests on every merge</span></div>
-<div class="ae-tile" role="listitem"><span class="ae-tile-num" data-to="183">183</span><span class="ae-tile-label">browser tests that click through the sites</span></div>
-<div class="ae-tile" role="listitem"><span class="ae-tile-num" data-to="15" data-pre="~" data-post=" min">~15 min</span><span class="ae-tile-label">from merge to deployed</span></div>
-<div class="ae-tile" role="listitem"><span class="ae-tile-num" data-to="200">200</span><span class="ae-tile-label">readers at once in the load test</span></div>
-<div class="ae-tile" role="listitem"><span class="ae-tile-num" data-to="139500">139,500</span><span class="ae-tile-label">simulated readers to tune the level</span></div>
-<div class="ae-tile" role="listitem"><span class="ae-tile-num" data-to="17">17</span><span class="ae-tile-label">models compared on the same chapters</span></div>
-<div class="ae-tile" role="listitem"><span class="ae-tile-num" data-to="1693" data-post=" / 1,695">1,693 / 1,695</span><span class="ae-tile-label">quotations given to the right speaker</span></div>
-<div class="ae-tile" role="listitem"><span class="ae-tile-num" data-to="0" data-post=" / 82">0 / 82</span><span class="ae-tile-label">red-team questions that got a spoiler</span></div>
-</div>
+<figure class="ae-card ae-checks" id="ae-checks">
+<p class="ae-eyebrow">Testing</p>
+<p class="ae-title">Three tests and what they found</p>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="checks.svg#still"><img src="checks.svg" width="680" height="540" loading="lazy" alt="Animation in three lanes. Simulated readers, 25 to 200 at once, go into Aesop, and it held 200 at once in every run. 1,695 quotations whose speakers were labelled by hand go through the cast build, and 1,693 get the right speaker. 82 red-team questions written to draw out spoilers go to Ask, and none of its answers gave a spoiler."></picture>
+<figcaption>The load test ran on a laptop, with a stand-in for the model that answers in about two seconds and a larger database than production's; on production's smallest database the site gave out at 50 readers. The hand labels are from the Project Dialogism Novel Corpus (PDNC).</figcaption>
+</figure>
 ```
 
 ## What we learned

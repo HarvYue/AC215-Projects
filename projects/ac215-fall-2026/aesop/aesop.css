@@ -265,37 +265,6 @@ main.content .ae-gx-cap.ae-off { opacity: 0; }
 
 /* 5: the level filter */
 main.content .ae-kf svg { display: block; width: 100%; height: auto; }
-main.content .ae-kf-controls {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: end;
-  gap: 0.8rem;
-  margin-bottom: 0.6rem;
-}
-main.content .ae-kf-controls label { display: block; font-size: 0.85rem; color: var(--ae-muted); }
-main.content .ae-kf-seg { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.45rem; }
-main.content .ae-kf-seg button {
-  padding: 0.3rem 0.85rem;
-  border: 1.5px solid var(--ae-ink);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ae-ink);
-  font: 600 0.82rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
-  cursor: pointer;
-}
-main.content .ae-kf-seg button[aria-pressed="true"] { background: var(--ae-wash); }
-main.content .ae-kf-controls output { font-weight: 700; color: var(--ae-accent); }
-main.content .ae-btn {
-  padding: 0.4rem 0.95rem;
-  border: 1px solid var(--ae-navy);
-  border-radius: 999px;
-  background: var(--ae-navy);
-  color: var(--ae-on-navy);
-  font: 600 0.84rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
-  cursor: pointer;
-}
-main.content .ae-btn.ae-btn-ghost { background: transparent; color: var(--ae-navy); }
-main.content .ae-btn:hover { filter: brightness(1.15); }
 main.content .ae-readout { min-height: 3.2rem; margin: 0.5rem 0 0; font-size: 0.92rem; }
 
 /* The simulated reader: one face at a time, sweat when it is too hard, a yawn when too easy. */
@@ -368,51 +337,8 @@ main.content .ae-path-steps li::marker { color: var(--ae-accent); font-family: v
 main.content .ae-path-h { margin: 0 0 0.2rem; color: var(--ae-accent); font: 600 1.3rem/1.2 var(--ae-hand); }
 main.content .ae-path-h2, main.content .ae-path-h2 + ol li::marker { color: #4f8582; }
 
-/* 8: the numbers, as library cards */
-main.content .ae-tiles {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem 0.9rem;
-  margin: 1.8rem 0;
-}
-main.content .ae-tile {
-  position: relative;
-  padding: 0.8rem 0.85rem 1.5rem;
-  border: 2px solid var(--ae-ink);
-  border-radius: 6px 9px 5px 8px / 8px 5px 9px 6px;
-  background: #fffdf8;
-  box-shadow: 5px 5px 0 var(--ae-wash);
-}
-main.content .ae-tile:nth-child(odd) { transform: rotate(-0.7deg); }
-main.content .ae-tile:nth-child(3n) { transform: rotate(0.8deg); }
-main.content .ae-tile:nth-child(4n + 2) { box-shadow: 5px 5px 0 #cfe3e0; }
-main.content .ae-tile:nth-child(4n + 3) { box-shadow: 5px 5px 0 #f6e5b5; }
-main.content .ae-tile::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 0.45rem;
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  border: 2px solid var(--ae-ink);
-  border-radius: 50%;
-  background: var(--ae-paper);
-}
-main.content .ae-tile-num {
-  display: block;
-  font-family: var(--ae-display);
-  font-size: 1.75rem;
-  font-weight: 650;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-main.content .ae-tile-label {
-  display: block;
-  margin-top: 0.25rem;
-  font: 600 1.12rem/1.15 var(--ae-hand);
-  color: var(--ae-pencil);
-}
+/* 8: three tests, drawn in checks.svg */
+main.content .ae-checks img { display: block; width: 100%; max-width: 680px; height: auto; margin: 0 auto; }
 
 /* Screenshots sit in a hand-drawn tablet */
 main.content .ae-shot img,
@@ -430,14 +356,11 @@ main.content img.ae-shot {
   main.content .ae-gx-cap { min-height: 4.3em; font-size: 0.85rem; }
   main.content .ae-card { padding: 1.1rem 1rem 1rem; box-shadow: 5px 5px 0 var(--ae-wash); }
   main.content .ae-tick small { display: none; }
-  main.content .ae-tiles { grid-template-columns: repeat(2, 1fr); }
   main.content .ae-path-steps { grid-template-columns: 1fr; }
   main.content .ae-models { font-size: 0.86rem; }
   main.content .ae-models .ae-co, main.content .ae-models .ae-note { display: block; margin-left: 0; }
   main.content .ae-models td { line-height: 1.3; }
   main.content .ae-models th, main.content .ae-models td { padding-left: 0.35rem; padding-right: 0.35rem; }
-  main.content .ae-kf-controls { grid-template-columns: 1fr 1fr; }
-  main.content .ae-kf-controls > div { grid-column: 1 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
