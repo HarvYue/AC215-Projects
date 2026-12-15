@@ -23,7 +23,7 @@ other-links:
   #   icon: play-btn
   #   href: (the video's public link)
 css: aesop.css
-resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, team.svg, path.svg, reader.svg, architecture.png]
+resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, team.svg, path.svg, architecture.png]
 ---
 
 ## Why Aesop
@@ -89,7 +89,6 @@ level, and fixed once if needed.
 <p><strong>A1:</strong> Everyone knows this. A rich man with no wife wants a wife.</p>
 <p><strong>Original:</strong> It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife.</p>
 </noscript>
-<figcaption>The opening of the novel as Aesop rewrote it at each level. Changed words flash as you slide. Underlined words are above A2 on the CEFR-J word list, and words with a dotted underline have an explanation a reader asked for on the live site. A paragraph already at the level is kept as written. With a keyboard, tab into the text, move with the arrow keys and press Enter.</figcaption>
 </figure>
 ```
 
@@ -110,7 +109,6 @@ four chapters.
 <p class="ae-title">How Aesop learns a reader's level, one chapter at a time</p>
 <div class="ae-js"></div>
 <noscript><p>A simulated reader at level 62 starts with a word check 20 points too high. Each chapter is served at Aesop's estimate, and the reader's lookups pull the estimate toward 62; it comes within 5 points in a few chapters.</p></noscript>
-<figcaption>One simulated reader at 62 (B1), with lookups drawn as in our simulation. Each chapter is served at the version for Aesop&rsquo;s current estimate. Against the goal of one lookup every three paragraphs, the chapter&rsquo;s lookups suggest a level (hollow circles), and the filter moves its estimate part of the way there, less as it grows surer. The band is its 80% interval. The steps and numbers are those of the app&rsquo;s filter, rewritten in JavaScript; end-of-chapter answers are left out.</figcaption>
 </figure>
 ```
 

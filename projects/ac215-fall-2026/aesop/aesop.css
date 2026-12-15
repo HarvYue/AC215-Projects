@@ -183,37 +183,6 @@ main.content .ae-w.ae-saved {
 }
 main.content .ae-w.ae-new { background: rgba(232, 161, 122, 0.55); }
 main.content .ae-w.ae-open { background: var(--ae-navy); color: var(--ae-on-navy); }
-main.content .ae-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.8rem;
-  margin: 1rem 0 0;
-}
-main.content .ae-stat dt {
-  font: 500 0.74rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: var(--ae-muted);
-}
-main.content .ae-stat dd {
-  margin: 0.1rem 0 0;
-  font-family: var(--ae-display);
-  font-size: 1.5rem;
-  font-weight: 650;
-  line-height: 1.1;
-}
-main.content .ae-bar {
-  height: 5px;
-  margin-top: 0.35rem;
-  border-radius: 3px;
-  background: #ece4d3;
-  overflow: hidden;
-}
-main.content .ae-bar span {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--ae-accent);
-  transition: width 0.5s ease;
-}
 main.content .ae-wordcard {
   position: absolute;
   z-index: 5;
@@ -342,6 +311,17 @@ main.content .ae-kf-controls {
   margin-bottom: 0.6rem;
 }
 main.content .ae-kf-controls label { display: block; font-size: 0.85rem; color: var(--ae-muted); }
+main.content .ae-kf-seg { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+main.content .ae-kf-seg button {
+  padding: 0.3rem 0.85rem;
+  border: 1.5px solid var(--ae-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ae-ink);
+  font: 600 0.82rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+main.content .ae-kf-seg button[aria-pressed="true"] { background: var(--ae-wash); }
 main.content .ae-kf-controls output { font-weight: 700; color: var(--ae-accent); }
 main.content .ae-btn {
   padding: 0.4rem 0.95rem;
@@ -488,8 +468,6 @@ main.content img.ae-shot {
   main.content .ae-gx-cap { min-height: 4.3em; font-size: 0.85rem; }
   main.content .ae-card { padding: 1.1rem 1rem 1rem; box-shadow: 5px 5px 0 var(--ae-wash); }
   main.content .ae-tick small { display: none; }
-  main.content .ae-stats { gap: 0.5rem; }
-  main.content .ae-stat dd { font-size: 1.25rem; }
   main.content .ae-tiles { grid-template-columns: repeat(2, 1fr); }
   main.content .ae-path-steps { grid-template-columns: 1fr; }
   main.content .ae-models { font-size: 0.86rem; }
@@ -497,7 +475,7 @@ main.content img.ae-shot {
   main.content .ae-models td { line-height: 1.3; }
   main.content .ae-models th, main.content .ae-models td { padding-left: 0.35rem; padding-right: 0.35rem; }
   main.content .ae-kf-controls { grid-template-columns: 1fr 1fr; }
-  main.content .ae-kf-controls > :first-child { grid-column: 1 / -1; }
+  main.content .ae-kf-controls > div { grid-column: 1 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

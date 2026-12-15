@@ -87,11 +87,7 @@
       '<div class="ae-ticks"></div></div>' +
       '<div class="ae-passage-wrap" style="position:relative">' +
       '<div class="ae-passage"></div><p class="ae-sr" aria-live="polite"></p>' +
-      '<div class="ae-wordcard" role="dialog" aria-label="Word card" tabindex="-1" hidden></div></div>' +
-      '<dl class="ae-stats">' +
-      '<div class="ae-stat"><dt>Words per sentence</dt><dd data-k="wps"></dd><div class="ae-bar"><span data-b="wps"></span></div></div>' +
-      '<div class="ae-stat"><dt>Words above A2</dt><dd data-k="hard"></dd><div class="ae-bar"><span data-b="hard"></span></div></div>' +
-      '<div class="ae-stat"><dt>Words</dt><dd data-k="words"></dd><div class="ae-bar"><span data-b="words"></span></div></div></dl>';
+      '<div class="ae-wordcard" role="dialog" aria-label="Word card" tabindex="-1" hidden></div></div>';
     var range = body.querySelector("input");
     var ticks = body.querySelector(".ae-ticks");
     var passage = body.querySelector(".ae-passage");
@@ -127,17 +123,6 @@
       for (j = 0; j < m; j++) if (!keep[j]) out[j] = 1;
       return out;
     }
-    function measure(lv) {
-      var st = D.stats[lv], hard = 0;
-      D.passage.forEach(function (row) { row[lv].tokens.forEach(function (t) { if (isHard(t)) hard++; }); });
-      return { wps: st.words / st.sentences, hard: hard, words: st.words };
-    }
-    var top = { wps: 0, hard: 0, words: 0 };
-    LV.forEach(function (lv) {
-      var m = measure(lv);
-      for (var k in top) top[k] = Math.max(top[k], m[k]);
-    });
-
     var cur = 0, focusAt = 0;
     function render(from) {
       var lv = LV[cur];
@@ -169,15 +154,9 @@
           passage.querySelectorAll(".ae-new").forEach(function (s) { s.classList.remove("ae-new"); });
         }, 1500);
       }
-      var m = measure(lv);
-      ["wps", "hard", "words"].forEach(function (k) {
-        body.querySelector('[data-k="' + k + '"]').textContent = k === "wps" ? m[k].toFixed(1) : m[k];
-        body.querySelector('[data-b="' + k + '"]').style.width = (100 * m[k] / top[k]).toFixed(1) + "%";
-      });
       range.value = cur;
       range.setAttribute("aria-valuetext", lv + ", " + NAMES[lv]);
-      if (from != null) body.querySelector(".ae-sr[aria-live]").textContent = lv + ": " + m.words + " words, " +
-        m.wps.toFixed(1) + " words per sentence, " + m.hard + " above A2.";
+      if (from != null) body.querySelector(".ae-sr[aria-live]").textContent = lv + ", " + NAMES[lv] + ".";
       ticks.querySelectorAll(".ae-tick").forEach(function (b, i) {
         b.setAttribute("aria-current", i === cur ? "true" : "false");
       });
@@ -288,6 +267,9 @@
     var INK = "#2a2e3a", PEN = "#6b6f7c", RUST = "#a8461f";
     var body = box.querySelector(".ae-js");
     body.innerHTML = '<div class="ae-kf-controls ae-ui">' +
+      '<div class="ae-kf-seg" role="group" aria-label="The simulated reader">' +
+      '<button type="button" aria-pressed="true" data-grow="0">Stays at 62</button>' +
+      '<button type="button" aria-pressed="false" data-grow="1">Gets better</button></div>' +
       '<div><label for="ae-kf-err">The word check starts <output>20</output> points <span data-dir>too high</span></label>' +
       '<input type="range" id="ae-kf-err" min="-20" max="20" step="5" value="20"></div>' +
       '<button type="button" class="ae-btn" data-play>Replay</button>' +
@@ -295,7 +277,11 @@
       '<div class="ae-kf-svg"></div><p class="ae-readout ae-ui"></p><p class="ae-sr" aria-live="polite"></p>';
     var wrap = body.querySelector(".ae-kf-svg"), range = body.querySelector("input");
     var readout = body.querySelector(".ae-readout"), live = body.querySelector("[aria-live]");
-    var seed = 7, token = 0, timers = [], run = null, G, s, V = {};
+    var seed = 7, token = 0, timers = [], run = null, G, s, V = {}, grow = false;
+
+    // The reader's real level before chapter c: fixed, or rising from 62 toward 77 with a time
+    // constant of 5 chapters, like the simulation's fast risers.
+    function truth(c) { return grow ? 77 - 15 * Math.exp(-c / 5) : TRUE; }
 
     // The version a score is served, and its level on the scale (score.version_of and text_level).
     function version(m) {
@@ -314,7 +300,7 @@
       for (var c = 1; c <= CHAPTERS; c++) {
         v += P.q;
         var ver = version(mean), n = 20 + Math.floor(rnd() * 61);
-        var lam = Math.pow(2, (ver.level - TRUE) / P.beta) / 3, per = [], looked = 0;
+        var lam = Math.pow(2, (ver.level - truth(c)) / P.beta) / 3, per = [], looked = 0;
         for (var i = 0; i < n; i++) { var k = Math.min(2, poisson(lam, rnd)); per.push(k); looked += k; }
         var z = ver.level + P.beta * Math.log2(TARGET / ((looked + 0.5) / n));
         var gain = v / (v + P.r0 / n), prev = mean, prior = Math.sqrt(v);
@@ -342,13 +328,13 @@
         head: [198, 50, 26], count: [198, 106, 22],
         tiles: { x: 14, y: 204, w: 16, h: 13, gx: 3.6, gy: 3.5, cols: 20 },
         gauge: { x0: 30, x1: 390, y: 330 },
-        chart: { L: 42, R: 60, T: 404, B: 640, served: 392, pic: 50 }
+        chart: { L: 42, R: 64, T: 404, B: 640, served: 392 }
       } : {
         W: 760, H: 540, rx: 122, ry: 118, rs: 0.52,
         head: [272, 40, 0], count: [272, 163, 0],
         tiles: { x: 272, y: 58, w: 20, h: 16, gx: 4, gy: 6, cols: 20 },
         gauge: { x0: 290, x1: 730, y: 212 },
-        chart: { L: 46, R: 92, T: 290, B: 504, served: 278, pic: 74 }
+        chart: { L: 46, R: 84, T: 290, B: 504, served: 278 }
       };
     }
     function X(c) { var k = G.chart; return k.L + c * (G.W - k.L - k.R) / CHAPTERS; }
@@ -428,9 +414,8 @@
       }
       hand(s, k2.L - 6, k2.served, "served", { "font-size": 14, "text-anchor": "end" });
       V.served = el("g", {}, s);
-      el("line", { x1: k2.L, x2: G.W - k2.R + 8, y1: Y(TRUE), y2: Y(TRUE), stroke: INK, "stroke-dasharray": "5 5", "stroke-width": 1.4 }, s);
-      el("image", { href: "reader.svg", x: G.W - k2.R + 10, y: Y(TRUE) - k2.pic / 2, width: k2.pic, height: k2.pic }, s);
-      hand(s, G.W - 4, Y(TRUE) + k2.pic / 2 + 18, "the reader: 62", { "text-anchor": "end", fill: INK, "font-size": G.W < 500 ? 15 : 17 });
+      V.truth = el("path", { fill: "none", stroke: INK, "stroke-dasharray": "5 5", "stroke-width": 1.4 }, s);
+      V.truthLab = hand(s, G.W - k2.R + 12, 0, "", { fill: INK, "font-size": G.W < 500 ? 14 : 17 });
       V.band = el("path", { fill: "rgba(232,161,122,0.38)" }, s);
       V.obs = el("g", {}, s);
       V.guide = el("path", { fill: "none", stroke: PEN, "stroke-width": 1.4, "stroke-dasharray": "3 4" }, s);
@@ -524,9 +509,20 @@
       V.verdict.setAttribute("text-anchor", x < g.x0 + 110 ? "start" : x > g.x1 - 110 ? "end" : "middle");
       V.verdict.setAttribute("x", x < g.x0 + 110 ? -10 : x > g.x1 - 110 ? 10 : 0);
     }
+    // the dashed line: where the reader really is
+    function drawTruth() {
+      var d = "", c;
+      for (c = 0; c <= CHAPTERS; c++) d += (c ? " L" : "M") + X(c) + " " + Y(truth(c)).toFixed(1);
+      V.truth.setAttribute("d", d + " L" + (G.W - G.chart.R + 8) + " " + Y(truth(CHAPTERS)).toFixed(1));
+      var end = Math.round(truth(CHAPTERS)), y = Y(truth(CHAPTERS)), x = G.W - G.chart.R + (G.W < 500 ? 8 : 12);
+      V.truthLab.textContent = "";
+      V.truthLab.setAttribute("y", y - 4);
+      var a = el("tspan", { x: x }, V.truthLab); a.textContent = G.W < 500 ? "reader" : "the reader";
+      var b = el("tspan", { x: x, dy: 20 }, V.truthLab); b.textContent = grow ? "62 → " + end : "62";
+    }
     function settled() {
       for (var i = 0; i < run.length; i++) {
-        if (run.slice(i).every(function (q) { return Math.abs(q.mean - TRUE) <= 5; })) return run[i].c;
+        if (run.slice(i).every(function (q) { return Math.abs(q.mean - truth(q.c)) <= 5; })) return run[i].c;
       }
       return null;
     }
@@ -534,7 +530,7 @@
       var q = run[c];
       if (!c) {
         readout.innerHTML = "Start: the word check puts the reader at <strong>" + q.mean.toFixed(0) + "</strong>, so chapter 1 is served at " +
-          run[1].ver.name + ". The reader is really 62.";
+          run[1].ver.name + ". The reader is really 62" + (grow ? ", and getting better." : ".");
         return;
       }
       readout.innerHTML = "Chapter " + c + " at <strong>" + q.ver.name + "</strong>: " + q.looked + " lookups in " + q.n +
@@ -550,14 +546,15 @@
     }
     function finish() {
       var at = settled(), last = run[CHAPTERS];
-      if (Math.abs(last.mean - TRUE) <= 5 && mood(last.looked, last.n) === "ok") setMood("glad");
-      live.textContent = "After 12 chapters the estimate is " + last.mean.toFixed(1) + "; the reader is 62." +
+      if (Math.abs(last.mean - truth(CHAPTERS)) <= 5 && mood(last.looked, last.n) === "ok") setMood("glad");
+      live.textContent = "After 12 chapters the estimate is " + last.mean.toFixed(1) + "; the reader is " +
+        truth(CHAPTERS).toFixed(0) + "." +
         (at !== null ? " It stays within 5 points from chapter " + at + " on." : "");
     }
     // Everything at once, for reduced motion and after a resize.
     function whole() {
       stop();
-      V.notes.innerHTML = ""; V.served.innerHTML = ""; startNote();
+      V.notes.innerHTML = ""; V.served.innerHTML = ""; startNote(); drawTruth();
       for (var c = 1; c <= CHAPTERS; c++) serve(c);
       tiles(CHAPTERS, run[CHAPTERS].n);
       needle(CHAPTERS);
@@ -573,6 +570,7 @@
       V.notes.innerHTML = ""; V.served.innerHTML = ""; V.guide.setAttribute("d", "");
       V.needle.setAttribute("opacity", 0);
       startNote();
+      drawTruth();
       serve(1);
       tiles(1, 0);
       setMood("ok");
@@ -628,6 +626,15 @@
     range.addEventListener("input", function () { label(); play(); });
     body.querySelector("[data-play]").addEventListener("click", play);
     body.querySelector("[data-dice]").addEventListener("click", function () { seed++; play(); });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-grow]"), function (btn) {
+      btn.addEventListener("click", function () {
+        grow = btn.getAttribute("data-grow") === "1";
+        Array.prototype.forEach.call(body.querySelectorAll("[data-grow]"), function (b) {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+        play();
+      });
+    });
     var narrowNow = G.W < 500;
     window.addEventListener("resize", function () {
       var n = wrap.clientWidth > 0 && wrap.clientWidth < 560;
