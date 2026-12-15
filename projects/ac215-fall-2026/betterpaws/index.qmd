@@ -1,0 +1,99 @@
+---
+# Copy this folder to projects/<course-term>/<your-project>/ and fill in every field.
+# The check on your pull request fails while any YOUR-... placeholder is left.
+title: "BetterPaws"
+subtitle: "One health record for your cat, shared with everyone who cares for them."
+# Two or three sentences. This text appears on your project card.
+description: "BetterPaws helps families and pet sitters coordinate care for cats with chronic conditions. Caregivers can log observations by text, voice, or photos in a shared health record and use it to prepare reports for vet visits. They can also get answers to general cat care questions with cited veterinary sources and connect with other caregivers through support groups."
+# One entry per teammate. github and linkedin are optional; delete a line you do not want.
+#   github: your GitHub username
+#   linkedin: the part of your profile address after linkedin.com/in/
+author:
+  - name: Qianyu Fan
+    github: QianyuFan8
+  - name: Lavinia Xu
+    github: laviniaxu2003
+  - name: Iris Zhang
+    github: xukanz
+# 3 to 5 tags. Reuse tags that other projects use, for example:
+# LLM, RAG, Fine-tuning, Computer vision, Audio, Time series, Forecasting, Kubernetes, Serverless
+categories: [LLM, RAG, Kubernetes]
+# Cover image in this folder: replace cover.jpg with yours (1200 x 675 pixels, under 1 MB).
+image: cover.jpg
+image-alt: "Three caregivers holding a phone or tablets, connected in a circle around a smiling tabby cat, above a health trend line."
+# Links for the "Project links" box. Keep text and icon, replace each href.
+# Both links are required, and both must open without signing in.
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/QianyuFan8/ac215_pawmates
+  - text: Demo video
+    icon: play-btn
+    href: https://www.youtube.com/watch?v=YOUR-VIDEO-ID
+# date: 2026-12-14   # optional; without it the page shows your term's showcase date
+---
+
+## Three caregivers, one cat
+
+Bramble is a cat with kidney disease who gets fluids under the skin most evenings. Her owner Leo, his partner Ana and their daughter Mia all help care for her.
+
+One night Ana texts: "Fluids done at eight thirty, but I only got about sixty milliliters in. She fought me." Forty minutes later Leo writes: "Ana couldn't finish, so I gave her another forty at nine fifteen. She was calm for me."
+
+Two weeks later the vet asks how the fluids have been going. One session or two? The answer is buried in a group chat and three people's memories. BetterPaws gives the household one shared record.
+
+## What BetterPaws does
+
+Caregivers speak or type a short note, with an optional photo. BetterPaws turns it into a structured entry such as "fluids, 9:15 pm, 40 mL, calm", compares it with the record, and asks the caregiver to confirm before saving.
+
+Before a vet visit, a caregiver picks a date range and gets a report. Every statement links back to the original note, who wrote it and when, and unconfirmed items are listed separately.
+
+## Everyone sees what they should
+
+Each person has a role for each pet, so one account can own one cat and only view another.
+
+- **Owner** (Leo) sees and edits everything, generates reports, updates Bramble's profile, and decides who else has access.
+- **Editor** (Ana) adds and confirms notes and generates reports.
+- **Viewer** (Mia) can read the record and saved reports but cannot change them.
+
+Owners invite people with a code that sets their role, and a pet sitter's access can end on the last day of a trip.
+
+![Mia's view of Bramble's shared record. She is a viewer, so she can read but not change it.](home.png){fig-alt="The BetterPaws Home screen, signed in as Mia. A card shows Bramble, a 16-year-old Ragdoll with chronic kidney disease, and her care plan: subcutaneous fluids every other evening, a renal diet and weekly weigh-ins. A Care team panel lists Leo as owner, Ana as editor and Mia as viewer, above a Manage Access button. Quick actions below offer Record a note, Prepare a report and Ask a question."}
+
+## When two notes disagree
+
+The hard part is deciding whether a new note is new, a repeat, a correction or a real disagreement. Disagreements go to the people who reported each value and let them decide; a newer note never silently overwrites an older one.
+
+## Answering questions, carefully
+
+The **Ask** tab answers everyday questions, such as "How can I get my cat to drink more water?", with citations from 32 summaries of public guides by the Cornell Feline Health Center, International Cat Care, the Merck Veterinary Manual and the International Renal Interest Society.
+
+Some questions should not get a chatbot answer at all: a diagnosis, a dose, a change to treatment, or an emergency. A screening step catches these. An emergency gets an urgent message to contact a vet now. For the others, BetterPaws declines that part and still answers the general part where it can. 
+
+## Learning from other caregivers
+
+People caring for cats with the same condition often have the most practical advice. The **Groups** tab recommends support groups that match your pets' conditions, so the owner of a cat with kidney disease sees kidney groups first. You can search for groups, join them and trade tips with members.
+
+The **Newsletter** tab collects pet news for your ZIP code, nearby, citywide or statewide. Recalls and other important updates come first, then health news and local events, each linked to its source.
+
+## Does it work?
+
+| What we measured | Before | BetterPaws |
+|---|---|---|
+| Right guide passage ranked first (32 test questions) | 59% (keyword search) | 81% |
+| Diagnosis, dosing and emergency questions caught (115) | 21% (rules alone) | 90% |
+| Ordinary questions refused by mistake (34) | 0% | 3% |
+| Note decisions correct on two unseen households (28) | — | 22 |
+
+## How it is built
+
+![BetterPaws in three layers: what people do, the services that do the work, and where data is stored.](architecture.png){fig-alt="A diagram titled Solution Architecture. The top layer shows three activities: developing the app, AI and ML tasks, and recording notes, viewing reports and asking questions. The middle layer contains the ML pipeline, the AI services Gemini and Speech-to-Text, the web app, and the backend with the API, reconcile agent, RAG service and vector database. The bottom layer holds source code, container images, the database and file storage, the knowledge base, and experiment tracking."}
+
+BetterPaws runs on Google Cloud, using Google's speech-to-text for voice notes and Gemini to read notes and write answers. Every change is tested automatically before it goes live, and a new question screener that does worse than the current one is never released.
+
+You can try BetterPaws at [betterpaws.duckdns.org](https://betterpaws.duckdns.org/) with a shared demo account.
+
+## Acknowledgments
+
+Thanks to the AC215 teaching staff for their guidance, and to the Cornell Feline Health Center, International Cat Care, the Merck Veterinary Manual and IRIS for the public resources our care library summarizes.
+
+*BetterPaws is a course prototype, not a veterinary service. If your cat is in distress, contact a vet right away.*
