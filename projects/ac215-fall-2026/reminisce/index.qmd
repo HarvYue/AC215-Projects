@@ -24,9 +24,11 @@ other-links:
 
 People in our families, and others we love, have been affected by dementia. When our team had to choose a semester project, we wanted to build something that families like ours might use.
 
-For many families, old photos hold the stories behind a wedding, a family trip or a Thanksgiving dinner. Those photos and stories end up scattered across phones, albums and people, and when someone's memory starts to fade, the stories get harder to reach.
+Dementia usually takes memories gradually. A name or a place may still be there but hard to reach without a photo or a conversation to bring it back. Relatives become the ones who hold the stories. In the US, [nearly 13 million people](https://www.alz.org/alzheimers-dementia/facts-figures) provide unpaid care for a family member or friend with dementia.
 
-Relatives can also remember them differently. In the Okafor family, which we invented to demonstrate the app, Emeka says his mother Grace became a US citizen in 1992, while his sister Ada says it was 1993. They both remember the courthouse in Houston and the green and gold wrapper Grace wore that day.
+Talking through old photos is common in dementia care. A [review of 22 studies](https://pubmed.ncbi.nlm.nih.gov/29493789/) found some benefits, including for communication and mood, but they were often small and varied a lot. We don't expect an app to slow memory loss. We wanted to make these conversations easier to have at home, where photos and stories are often scattered across phones, albums and people.
+
+Relatives can also remember things differently. In the Okafor family, which we invented to demonstrate the app, Emeka says his mother Grace became a US citizen in 1992, while his sister Ada says it was 1993. Both remember the green and gold wrapper Grace wore that day.
 
 If an app picked one of those years and read it back to Grace as fact, it might confuse someone who already has trouble trusting her memory. Reminisce shows both dates, with the name of the person who gave each one.
 
@@ -36,7 +38,7 @@ Relatives upload photos with a few sentences or a voice note about each. Later, 
 
 ![A session with another invented family. The photo is AI-generated.](session.png){fig-alt="A wedding photo beside the prompt: Take a look at this photo. What comes to mind? The first hint is open and says: This was at Lakeside Presbyterian Church, Duluth, MN. Two more hints are still hidden."}
 
-Afterwards the relative records whether the person remembered on their own, with a hint, or not that day. Over time the family can see which memories come easily and which need help. The stories are also saved for everyone else in the family. Reminisce isn't a medical device and doesn't diagnose anything.
+Afterwards the relative records whether the person remembered on their own, with a hint, or not that day. Over time the family can see which memories come easily and which need help. Reminisce isn't a medical device and doesn't diagnose anything.
 
 ## Checking what the AI says
 
@@ -54,7 +56,7 @@ You can also ask questions. The app looks for that family's closest matching mem
 
 ## Why most of our families are invented
 
-The app can also choose which photo to show next, while making sure no memory is ignored for too long. For that we trained a small model to estimate how likely someone is to remember a memory without help, using details such as how old it is and how earlier attempts went.
+The app can also choose which photo to show next. For that we trained a small model to estimate how likely someone is to remember a memory without help, using details such as how old it is and how earlier attempts went.
 
 Ideally it would learn from months of sessions with people who have dementia. That is private health data, and we're students without a clinical partner, so we made up the data. AI models wrote stories for 299 invented families, and a program we wrote simulated practice sessions for 332 people, some healthy and some with memory decline.
 
@@ -66,7 +68,7 @@ They recalled all 50 memories, though in three cases they read from their own no
 
 ![The volunteers compared with our predictions.](recall-results.png){fig-alt="Bar chart of memories recalled without a hint: volunteers 100 percent, our model's average prediction 51 percent, our simulator's healthy profiles 44 percent."}
 
-Most of the memories were recent, which helped. Our simulator also makes healthy people forget too much, which we still need to fix. We have a newer model now but haven't tried it on the volunteers' answers. AI models did the scoring and nobody has checked it by hand, so [these results](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/collection/followup_results.md) are provisional.
+Most of the memories were recent, which helped, and our simulator makes healthy people forget too much. We haven't tested our newer model on the volunteers yet. AI models did the scoring and nobody has checked it by hand, so [these results](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/collection/followup_results.md) are provisional.
 
 ## Where the project stands
 
