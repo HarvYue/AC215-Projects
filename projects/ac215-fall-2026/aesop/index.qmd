@@ -23,7 +23,7 @@ other-links:
   #   icon: play-btn
   #   href: (the video's public link)
 css: aesop.css
-resources: [aesop.js, aesop-data.js, aesop-galaxy.js, chapter.png, word-card.png, ask.png, characters.png, opening.svg, class.svg, path.svg, askpath.svg, architecture.png]
+resources: [aesop.js, aesop-data.js, aesop-galaxy.js, chapter.png, word-card.png, ask.png, characters.png, opening.svg, class.svg, team.svg, path.svg, askpath.svg, architecture.png]
 ---
 
 ## Why Aesop
@@ -221,7 +221,14 @@ several levels.
 </div>
 ```
 
-Thank you to the AC215 teaching staff, and to the people behind our data: Project Gutenberg, CEFR-J, Octanove, FLELex, ELELex, UniversalCEFR and PDNC.
+```{=html}
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure ae-anim">
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="team.svg#still"><img src="team.svg" class="img-fluid figure-img" width="1200" height="440" loading="lazy" alt="Animation: A book drops into Alvaro&#x27;s hands and is tossed along the team, to Victor, Ander and Boyang. Then all four hop, and a handwritten note says thank you."></picture></p>
+<figcaption>The four of us. Thank you to the AC215 teaching staff, and to the people behind our data: Project Gutenberg, CEFR-J, Octanove, FLELex, ELELex, UniversalCEFR and PDNC.</figcaption>
+</figure>
+</div>
+```
 
 <!-- The demo video goes here once it is online, with English captions. -->
 
