@@ -33,7 +33,7 @@ Once the race starts, those chances move every lap, live or in a replay of any r
 
 The part we care about most is the reason behind each move. Click a driver at any lap, and the Why panel tells you what changed. Still curious? Ask the Race Agent.
 
-{{< video https://youtu.be/KCs_-agdcdM title="F1 WhyLap demo" >}}
+{{< video https://youtu.be/eAmYocrr4_I title="F1 WhyLap demo" >}}
 
 ## Where the numbers come from
 
