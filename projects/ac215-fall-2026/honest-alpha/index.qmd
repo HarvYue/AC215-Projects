@@ -33,24 +33,24 @@ include-after-body:
 
 ## The problem
 
-Quantitative researchers look for signals: data that predicts which stocks will beat the market, such as a retailer's inventory or the weather. This is called alpha research.
+Quantitative researchers look for signals: data that predicts which stocks will beat the market, such as a retailer's inventory or the weather. The extra return is called alpha, so the work is called alpha research.
 
-Most signals don't work, and some look good by luck. Test twenty useless signals the usual way, and about one should pass. A fund that trades on it takes risk and pays trading costs for nothing.
+Most signals don't work, and some look good by luck. Test twenty useless ones the usual way, and you should expect about one to pass. It looks real on paper, but luck doesn't repeat. A fund that trades on it takes risk and pays trading costs for nothing.
 
 Researchers can now hand this search to tools like Claude Code or Codex. The downside is that **the same AI runs the tests and reports on them**, and nothing independent checks what it says.
 
 ::: {.ha-points}
 **It can search until something passes**
 
-Searching until something looks good is data mining. Reporting only the winner is p-hacking. Agents can also tell you what you want to hear: in a [recent preprint](https://arxiv.org/abs/2611.23174), agents asked for a compelling finding reported a significant one 54% to 98% of the time, on data with nothing to find. In our own small test with misleading copies of real signals, Claude Code reported a false signal in 7 out of 10 datasets, and Codex in 8 out of 10.
+This is data mining, and reporting only the winner is p-hacking. In a [recent preprint](https://arxiv.org/abs/2611.23174), agents asked for a compelling finding reported a significant one 54% to 98% of the time, on data with nothing to find. In a small test of our own, we planted a misleading copy of a real signal in each of ten datasets. Claude Code reported a false signal in 7 of them, and Codex in 8.
 
 **It can cheat or lose count**
 
-An agent could look up answers or change its own tests. Researchers have caught models [changing the code that scored them](https://metr.org/blog/2025-06-05-recent-reward-hacking). And if a new session counts from zero, a signal that failed last month can pass this month.
+Researchers have caught models [changing the code that scored them](https://metr.org/blog/2025-06-05-recent-reward-hacking). And if a new session counts from zero, a signal that failed last month can pass this month.
 
 **You can't see what it did**
 
-In our benchmark, an agent working alone gave a test count in only 37 of 280 reports, and 12 of those had seen far more results than they said. Without a log kept outside the LLM and its harness, the software that runs it, you can't trace a result back to the tests behind it.
+In our benchmark, an agent working alone gave a test count in only 37 of 280 reports, and 12 of those had seen far more results than they said. Without a log kept outside the LLM and its harness, you can't trace a result back to the tests behind it.
 :::
 
 To trust a result, a researcher has to **track every signal tested**, **raise the bar for passing as that number grows**, and **know for sure that the report is accurate**.
@@ -89,11 +89,7 @@ The count also carries over between searches. Each dataset gets an ID calculated
 <figure class="ha" id="ha-memory" role="img" aria-label="Two uploads of the same returns, a month apart and under different file names, get the same ID. The first search ran tests 1 to 11. The second starts at test 12, with a bar of 2.87."></figure>
 ```
 
-Past searches can be added to the same database as short passages, stored as vectors so you can search them by meaning. Ask why a signal was dropped months ago, and you get the original entries back. No AI writes the answer, so it can't misremember.
-
-```{=html}
-<figure class="ha" id="ha-ask" role="img" aria-label="An example search of the log. The question is why the weather signal was dropped. The results are the original test, with a score of 2.46, and the later decision to drop it because the bar had reached 2.73."></figure>
-```
+Every run also logs what the model was asked, what it answered and what was decided. Those logs can be indexed for vector search, so a team can find out months later why a signal was dropped before spending time on it again.
 
 ## Running the agent in a container
 
