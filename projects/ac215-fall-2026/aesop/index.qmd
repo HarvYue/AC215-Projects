@@ -23,8 +23,7 @@ other-links:
   #   icon: play-btn
   #   href: (the video's public link)
 css: aesop.css
-resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, lesson-level.svg, lesson-load.svg,
-  team.svg]
+resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, team.svg]
 ---
 
 Anyone who has learned a language knows the gap. Adult novels are too hard: you reach for the
@@ -176,33 +175,15 @@ the hundredth reader of a chapter costs nothing.
 
 ## What we learned
 
-- **Distrust a good score.** Many of our classifier's test texts nearly copied training texts, and
-  at default temperature 18% of its levels changed between runs.
 - **Measure before you build.** Our first reading level was 14 hand-set numbers; simulated
   readers proved it wrong.
-- **Ask a model more than once.** One pass found 6 links in Pride and Prejudice; eight
-  found 23.
-- **The database ran out first, not the AI.** The small tier failed at about 50 readers.
+- **The database ran out first, not the AI.** The small tier failed near 50 readers.
+- **The cluster moves your Pods.** Autopilot emptied nodes under a running evaluation and our
+  only text copy, failing a deploy and a build.
+- **Two tools, one field.** Pulumi still held images CI had since replaced, so changing a
+  service would have rolled its image back.
 - **Log before you guess.** A sign-in error was GKE rewriting settings every three minutes,
   invisible until requests were logged.
-
-```{=html}
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure ae-anim">
-<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="lesson-level.svg#still"><img src="lesson-level.svg" class="img-fluid figure-img" width="1200" height="420" loading="lazy" alt="Comic in three panels. 1: our first reading level, a board of 14 knobs set by hand one after another. 2: on simulated readers, its estimate wanders far above and below the true level; a red cross. 3: a Kalman filter tuned on 139,500 simulated readers climbs to the true level within a few chapters and stays about 4 points from it; a green check."></picture></p>
-<figcaption>Measure before you build: a filter replaced the 14 hand-set numbers.</figcaption>
-</figure>
-</div>
-```
-
-```{=html}
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure ae-anim">
-<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="lesson-load.svg#still"><img src="lesson-load.svg" class="img-fluid figure-img" width="1200" height="420" loading="lazy" alt="Comic in three panels. 1: a load test, simulated readers pile up from 0 to 200. 2: the AI is fine, but the small database turns red and shakes at about 50 readers. 3: with a bigger database and fewer calls, 200 readers in every run; green checks."></picture></p>
-<figcaption>In the load test the small database gave out first, not the AI.</figcaption>
-</figure>
-</div>
-```
 
 ## Impact
 
