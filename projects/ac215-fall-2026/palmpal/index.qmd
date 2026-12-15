@@ -76,8 +76,6 @@ The right species is among PalmPal's five suggestions nine times out of ten, whi
 
 ![PalmPal identifies a Moriche palm from a photo, then answers a follow-up question from its references and lists the sources it used.](demo_fruit.jpg){fig-alt="Screenshot of the PalmPal chat. The user attaches a photo of a stand of tall palms; PalmPal predicts Mauritia flexuosa with 99.9% confidence. The user asks whether it produces fruit, and PalmPal answers that the fruit is 4–6 cm long and edible, eaten raw, dried into flour and used for juices and oil, with three retrieved sources listed below the answer."}
 
-![When its references do not cover a question, PalmPal says so instead of guessing.](app.png){fig-alt="Screenshot of the PalmPal chat. The user attaches a photo of a potted palm beside a pool and asks what it is; PalmPal predicts Chrysalidocarpus lutescens with 33.8% confidence. The user asks how often to water it, and PalmPal replies that its sources do not cover watering for this species."}
-
 The video shows PalmPal identifying a palm, answering questions about it, and scaling on Kubernetes.
 
 ## What we learned
