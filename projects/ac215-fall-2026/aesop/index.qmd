@@ -24,7 +24,7 @@ other-links:
   #   href: (the video's public link)
 css: aesop.css
 resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, lesson-level.svg, lesson-load.svg,
-  lesson-spot.svg, team.svg]
+  team.svg]
 ---
 
 Anyone who has learned a language knows the gap. Adult novels are too hard: you reach for the
@@ -86,10 +86,6 @@ even talk to the characters, who know only what they knew at your point in the s
 </figure>
 ```
 
-Behind the scenes, the app keeps adjusting. If you look up many words, the next chapter gets
-easier; if you look up none, it gets a little harder. It aims for about one lookup every three
-paragraphs, which is enough to learn without breaking the flow.
-
 ## How it works
 
 **The books and the words.** The books are public-domain texts from Project Gutenberg, five
@@ -115,12 +111,13 @@ numbers, missing content and words above the level, and fixed once if needed.
 
 **Checking the level.** How do you know a rewrite is really B1? We trained a model to tell. We
 tuned Google's Gemini on UniversalCEFR, a research dataset of texts labelled by level, and it
-scores 0.60 on weighted F1 against 0.41 before tuning. Production uses it to check each rewrite.
+scores 0.60 on weighted F1 against 0.41 before tuning, though on English books it has not yet
+shown a gain. Production uses it to check each rewrite.
 
 **Following the reader.** Your level is a number from 0 to 100, updated after every chapter by a
 Kalman filter, the same tool used to track a moving object from noisy readings. Each lookup and
-each end-of-chapter answer is a noisy reading. On 139,500 simulated readers, it found the right
-level with a typical error of 4 points and settled in about four chapters.
+each end-of-chapter answer is a noisy reading, and the filter aims for about one lookup every
+three paragraphs. On 139,500 simulated readers, it found the right level with a typical error of 4 points and settled in about four chapters.
 
 ```{=html}
 <figure class="ae-card ae-kf" id="ae-kf">
@@ -179,10 +176,15 @@ the hundredth reader of a chapter costs nothing.
 
 ## What we learned
 
-- **Measure before you build.** Our first reading-level system was 14 hand-tuned numbers.
-  Simulating readers showed it was wrong, and the filter replaced it.
-- **Judging is harder than writing.** Deciding whether a rewrite is good took more work than
-  producing it.
+- **Distrust a good score.** Many of our classifier's test texts nearly copied training texts, and
+  at default temperature 18% of its levels changed between runs.
+- **Measure before you build.** Our first reading level was 14 hand-set numbers; simulated
+  readers proved it wrong.
+- **Ask a model more than once.** One pass found 6 links in Pride and Prejudice; eight
+  found 23.
+- **The database ran out first, not the AI.** The small tier failed at about 50 readers.
+- **Log before you guess.** A sign-in error was GKE rewriting settings every three minutes,
+  invisible until requests were logged.
 
 ```{=html}
 <div class="quarto-figure quarto-figure-center">
@@ -202,24 +204,13 @@ the hundredth reader of a chapter costs nothing.
 </div>
 ```
 
-```{=html}
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure ae-anim">
-<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="lesson-spot.svg#still"><img src="lesson-spot.svg" class="img-fluid figure-img" width="1200" height="420" loading="lazy" alt="Comic in three panels. 1: three machines run the site; the one tagged Spot is cheaper. 2: a claw lifts the Spot machine away and its work falls out, three times while a sun crosses the sky for one day. 3: three regular machines, and a green check."></picture></p>
-<figcaption>Google took our Spot machines back three times in one day, so we dropped Spot.</figcaption>
-</figure>
-</div>
-```
-
 ## Impact
 
 Research on second-language reading finds you need to know about 98% of the words on a page to
 follow it on your own (Hu & Nation, 2000). For learners, that leaves a short shelf: graded
 readers, rewritten by hand, a handful per level. Aesop turns any book into a graded reader. Any
 of the 70,000+ free books on Project Gutenberg, or one you upload, could be read at ten levels in
-three languages, and each rewrite, once made, serves every later reader for free. The same idea
-has other uses: a teacher could give a whole class one text at several levels, and a publisher
-could make graded editions of its own books.
+three languages. A teacher could also give a whole class one text at several levels.
 
 *The live site ran through the showcase and is offline now.*
 
