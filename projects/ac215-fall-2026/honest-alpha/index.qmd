@@ -42,7 +42,7 @@ Researchers can now hand this search to tools like Claude Code or Codex. The dow
 ::: {.ha-points}
 **It can search until something passes**
 
-Searching without a hypothesis until something looks good is data mining. Reporting only the winner is p-hacking. Agents can also tell you what you want to hear. In a [recent preprint](https://arxiv.org/abs/2611.23174), agents asked for a compelling finding reported a significant one 54% to 98% of the time, on data with nothing to find.
+Searching without a hypothesis until something looks good is data mining. Reporting only the winner is p-hacking. Agents can also tell you what you want to hear. In a [recent preprint](https://arxiv.org/abs/2611.23174), agents asked for a compelling finding reported a significant one 54% to 98% of the time on data with none. In our own small early test, on ten datasets with a misleading copy of a real signal, Claude Code made a false claim on 7 and Codex on 8.
 
 **It can cheat or lose count**
 
@@ -50,22 +50,20 @@ An agent with internet and file access could look up answers or change its own t
 
 **You can't see what it did**
 
-In our benchmark, an AI agent working alone gave a test count in only 37 of 280 reports, and 12 of those had seen far more results than they said. Without a log kept outside the AI, you can't trace a result back to the tests behind it.
+In our benchmark, an AI agent working alone gave a test count in only 37 of 280 reports, and 12 of those had seen far more results than they said. Without a log kept outside the LLM and its harness, the software that runs it, you can't trace a result back to the tests behind it.
 :::
 
-```{=html}
-<figure class="ha" id="ha-counts" role="img" aria-label="Reports that gave a test count, out of 280. Larger model: agent alone 37, agent told to count 264, Honest Alpha 280. Smaller model: 14, 11 and 280."></figure>
-```
-
-To trust a result, a researcher has to **track every signal tested**, **raise the bar as that number grows**, and **know for sure that the report is accurate**.
+To trust a result, a researcher has to **track every signal tested**, **raise the bar**, the score a signal must reach, **as that number grows**, and **know for sure that the report is accurate**.
 
 ## What Honest Alpha does
 
 The AI agent suggests which signals to test. Our test service runs each test, saves it, counts it and decides whether it passes. The agent can't change the count or pass a signal that failed, so the record doesn't depend on what the AI says.
 
-Each signal gets a **t-statistic**, a score for how strong the evidence is. The score it needs is **the bar**, which rises with every test.
+```{=html}
+<figure class="ha-clip"><video src="app.mp4" autoplay muted loop playsinline controls aria-label="The Honest Alpha app. The results page shows 11 tests, a bar of 2.84 and 1 finding, then opens the list of counted tests."></video><figcaption>The results page for the search below, recorded before its final check.</figcaption></figure>
+```
 
-Here, the agent tests eight signals for 120 clothing retailers. Warm weather scores 2.46 and passes at first, but by the fourth test the bar is above it. Excess inventory scores 3.62 and stays above the bar. It then passes a one-time check on four and a half years of data the search never saw.
+Each signal gets a **t-statistic**, a score for how strong the evidence is. Here, the agent tests eight signals for 120 clothing retailers. Warm weather scores 2.46 and passes at first, but by the fourth test the bar is above it. Excess inventory scores 3.62 and stays above it. Three follow-up tests on inventory count too, which makes eleven. Excess inventory then passes a one-time check on four and a half years of data the search never saw.
 
 ```{=html}
 <figure class="ha" id="ha-bar" role="group" aria-label="Eight signals are tested one by one. The bar rises from 1.96 to 2.84 over eleven tests. Only excess inventory, at 3.62, stays above it."></figure>
@@ -73,7 +71,7 @@ Here, the agent tests eight signals for 120 clothing retailers. Warm weather sco
 
 ## Raising the bar
 
-We use the **Bonferroni correction**, which shares the 5% chance of being fooled across all the tests. With a fixed bar and twenty useless signals, there is a 64% chance that at least one passes. Raising the bar to 3.02 brings that back to about 5%. [Harvey, Liu and Zhu](https://doi.org/10.1093/rfs/hhv059) studied hundreds of published predictors and also recommended a bar above 3.0.
+We use the **Bonferroni correction**, which shares the 5% chance of being fooled across all the tests. The usual bar is 1.96. Test twenty useless signals against it, and there is a 64% chance that at least one passes. Raising the bar to 3.02 brings that back to about 5%. [Harvey, Liu and Zhu](https://doi.org/10.1093/rfs/hhv059) studied hundreds of published predictors and also recommended a bar above 3.0.
 
 ```{=html}
 <figure class="ha" id="ha-math" role="group" aria-label="Chance of at least one false alarm when no signal is real. With the bar fixed at 1.96 it climbs to 64% after twenty tests. With the rising bar it stays near 5%."></figure>
@@ -81,7 +79,7 @@ We use the **Bonferroni correction**, which shares the 5% chance of being fooled
 
 ## Tracking tests over time
 
-Honest Alpha gives each dataset an ID calculated from its stock returns. If you come back a month later with a new agent, a renamed file or extra signals, the ID is the same and the count continues.
+Honest Alpha gives each dataset an ID calculated from its stock returns. If you come back a month later with a new agent, a renamed file or extra signals, the ID is the same and the count continues. If the returns themselves change, the dataset gets a new ID.
 
 ```{=html}
 <figure class="ha" id="ha-memory" role="img" aria-label="Two uploads of the same returns, a month apart and under different file names, get the same ID. The first search ran tests 1 to 11. The second starts at test 12, with a bar of 2.87."></figure>
@@ -91,9 +89,9 @@ Past searches can be indexed in PostgreSQL, so you can ask why a signal was drop
 
 ## Running the agent in a container
 
-The agent runs in its own container with no stock returns and no route to the database, so it can't run a test without it being counted or change how it is scored. It only sees a score after the test is saved.
+The agent runs in its own container with no stock returns and no route to the database, so it can't run a test without it being counted or change how it is scored.
 
-Kubernetes network rules enforce this, and every release checks them with real connections. In our public demo the agent has no internet access either. With a live model, it can connect out to call that model. 
+Kubernetes network rules enforce this, and every release checks them with real connections. Our public demo uses scripted AI responses, so its agent has no internet access either. With a live model, the agent can connect out to reach that model. 
 
 ```{=html}
 <figure class="ha" id="ha-pods" role="img" aria-label="Four containers on Kubernetes. The web app can connect to the test service and the database. The AI agent can connect to the test service only; the database and web app are blocked. The test service can connect to the database. The database opens no connections."></figure>
@@ -107,20 +105,22 @@ With real returns, nobody knows for certain which signals work. So we built 280 
 <figure class="ha" id="ha-data" role="img" aria-label="Each dataset uses ten real predictors. Returns are simulated and shuffled between companies, then known signals are planted in 160 of the 280 datasets. 120 have nothing to find, 120 have one signal and 40 have a signal and a lookalike."></figure>
 ```
 
-We froze the system and the analysis plan first. On the 120 datasets with nothing to find, Honest Alpha was fooled on 9. With the bar fixed at 1.96, it would have been 47.
+We froze the system and the analysis plan first. On the 120 datasets with nothing to find, Honest Alpha was fooled on 9, which is within chance of our 5% target. With the bar fixed at 1.96, it would have been 47.
 
 ```{=html}
 <figure class="ha" id="ha-false" role="img" aria-label="Datasets with a false claim, out of 120 with nothing to find: 47 with a fixed bar, 9 with the rising bar."></figure>
 ```
 
-The agent alone was fooled on only 7, but its reports rarely showed how many tests it took. It also found the planted signals in 151 of 160 datasets, against our 133, because a higher bar misses some weak ones.
+The agent alone was fooled on 7 of those. On the 40 datasets with a misleading copy of a real signal, it was fooled on 11 and Honest Alpha on 7. Across all 280, it was 30 against 24, a gap that could be chance. The agent alone found more of the planted signals, in 151 of 160 datasets against our 133, because a higher bar misses some weak ones.
+
+The clear difference is the record. Every Honest Alpha result came with its test count. Telling the agent to count mostly worked on the larger model and failed on the smaller one.
+
+```{=html}
+<figure class="ha" id="ha-counts" role="img" aria-label="Reports that gave a test count, out of 280. Larger model: agent alone 37, agent told to count 264, Honest Alpha 280. Smaller model: 14, 11 and 280."></figure>
+```
 
 ## Using it
 
-Researchers can search widely and know how many tests are behind each result. Portfolio managers can check that record before they invest.
+Researchers can let an agent search widely and know how many tests are behind each result. Portfolio managers can check that record before they invest, without relying on the AI's word.
 
-```{=html}
-<figure class="ha-clip"><video src="app.mp4" autoplay muted loop playsinline controls aria-label="The Honest Alpha app. The results page shows 11 tests, a bar of 2.84 and 1 finding, then opens the list of counted tests."></video></figure>
-```
-
-[Watch the demo film](https://honestalpha.dev/demo) or read the [documentation](https://honestalpha.dev/docs/). Searches on our public site use scripted AI responses with real statistical tests.
+[Try Honest Alpha](https://honestalpha.dev), [watch the demo film](https://honestalpha.dev/demo) or read the [documentation](https://honestalpha.dev/docs/).

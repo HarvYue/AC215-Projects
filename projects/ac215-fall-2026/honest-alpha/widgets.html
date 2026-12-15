@@ -69,7 +69,7 @@
   }
   // 6. False claims on data with nothing to find
   { const el = $('#ha-false'), g = (t, n, u) => `<div class="${u}"><b>${t}</b><div class="sq" data-n="${n}">${'<i></i>'.repeat(120)}</div><div class="big"><strong>${n}</strong><span>datasets with a false claim</span></div></div>`;
-    el.innerHTML = `<p class="h">A rising bar cut false claims from 47 to 9</p><p class="s">Each square is a dataset with nothing to find</p><div class="two">${g('Bar fixed at 1.96', 47, '')}${g('Honest Alpha', 9, 'us')}</div><p class="f">Same searches, larger model. The fixed-bar result is a recalculation.</p>`;
+    el.innerHTML = `<p class="h">9 false claims with the rising bar, 47 without it</p><p class="s">Each square is a dataset with nothing to find</p><div class="two">${g('Bar fixed at 1.96', 47, '')}${g('Honest Alpha', 9, 'us')}</div><p class="f">Same searches, larger model. The fixed-bar result is a recalculation.</p>`;
     once(el, () => all('.sq', el).forEach(s => [...s.children].slice(0, +s.dataset.n).forEach((i, k) => setTimeout(() => i.classList.add('on'), still ? 0 : k * 28))));
   }
 })();
