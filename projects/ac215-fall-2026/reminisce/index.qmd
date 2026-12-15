@@ -8,7 +8,7 @@ author:
   - name: Zani Xu
 categories: [LLM, RAG, Kubernetes, Healthcare]
 image: cover.jpg
-image-alt: "Two paper notes under the question When did Mom become a citizen? Emeka, her son, says 1992. Ada, her daughter, says 1993."
+image-alt: "A man cooks while a toddler holds up a wooden spoon, under the question Who remembers the story behind this photo? A note from Haeun says Sungmin was teaching the boy to taste soup carefully."
 other-links:
   - text: Try Reminisce
     icon: globe
@@ -32,15 +32,13 @@ Memory loss is often gradual. Familiar names and places may still be there, but 
 
 Talking through old photos is common in dementia care. A [review of 22 studies](https://pubmed.ncbi.nlm.nih.gov/29493789/) found some benefits, including for communication and mood, but they were often small and varied a lot. We don't expect an app to slow memory loss. We wanted to make these conversations easier to have at home, where the photo might be on someone's phone and only one aunt knows the story.
 
-Relatives also remember things differently. In the Okafor family, which we invented for the demo, Emeka says his mother Grace became a US citizen in 1992, while his sister Ada says it was 1993.
-
-Which one should the app tell Grace? If it picks wrong, it might confuse someone who already has trouble trusting her memory. So Reminisce shows both dates and who gave each one.
+Take the Yoons, a family we invented for the demo. In one photo, Sungmin is cooking while a toddler holds up a wooden spoon. Nothing in it says that he was teaching his son, Donghyun, to taste soup carefully. Sungmin's wife, Haeun, remembers. If she never writes it down, nobody else will know.
 
 ## What a session looks like
 
 Relatives upload photos with a few sentences or a voice note about each. Later, one of them sits down with the person and opens a session. The app shows a photo and asks, "What comes to mind?" If nothing does, the relative can reveal a hint, such as where the photo was taken.
 
-![A session with another invented family. The photo is AI-generated.](session.png){fig-alt="A wedding photo beside the prompt: Take a look at this photo. What comes to mind? The first hint is open and says: This was at Lakeside Presbyterian Church, Duluth, MN. Two more hints are still hidden."}
+![A session with the Yoons. Their photos are AI-generated.](session.png){fig-alt="A photo of people at a train station kiosk beside the prompt: Take a look at this photo. What comes to mind? The first hint is open and says: This was at the train station in Daegu, South Korea. Two more hints are still hidden."}
 
 Afterwards the relative records whether the person remembered on their own, with a hint, or not that day. Over time the family sees which memories come easily. Reminisce isn't a medical device and doesn't diagnose anything.
 
@@ -50,13 +48,13 @@ After an upload, AI models transcribe the voice notes and describe the photos, t
 
 ![From upload to practice session.](how-it-works.png){fig-alt="Six steps: the family uploads a photo and story; AI drafts guesses marked unverified; the family confirms; confirmed facts enter a private memory library; practice sessions use a recall model to pick what to practice next; caregivers see progress."}
 
-Sometimes they get things wrong, and being told the wrong person was at your wedding could be upsetting. We mark everything a model adds as unverified until a relative has checked it, and hints leave those details out.
+Sometimes they get things wrong, and being told the wrong person was at your wedding could be upsetting. We mark everything a model adds as unverified until a relative has checked it, and hints leave those details out. If relatives disagree about a date, the app shows both versions.
 
-![A relative can confirm or reject each suggestion.](review.png){fig-alt="The app's Review screen. Cards marked Unverified and AI guess each show a suggested detail with three buttons: Confirm, Not right and Not sure."}
+![Suggestions waiting for a relative in another invented family.](review.png){fig-alt="The app's Review screen. Cards marked Unverified and AI guess each show a suggested detail with three buttons: Confirm, Not right and Not sure."}
 
 You can also ask questions. The app finds the family's closest matching memories, and a language model answers from those.
 
-![Two questions we asked the live app. The second has no matching memory.](ask.png){fig-alt="Asked when Grace became a citizen, the app says relatives remember the year differently, 1992 or 1993, and lists the memory it used. Asked how to fix a flat tire, it says it has no memory about that yet." width="75%"}
+![Two questions we asked the live app. The second has no matching memory.](ask.png){fig-alt="Asked what Sungmin taught Donghyun in the kitchen, the app says he taught him to taste soup carefully, and lists the memory it used. Asked how to fix a flat tire, it says it has no memory about that yet."}
 
 ## Why most of our families are invented
 
@@ -86,4 +84,4 @@ A family can already use Reminisce to keep its stories in one place and go throu
 
 The part that picks the next photo needs more work. In simulations it did about as well as simply rotating through them, and we missed [most of the goals](https://github.com/raadhayp/ac215_Reminisce/blob/main/docs/evaluation_plan.md) we set for it. It needs to learn from real people, and we'd want a clinical partner for that.
 
-You can [try the app](https://34-117-222-47.sslip.io) without an account (uploads are off). Pick the Okafor family and ask when Grace became a citizen.
+You can [try the app](https://34-117-222-47.sslip.io) without an account (uploads are off). Pick the Yoon family and ask what Sungmin taught Donghyun in the kitchen.
