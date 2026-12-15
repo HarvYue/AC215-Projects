@@ -23,7 +23,7 @@ other-links:
   #   icon: play-btn
   #   href: (the video's public link)
 css: aesop.css
-resources: [aesop.js, aesop-data.js, aesop-galaxy.js, chapter.png, word-card.png, ask.png, characters.png, opening.svg, class.svg, team.svg, path.svg, askpath.svg, architecture.png]
+resources: [aesop.js, aesop-data.js, aesop-galaxy.js, chapter.png, word-card.png, ask.png, characters.png, opening.svg, team.svg, path.svg, askpath.svg, architecture.png]
 ---
 
 ## Why Aesop
@@ -212,14 +212,6 @@ Readers need to know about 98% of the words on a page to follow it on their own 
 each level. Aesop could rewrite any of the 70,000+ free books on Project Gutenberg, or a book the
 reader uploads, at ten levels in three languages. A teacher could also give a class one text at
 several levels.
-
-```{=html}
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure ae-anim">
-<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="class.svg#still"><img src="class.svg" class="img-fluid figure-img" width="1200" height="540" loading="lazy" alt="Animation: A teacher holds one chapter and hands a copy to each of four readers. Each copy opens at a different level: A2, B1, B2 and the original. The A2 page has short lines with space between them, and the original&#x27;s lines are long and close together. Each reader reads, and all four hop."></picture></p>
-</figure>
-</div>
-```
 
 ```{=html}
 <div class="quarto-figure quarto-figure-center">
