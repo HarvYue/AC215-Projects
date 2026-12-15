@@ -337,8 +337,8 @@ main.content .ae-path-steps li::marker { color: var(--ae-accent); font-family: v
 main.content .ae-path-h { margin: 0 0 0.2rem; color: var(--ae-accent); font: 600 1.3rem/1.2 var(--ae-hand); }
 main.content .ae-path-h2, main.content .ae-path-h2 + ol li::marker { color: #4f8582; }
 
-/* 8: three tests, drawn in checks.svg */
-main.content .ae-checks img { display: block; width: 100%; max-width: 680px; height: auto; margin: 0 auto; }
+/* 8: from a commit to production, drawn in cicd.svg */
+main.content .ae-cicd img { display: block; width: 100%; max-width: 680px; height: auto; margin: 0 auto; }
 
 /* Screenshots sit in a hand-drawn tablet */
 main.content .ae-shot img,

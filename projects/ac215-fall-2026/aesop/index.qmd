@@ -23,7 +23,7 @@ other-links:
   #   icon: play-btn
   #   href: (the video's public link)
 css: aesop.css
-resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, team.svg, path.svg, checks.svg, architecture.png]
+resources: [aesop.js, aesop-data.js, aesop-galaxy.js, opening.svg, team.svg, path.svg, cicd.svg, architecture.png]
 ---
 
 ## Why Aesop
@@ -145,8 +145,9 @@ Rewrites run on Gemini 4 Hydrogen, the best-scoring model we could use on our Go
 **Ask.** Each chapter has a summary, and the book is cut into passages of 120 to 400 words, each
 stored as an embedding in Postgres with pgvector. A question is matched to passages three ways, by
 meaning, by chapter summary and by exact words and names, only within what the reader has read,
-and the three rankings are merged. The answer arrives one sentence at a time, and a sentence that
-names someone the reader has not met yet is not sent.
+and the three rankings are merged. The answer arrives one sentence at a time. If a sentence names
+someone the reader has not met yet, the answer folds there, under a note that the rest may contain
+spoilers.
 
 ```{=html}
 <figure class="ae-card ae-galaxy" id="ae-galaxy">
@@ -159,8 +160,9 @@ names someone the reader has not met yet is not sent.
 
 **Characters.** A model reads the book and writes a card for each main character at the end of
 every chapter: where they are, what they know, what they feel and how they speak. A reply uses the
-card for the reader's chapter and passages from what the reader has read, and names the reader
-has not met yet are blocked. Before readers can talk to a character, a test asks it questions meant
+card for the reader's chapter and passages from what the reader has read. A question that names
+someone the reader has not met yet gets no answer, and a reply that may give away later events
+folds like Ask's. Before readers can talk to a character, a test asks it questions meant
 to draw out later events. Replies can also be read aloud.
 
 ## Running it
@@ -196,11 +198,10 @@ to draw out later events. Replies can also be read aloud.
 ```
 
 ```{=html}
-<figure class="ae-card ae-checks" id="ae-checks">
-<p class="ae-eyebrow">Testing</p>
-<p class="ae-title">Three tests and what they found</p>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="checks.svg#still"><img src="checks.svg" width="680" height="540" loading="lazy" alt="Animation in three lanes. Simulated readers, 25 to 200 at once, go into Aesop, and it held 200 at once in every run. 1,695 quotations whose speakers were labelled by hand go through the cast build, and 1,693 get the right speaker. 82 red-team questions written to draw out spoilers go to Ask, and none of its answers gave a spoiler."></picture>
-<figcaption>The load test ran on a laptop, with a stand-in for the model that answers in about two seconds and a larger database than production's; on production's smallest database the site gave out at 50 readers. The hand labels are from the Project Dialogism Novel Corpus (PDNC).</figcaption>
+<figure class="ae-card ae-cicd" id="ae-cicd">
+<p class="ae-eyebrow">CI/CD</p>
+<p class="ae-title">From a commit to production</p>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="cicd.svg#still"><img src="cicd.svg" width="680" height="750" loading="lazy" alt="Animation: a change goes down four steps. On the laptop, hooks check what the commit touches. A pull request runs the checks of only the projects it reaches, here 2 of 11, and skips the rest. A merge to main runs all 11, builds each service&rsquo;s image once, and runs end-to-end tests of both sites in a browser on those images. Any failure stops the deploy. Then the migrations run on Cloud SQL and GKE rolls out the services callees first: llm, nlp and identity, then text, then the rest, replacing each Pod only once its new copy is ready. The change is live about 15 minutes after the merge."></picture>
 </figure>
 ```
 

@@ -533,6 +533,7 @@
       var q = run[c], f = c <= 3 ? 1 : 0.5, read = 1200 * f, t0 = 300 * f;
       serve(c);
       tiles(c, 0);
+      setMood("ok"); // the face changes with the gauge, once the whole chapter is read
       V.guide.setAttribute("d", "");
       V.notes.querySelectorAll(".kf-gain").forEach(function (n) { n.remove(); });
       V.needle.setAttribute("opacity", 0.35);
@@ -543,9 +544,8 @@
       for (var i = 1; i <= q.n; i++) {
         (function (i) {
           later(t0 + i * read / q.n, function () {
-            var looked = tiles(c, i);
+            tiles(c, i);
             if (marks.indexOf(i - 1) >= 0) bubble();
-            if (i >= 6) setMood(mood(looked, i));
           });
         })(i);
       }
