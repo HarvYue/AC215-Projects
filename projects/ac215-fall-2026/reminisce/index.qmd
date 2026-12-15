@@ -1,7 +1,7 @@
 ---
 title: "Reminisce"
 subtitle: "A photo and story app for families living with memory loss"
-description: "People in our families have been affected by dementia. We built an app that helps relatives go through old photos with someone and practice the memories behind them, and that asks the family to check anything the AI suggests."
+description: "People in our families have been affected by dementia. We built an app that helps families look through old photos together and practice the memories behind them. AI helps organize the stories, and a relative checks the details."
 author:
   - name: Raadhay Patel
     github: raadhayp
