@@ -1,0 +1,63 @@
+---
+title: "IslandFeature"
+subtitle: "What can two people with the same $900 balance tell us about building better models?"
+description: "When a model has hundreds of possible inputs, how do you decide which ones deserve a place? IslandFeature helps analysts turn questions into formulas, check the math and measure what each idea adds."
+author:
+  - name: Anni Hu
+  - name: Chentong Hao
+  - name: Yuan Qian
+  - name: Yan Fang
+  - name: Yawen Tan
+categories: [LLM, RAG, Feature engineering, Kubernetes]
+image: cover.jpg
+image-alt: "Two islands show how the same $900 balance uses 90% of a $1,000 credit limit and 9% of a $10,000 limit."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/chentonghao/AC215_Brown_to_the_Feature
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1DcM9QHi8GI7LRlXGDbpp7Gz77XCol4fd/view?usp=drivesdk
+---
+
+Imagine two people who each owe 900 dollars on a credit card. One has a credit limit of 1,000 dollars. The other has a limit of 10,000. On a spreadsheet, the balances look identical. Divide each balance by its limit and the picture changes. One person has used **90%** of the available credit. The other has used **9%**.
+
+That ratio was the starting point for the most useful feature our AI tool, **IslandFeature**, found in one experiment. Adding a measure of credit use raised our model’s score from **0.7499 to 0.7536**. It took ten scored ideas and two rejected proposals to get there.
+
+## Where would you start looking?
+
+A *feature* is a piece of information a model uses to make a prediction. Finding useful features is part of an analyst’s job. Often the hard part is deciding which question to ask.
+
+We worked with 307,511 labeled applications from the [Home Credit Default Risk competition](https://www.kaggle.com/competitions/home-credit-default-risk/data). The application table alone has 122 columns. Other tables record monthly balances, previous applications and installment payments. An analyst studying payment difficulties could spend days exploring just one of those histories.
+
+IslandFeature lets an analyst pursue several questions at once. Each question gets its own space to develop, which we call an island. One island might explore earlier loan decisions. Another might investigate late payments. A third could look at credit card use.
+
+In our first round, all three got a turn. In round two, the system paused the installment question and opened up a new one about debt across lenders. We could still inspect the earlier results. In round four, the AI used up its text generation budget. The workbench shows the questions it planned to explore, with no scores beside them.
+
+## A formula can run and still be wrong
+
+One proposal sounded especially reasonable. What share of a person’s previous loan applications had been refused?
+
+The formula counted refusals. It never divided by the number of applications. Someone turned down twice in twenty attempts would look identical to someone turned down twice in two attempts. Our review step caught the missing denominator before training.
+
+That mistake explains why we keep the original question beside the formula. In the live app, a language model called MiniMax proposes calculations. Gemini and Chroma help it find relevant passages in the project’s field dictionary. An analyst can open those passages, check what a column means and see whether the information was available at prediction time.
+
+For the credit card feature, the order of operations mattered. We divided each recorded balance by its corresponding limit, then averaged the ratios for each applicant. That preserves the limit in effect at the time, even if it changed later.
+
+## Did it actually help?
+
+We trained a model called XGBoost and compared candidates on the same development data. The score we reported at the start, called AUC, measures ranking. Pick one applicant who experienced payment difficulties and one who did not. A score of 0.75 means the model ranks the first person higher about three times out of four.
+
+The gain was small, and we used those same scores to pick the winner. We left the final test set untouched in this run. Would changing the way we picked features help on unseen applications?
+
+In a separate study, we gave two versions of our feature selector the same candidates. The original tried individual features and pairs. The revised version could also try all distinct qualifying features together. We rotated through five groups of applicants, keeping each group out of training when we evaluated it. The revised selector came out ahead in all five groups. The average gain was **0.0014 AUC**.
+
+![Each bar shows the gain over the original selector, averaged across three paired searches.](selection.png){fig-alt="Five bars show AUC gains of 0.002055, 0.000417, 0.001234, 0.001683 and 0.001681. The mean gain was 0.001414."}
+
+## Try changing one thing
+
+In our [online workbench](https://islandfeature-showcase-714195082896.us-east1.run.app/), you can replay the credit study or run a fresh experiment on synthetic payments. We use Kubernetes on Google Cloud to run the service. A queue keeps simultaneous searches from exhausting the shared research budget.
+
+In our demo, we gave two fictional applicants the same credit limit of 3,000 dollars. One had paid 300 dollars in earlier installments, the other 2,400. The agent had proposed comparing total payments with the credit limit. We could follow the two scores back to that formula, open the field definitions and check the arithmetic ourselves.
+
+Try it with a question of your own. If the formula says “share,” look for the denominator.
