@@ -7,8 +7,11 @@ author:
     github: HarvYue
     linkedin: hongyu-yue-0415a9334
   - name: Xiaozao Wang
+    github: XiaozaoWang
   - name: Hailang Jiang
+    github: HailangJiang
   - name: Liufei Zhu
+    github: lucyyyLL
     linkedin: liufei-zhu-269267367
 categories: [Computer vision, Fine-tuning, LLM, RAG, Kubernetes]
 image: cover.jpg
