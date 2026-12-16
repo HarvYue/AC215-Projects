@@ -1,0 +1,102 @@
+---
+title: "Cycleur"
+subtitle: "Tell Cycleur the scenery you want to see, and it will plan your route."
+description: "Cycling apps give you the fastest route, not the one you'd enjoy. Cycleur reads the scenery of every street from satellite images. Describe your ride in one sentence, and it plans a route to match."
+author:
+  - name: Hongyu Yue
+    github: HarvYue
+    linkedin: hongyu-yue-0415a9334
+  - name: Xiaozao Wang
+  - name: Hailang Jiang
+  - name: Liufei Zhu
+    linkedin: liufei-zhu-269267367
+categories: [Computer vision, Fine-tuning, LLM, RAG, Kubernetes]
+image: cover.jpg
+image-alt: "The Cycleur logo above a 3D map of hexagonal cells in blue and orange, with a white route winding to a map pin, and the line: Tell us the scenery you want to see, and we'll plan your route."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/Cycleur/AC215_Cycleur
+  - text: Launch video
+    icon: film
+    href: https://youtu.be/5zGl8NKzGpE
+  - text: Presentation video
+    icon: play-btn
+    href: https://youtu.be/yMy5aB163iE
+---
+
+
+## The problem we found
+
+Most cycling apps show a route, record your rides, or suggest popular roads. Few tell you what a ride will feel like: shade on a hot afternoon, a stretch along the water, or a quiet street lined with old buildings.
+
+We're Harvard students, and we built Cycleur to close that gap.
+
+## What if you could just describe the ride?
+
+![Describe the ride you want, and Cycleur finds the route, on the web or on your phone.](app-web-mobile-paper.jpg){fig-alt="The Cycleur app in a browser and on a phone, side by side. In the browser, a chat panel lists Shortest, Efficient and Best match routes with their lengths, beside a satellite map of Greater Boston covered in blue and orange hexagons, with the chosen route drawn through three numbered stops. On the phone, the map sits above a sheet where Cycleur shows its progress: the water access and scenic appeal it read from the request, and the places it is scoring."}
+
+![More features to try.](features.jpg){fig-alt="Six app screenshots in a grid: 1 a route reworked into a small and a bigger change, 2 routes planned from an uploaded autumn photo over a blue and orange heatmap, 3 three routes through three numbered stops, 4 a 30 km loop with no destination, drawn as a circle around the start, 5 an answer about riding safely with a child, citing a guide, 6 a ride briefing with weather, sunset, climbs and traffic beside a 360° street photo."}
+
+Cycleur plans the route for you. Set a start, a destination and any stops, or skip the destination and ride a loop from your door. Then describe the ride in one sentence, like "along the river, a bit of green, no busy roads," or upload a photo of scenery you like. You get three routes, from the most direct to the best match, and you can preview them in 360° street view.
+
+Then keep talking. Say "more historic buildings" and it reworks the route, showing a small and a bigger change beside the original. Ask about rain, hills, traffic right now, or when to leave for the sunset.
+
+## How did we do it?
+
+![From your words and a satellite image to one value per cell, then to routes.](pipeline.jpg){fig-alt="A diagram: your description goes through a language model into 15 preferences from −1 to +1; a satellite cell goes through the vision model into 15 scores from 0 to 1; multiplied and added up, they give the cell one color on a map of hexagons; the map's roads and colors go to a route planner, which returns your routes."}
+
+Gemini turns your description into a weight from −1 to +1 for each of 15 scenery qualities, like tree canopy, water and historic character. Our vision model scores every hexagonal cell, 152 meters across, on the same qualities from its satellite image. Multiplying the two quality by quality and adding the results gives each cell one score: how much you would like it. A route planner then finds roads that balance distance against that value.
+
+## Building a dataset that combines two views
+
+The catch is that satellite images show streets from above, while riders see them from the saddle. So we paired each satellite image with nearby street photos and used them to teach the model what a rider would see.
+
+For each cell, Maximal Marginal Relevance picks two to four street photos facing different directions, and Gemini rates the satellite image and the photos separately. The dataset covers 79 areas across the U.S., 54,062 cells and 1.15 million labels. Images come from NAIP (public domain) and Mapillary (CC BY-SA), roads from OpenStreetMap (ODbL).
+
+![One cell, two views, both labeled by Gemini.](dataset-two-views.jpg){fig-alt="A diagram: a U.S. map with 79 study areas, 54,062 cells and 1,154,608 labels; one hexagonal cell with four numbered street photos facing different directions; the cell's aerial tile; and Gemini turning each into a row of 15 colored scores."}
+
+## How did we train the vision model?
+
+We fine-tuned the last two blocks of DINOv2 Small and added two small heads: one learns the satellite labels, the other the street ones. The model itself sees just the satellite image, but learns to read from above how a street looks at eye level. The final score blends the two heads with one weight per quality, favoring whichever judges it better: water comes entirely from the satellite view, architecture 70% from the street view.
+
+![Training two heads on one backbone, then blending them for each quality.](model-training.jpg){fig-alt="A diagram: a satellite tile split into 257 tokens goes through DINOv2-S, frozen except its last two blocks, into two small networks that predict 15 street scores and 14 aerial scores; each row is compared with its Gemini labels, and the two losses flow back into the backbone; a dashed box marks the deployed model; between the two rows sit the blended scores, each placed by its weight, with the formula F = w ŝ + (1−w) â."}
+
+One command reruns the Vertex AI pipeline from raw images to a retrained model, and DVC snapshots every training set.
+
+## How well does it perform?
+
+On 620 cells our team rated by hand, given the same satellite image, the model's error is 16% lower than Gemini's, and it ranks cells closer to our ratings. It wins because it also learned from Gemini's street-photo labels, which capture what a satellite image alone can't show. Trained without them, it does clearly worse.
+
+| | Error (MAE, lower is better) | Ranking (Spearman, higher is better) |
+|---|---|---|
+| Gemini | 0.137 | 0.50 |
+| **Cycleur** | **0.115** | **0.55** |
+
+## How do scores become the routes we recommend?
+
+A modified Dijkstra search treats a road as longer the worse it fits, and one sensitivity number sets how much longer. We try 25 values, from the plain shortest route to large detours.
+
+That avoids bad roads but never rides a few ordinary blocks to reach a great one. So Cycleur adds "attractors," waypoints on the best-fitting 10% of nearby roads, and plans through them too. From all the candidates it picks three clearly different routes: Efficient, Balanced and Best match.
+
+![Candidate routes, attractor waypoints, and the three picked.](routing.jpg){fig-alt="A street map of Greater Boston with roads colored from blue (poor fit) to orange (good fit): grey candidate routes from A to B, purple attractor waypoints, and the three picked routes: Efficient in blue, Balanced in black and Best match in orange."}
+
+## Wrapping it all in an agent
+
+Gemini reads every message: a new request goes back to routing, an adjustment refines the chosen route, and a question starts an agent loop with weather, sunset, elevation and live traffic tools and a ChromaDB knowledge base of 73 openly licensed cycling guides. It answers only from what they return.
+
+## Deployment architecture
+
+Cycleur runs on Google Cloud, defined as code with Pulumi. GitHub Actions tests every commit, and one click deploys. The web app, API and knowledge base run on CPUs in a private Kubernetes cluster, and the model runs on NVIDIA L4 GPUs that scale to zero when nobody is riding.
+
+![How Cycleur runs on Google Cloud.](architecture.png){fig-alt="An architecture diagram: Mapillary, NAIP aerial images and OpenStreetMap feed Vertex AI pipelines that collect, label, process and train, using Gemini models for labels, ride text, the advisor and RAG embeddings; developers push code through GitHub Actions to Artifact Registry and deploy with Pulumi; users on a browser or phone reach a private GKE cluster, whose HTTPS gateway serves the frontend, API, RAG service and vector database, and a Cloud Run Live mode with the model service on an L4 GPU; Cloud Storage holds the road network, aerial images, precomputed scores, knowledge index and training data; Firebase handles sign-in and storage; external APIs include Open-Meteo, AWS terrain tiles, Sunsethue, TomTom, Google Places and Mapillary."}
+
+Precomputed mode scores every cell ahead of time, so the API just reads them. Live mode scores the cells around each ride on the spot, so a new model is in use the day it's trained. A 23 km loop takes 6 seconds precomputed and 17 seconds live, about the time it takes to buckle your helmet.
+
+## What we learned
+
+Choosing the right data mattered as much as improving the model: the street labels made the biggest difference. Automating everything from raw images to deployment let us try ideas much faster. And a complete AI app is far more than a trained model: every part has to work alone and together.
+
+## Acknowledgments
+
+Thanks to Pavlos Protopapas and the AC215 teaching staff, especially Javier for his feedback and mentorship.
