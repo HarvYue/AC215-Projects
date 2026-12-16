@@ -117,38 +117,6 @@ chapters in English, French and Spanish. Three judge models from two companies s
 for lost information, changed facts, tone and coherence, without knowing which model wrote it.
 Rewrites run on Gemini 4 Hydrogen, the best-scoring model we could use on our Google Cloud credits.
 
-```{=html}
-<figure class="ae-card ae-models-card" id="ae-models">
-<p class="ae-eyebrow">Choosing the model</p>
-<p class="ae-title">17 models scored on the same text</p>
-<div class="ae-table-wrap">
-<table class="ae-models">
-<thead><tr><th scope="col">Model</th><th scope="col" class="ae-n">Score</th><th scope="col" class="ae-n">Cost</th><th scope="col" class="ae-n">Seconds per call</th></tr></thead>
-<tbody>
-<tr><td>Claude Opus 5.5<span class="ae-co">Anthropic</span></td><td class="ae-n">0.85</td><td class="ae-n">$1.07</td><td class="ae-n">16</td></tr>
-<tr><td>GPT-6.2 Sol<span class="ae-co">OpenAI</span></td><td class="ae-n">0.83</td><td class="ae-n">$0.32</td><td class="ae-n">15</td></tr>
-<tr><td>Claude Sonnet 5.5<span class="ae-co">Anthropic</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.68</td><td class="ae-n">11</td></tr>
-<tr class="ae-ours"><td>Gemini 4 Hydrogen<span class="ae-co">Google</span><span class="ae-note">the one we use</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.58</td><td class="ae-n">20</td></tr>
-<tr><td>Gemini 4 Argon<span class="ae-co">Google</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.68</td><td class="ae-n">19</td></tr>
-<tr><td>GPT-6.1 Terra<span class="ae-co">OpenAI</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.16</td><td class="ae-n">12</td></tr>
-<tr><td>Gemini 4 Carbon<span class="ae-co">Google</span></td><td class="ae-n">0.82</td><td class="ae-n">$0.69</td><td class="ae-n">26</td></tr>
-<tr><td>Gemini 3.5 Flash<span class="ae-co">Google</span></td><td class="ae-n">0.81</td><td class="ae-n">$0.31</td><td class="ae-n">5</td></tr>
-<tr><td>Gemini 3.1 Pro Preview<span class="ae-co">Google</span></td><td class="ae-n">0.81</td><td class="ae-n">$1.17</td><td class="ae-n">35</td></tr>
-<tr><td>Claude Haiku 5.5<span class="ae-co">Anthropic</span></td><td class="ae-n">0.80</td><td class="ae-n">$0.08</td><td class="ae-n">19</td></tr>
-<tr><td>Gemini 3.8 Flash<span class="ae-co">Google</span></td><td class="ae-n">0.77</td><td class="ae-n">$0.13</td><td class="ae-n">7</td></tr>
-<tr><td>GPT-6 Luna<span class="ae-co">OpenAI</span></td><td class="ae-n">0.77</td><td class="ae-n">$0.03</td><td class="ae-n">6</td></tr>
-<tr><td>Gemini 4 Neon<span class="ae-co">Google</span></td><td class="ae-n">0.76</td><td class="ae-n">$1.21</td><td class="ae-n">42</td></tr>
-<tr><td>Gemini 3.1 Flash-Lite<span class="ae-co">Google</span></td><td class="ae-n">0.73</td><td class="ae-n">$0.04</td><td class="ae-n">4</td></tr>
-<tr><td>Gemini 3.5 Flash-Lite<span class="ae-co">Google</span></td><td class="ae-n">0.72</td><td class="ae-n">$0.09</td><td class="ae-n">3</td></tr>
-<tr><td>Grok 4.20 Non-Reasoning<span class="ae-co">xAI</span></td><td class="ae-n">0.67</td><td class="ae-n">$0.08</td><td class="ae-n">3</td></tr>
-<tr><td>gpt-oss-120b<span class="ae-co">OpenAI, open weights</span></td><td class="ae-n">0.22</td><td class="ae-n">$0.03</td><td class="ae-n">4</td></tr>
-</tbody>
-</table>
-</div>
-<figcaption>Each model rewrote the same 15 windows of text in English, French and Spanish, and the judges scored each rewrite from 0 to 1. A window whose rewrite failed scored 0, which pulls Grok 4.20 and gpt-oss-120b down most. Cost is for all 15 windows; time is the median per call. Claude Opus 5.5 and GPT-6.2 Sol scored higher than Gemini 4 Hydrogen but would have needed paid accounts. Run of 24 November.</figcaption>
-</figure>
-```
-
 **Ask.** Each chapter has a summary, and the book is cut into passages of 120 to 400 words, each
 stored as an embedding in Postgres with pgvector. A question is matched to passages three ways, by
 meaning, by chapter summary and by exact words and names, only within what the reader has read,
