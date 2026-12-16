@@ -1,0 +1,96 @@
+---
+title: "TelePath"
+subtitle: "A second opinion on lung tissue"
+description: "Pathologists can disagree on whether lung tissue is adenocarcinoma or squamous cell carcinoma, and a second opinion can take days. TelePath reads a scanned slide and returns a three-way answer in seconds for slides it has seen and in minutes for new ones, reaching a macro F1 of 0.878 on 57 held-out patients."
+author:
+  - name: Shlok Dholakia
+  - name: Awassada Ariyaphuttarat
+  - name: Marc Walden
+  - name: Manini Banerjee
+categories: [Computer vision, Healthcare, Kubernetes]
+image: cover.jpg
+image-alt: "A stained lung tissue slide shown twice: on the left as scanned, and on the right with blue and cyan squares marking the regions an attention model weighted most."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/UltraSpiral/AC215_LungCancer
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/13flh3fCojvWlcqlBe5OG_Kut5A1gsXNr/view?usp=sharing
+---
+
+## The problem
+
+After a surgeon removes lung tissue, a pathologist stains it, examines it under a microscope, and decides whether it is cancer and which type. One resection can produce a dozen or more slides, and a single pathologist reports thousands of cases a year [8, 9]. Adenocarcinoma and squamous cell carcinoma are the two most common subtypes of non-small cell lung cancer, and they are treated differently [6], so the call matters. Pathologists can disagree on it from stained slides alone [7]. Small or rural hospitals may have one pathologist or none, and a second opinion can take days.
+
+Pathology is also going digital. Scanners turn glass slides into whole-slide images, files with billions of pixels that can be shared like any other file. We asked whether a model could read these files and give a fast second opinion.
+
+## What we built
+
+TelePath takes its name from telepathology, the practice of diagnosing slides remotely [10]. A pathologist uploads a scanned slide and gets one of three answers: non-cancerous tissue, adenocarcinoma, or squamous cell carcinoma. For our reference slides, a heatmap marks the regions an attention model [3] weighted most, so the reader knows where to look first. The pathologist makes the final call. TelePath only offers a second opinion.
+
+![TelePath's answer for an adenocarcinoma slide, with the attention heatmap switched on.](app.jpg){fig-alt="The TelePath web app. A stained lung tissue slide fills the left of the screen, covered in blue and cyan squares that show attention. The right panel reads Adenocarcinoma, 512 tissue tiles analyzed, two quality warnings about the image, and the model and data versions used."}
+
+![A squamous cell carcinoma slide: as scanned, with the 512 tiles TelePath analyzed, and with the attention heatmap.](heatmap.jpg){fig-alt="Three copies of the same tall lung tissue slide side by side. The first is the plain scan. The second has small red squares outlining the 512 tissue tiles that were analyzed. The third colours those tiles from dark blue for lower attention to bright cyan for higher attention."}
+
+## How it works
+
+A whole-slide image is too big to feed to a model at once. These files often run to several gigabytes, at around 100,000 by 100,000 pixels [4]. So we cut the tissue into up to 512 tiles and skip the empty glass. UNI2-h [1, 2], a model pretrained on a very large collection of pathology images, converts each tile into 1,536 numbers. We average the tiles into one vector per slide and pass it to a logistic regression classifier.
+
+![From slide to answer.](pipeline.png){fig-alt="A diagram of six steps from left to right: a whole-slide image; up to 512 tissue tiles cut from it, with empty glass skipped; UNI2-h turning each tile into 1,536 numbers; an average giving one vector for the slide; a logistic regression classifier; and the answer, one of non-cancerous, adenocarcinoma or squamous cell carcinoma."}
+
+We trained on 385 patients from The Cancer Genome Atlas [5], a public research collection. We split the data by patient, so no patient appears in both the training and test sets.
+
+## Results
+
+On 57 held-out patients, TelePath classified 50 correctly and reached a macro F1 of 0.878. Macro F1 averages the F1 score of the three classes, so each class counts equally. We compared three classifiers on the same UNI2-h features.
+
+| Classifier on UNI2-h features | Test macro F1 |
+|-------------------------------|---------------|
+| Logistic regression           | 0.878         |
+| Random forest                 | 0.808         |
+| k-nearest neighbors           | 0.699         |
+
+Logistic regression did best, and it is also the simplest. It is fast, and we can inspect its weights. Its most common error was calling adenocarcinoma squamous, which happened in 5 of the 19 adenocarcinoma cases. This is the error we most want to fix, because the two cancers get different treatment.
+
+## Building trust
+
+Medical software should fail safely. Before it predicts, TelePath checks the checksums of the model file, the slide, and the stored tile features. If any of them has changed, it refuses to answer. Automated tests break each check on purpose to confirm it fires. File names and labels never reach the model, because in the public dataset a file name can reveal the answer.
+
+## Scaling from a local project into a web application
+
+The app runs on Google Kubernetes Engine [11], which spreads containers across machines and replaces any that fail. It is live at an HTTPS address and adds copies of itself under load. New slides wait in a queue. An autoscaler (KEDA) starts GPU workers only while slides are waiting, so nothing runs and nothing costs money when the queue is empty.
+
+Every change follows one path. A teammate opens a pull request and GitHub runs the checks: type checks, linting, image builds, backend tests that cover 82% of the code, and a browser test that clicks through the real app. After the merge, a second workflow builds new images and rolls them out. Kubernetes retires the old version only after the new one passes a health check. The deploy authenticates with short-lived tokens, so no password file is stored anywhere.
+
+![How a change reaches the live app.](cicd.png){fig-alt="A diagram of five steps from left to right: a teammate opens a pull request; GitHub runs type checks and linting, image builds, backend tests with 82% coverage and a browser test; the change is merged into main; a deploy workflow signs in with short-lived tokens, builds new images and rolls them out to Kubernetes; the app is live on Google Kubernetes Engine, where the old version is retired only after the new one is healthy and GPU workers start only when slides are queued."}
+
+## Limits
+
+TelePath is a demo, not a clinical tool. A slide we have analyzed before returns in seconds. A new slide waits for a cloud GPU, which takes 15 to 30 minutes, mostly start-up time. Only our reference slides have heatmaps, and those come from a separate attention model, so they show where that model looked, which can differ from what drove the classifier's answer. Our test set is small, and no one has validated the model in a clinic.
+
+## What's next
+
+We plan to add heatmaps for new slides, compare the attention model and the classifier head to head, and retrain automatically, releasing a new model only when it beats the current one.
+
+## Demo
+
+<div class="ratio ratio-16x9 mb-3">
+<iframe src="https://drive.google.com/file/d/13flh3fCojvWlcqlBe5OG_Kut5A1gsXNr/preview" title="TelePath demo video" allow="autoplay; fullscreen" allowfullscreen></iframe>
+</div>
+
+Try it: <https://136.82.111.69.nip.io>
+
+## References
+
+1. Chen, R. J. et al. Towards a general-purpose foundation model for computational pathology. *Nature Medicine* 30 (2024). <https://www.nature.com/articles/s41591-024-02857-3>
+2. Mahmood Lab. UNI2-h model card, Hugging Face. <https://huggingface.co/MahmoodLab/UNI2-h>
+3. Ilse, M., Tomczak, J. and Welling, M. Attention-based Deep Multiple Instance Learning. *Proceedings of ICML*, PMLR 80:2127–2136 (2018). <https://proceedings.mlr.press/v80/ilse18a.html>
+4. Dimitriou, N., Arandjelović, O. and Caie, P. D. Deep Learning for Whole Slide Image Analysis: An Overview. *Frontiers in Medicine* 6:264 (2019). <https://doi.org/10.3389/fmed.2019.00264>
+5. National Cancer Institute. The Cancer Genome Atlas, via the Genomic Data Commons. <https://portal.gdc.cancer.gov/>
+6. Al-Farsi, A. and Ellis, P. M. Treatment Paradigms for Patients with Metastatic Non-Small Cell Lung Cancer, Squamous Lung Cancer: First, Second, and Third-Line (2014). <https://pmc.ncbi.nlm.nih.gov/articles/PMC4073307>
+7. Grilley-Olson, J. E. et al. Validation of Interobserver Agreement in Lung Cancer Assessment: Hematoxylin-Eosin Diagnostic Reproducibility for Non-Small Cell Lung Cancer. *Archives of Pathology & Laboratory Medicine* 137(1):32–40 (2013). <https://pmc.ncbi.nlm.nih.gov/articles/PMC5787023>
+8. Metter, D. M. et al. Trends in the US and Canadian Pathologist Workforces From 2007 to 2017. *JAMA Network Open* (2019). <https://pmc.ncbi.nlm.nih.gov/articles/PMC6547243>
+9. Bonert, M. et al. Pathologist workload, work distribution and significant absences or departures at a regional hospital laboratory. *PLoS ONE* 17(3):e0265905 (2022). <https://pmc.ncbi.nlm.nih.gov/articles/PMC8956155>
+10. Têtu, B. et al. The Eastern Québec Telepathology Network: a three-year experience of clinical diagnostic services. *Diagnostic Pathology* 9(Suppl 1):S1 (2014). <https://pmc.ncbi.nlm.nih.gov/articles/PMC4305967>
+11. Google Cloud. Google Kubernetes Engine overview. <https://cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview>
