@@ -67,8 +67,6 @@ read.
 </figure>
 ```
 
-{{< video https://www.youtube.com/watch?v=PtKRWTgrabA title="Aesop, the demo video" >}}
-
 ## How it works
 
 **Data.** The books are public-domain texts from Project Gutenberg: five for the showcase, in three
