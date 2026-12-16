@@ -18,10 +18,9 @@ other-links:
   - text: Code on GitHub
     icon: github
     href: https://github.com/lbyng/AC215_AnyBookAtYourLevel
-  # The demo video goes here once it is online:
-  # - text: Demo video
-  #   icon: play-btn
-  #   href: (the video's public link)
+  - text: Demo video
+    icon: play-btn
+    href: https://www.youtube.com/watch?v=PtKRWTgrabA
 css: aesop.css
 resources: [aesop.js, aesop-data.js, aesop-galaxy.js, chapter.png, word-card.png, ask.png, characters.png, opening.svg, team.svg, path.svg, askpath.svg, architecture.png]
 ---
@@ -67,6 +66,8 @@ read.
 </div>
 </figure>
 ```
+
+{{< video https://www.youtube.com/watch?v=PtKRWTgrabA title="Aesop, the demo video" >}}
 
 ## How it works
 
