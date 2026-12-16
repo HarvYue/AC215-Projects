@@ -97,7 +97,7 @@ For a family like Bramble's, this means less time remembering daily observations
 
 Our test data is simulated, so the next step is trying BetterPaws with real households over weeks of care.
 
-You can try BetterPaws at [betterpaws.duckdns.org](https://betterpaws.duckdns.org/) with a shared demo account.
+You can try BetterPaws at [betterpaws.duckdns.org](https://betterpaws.duckdns.org/) with a [shared demo account](https://github.com/QianyuFan8/ac215_pawmates#shared-demo-accounts).
 
 Thanks to the AC215 teaching staff for their guidance, and to the Cornell Feline Health Center, International Cat Care, the Merck Veterinary Manual and IRIS for the public resources our care library summarizes.
 
