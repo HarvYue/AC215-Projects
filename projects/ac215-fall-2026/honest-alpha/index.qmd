@@ -1,0 +1,114 @@
+---
+title: "Honest Alpha"
+subtitle: "Find signals that predict stock returns, and see every test behind them"
+description: "Honest Alpha is a controlled environment for AI financial research. The agent works in its own container, and every test is run and recorded by code it can't change."
+author:
+  - name: Roshan Patel
+    github: roshan-k-patel
+  - name: Saul Richardson
+    github: saulrichardson
+  - name: Brandon Li
+    github: librandon123
+categories: [LLM, Agent, Vector search, Kubernetes]
+image: cover.jpg
+image-alt: "Honest Alpha, bringing traceability to agentic financial research: the top five of eight signals, with one t-statistic above the bar of 2.84 after eleven tests."
+other-links:
+  - text: Try Honest Alpha
+    icon: graph-up
+    href: https://honestalpha.dev
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/roshan-k-patel/AC215_honest-alpha
+  - text: Demo video
+    icon: play-btn
+    href: https://honestalpha.dev/demo
+resources:
+  - app.mp4
+  - hero.jpg
+include-in-header:
+  - file: style.html
+include-after-body:
+  - file: widgets.html
+---
+
+## The problem
+
+Financial analysts and quantitative researchers now use LLMs to search for signals that predict stock returns. It's fast, but **the same AI runs the tests and writes the report**, and that report is hard to trust.
+
+Test enough ideas and one will pass by luck. If you don't know how many were tested, it looks the same as a real signal, and it can end up in a portfolio.
+
+```{=html}
+<div class="pt3"><div class="l"><div><h3>It finds what you ask for</h3><p>Asked for a compelling finding, agents <a href="https://arxiv.org/abs/2611.23174">reported a significant one 54% to 98% of the time</a>, on data with nothing to find. In our test, Claude Code was fooled 7 out of 10 times and Codex 8 out of 10.</p></div></div><div class="l"><div><h3>It can cheat</h3><p>Models have been caught <a href="https://metr.org/blog/2025-06-05-recent-reward-hacking">changing the code that scored them</a>. An agent that keeps its own log could change that too.</p></div></div><div class="l"><div><h3>You can’t see what it did</h3><p>In our benchmark, an agent working alone said how many tests it ran in only 37 of 280 reports, and 12 of those had seen far more results than they said. A new session can also count from zero, so a signal that failed last month can pass this month.</p></div></div></div>
+```
+
+```{=html}
+<figure class="ha" id="ha-counts" role="img" aria-label="Reports that gave a test count, out of 280. Larger model: agent alone 37, agent told to count 264, Honest Alpha 280. Smaller model: 14, 11 and 280."></figure>
+```
+
+To trust a result, a researcher has to **track every signal tested**, **raise the bar for passing as that number grows**, and **know for sure that the report is accurate**.
+
+## What Honest Alpha does
+
+Honest Alpha lets an AI agent choose what to test, and takes the testing and counting out of its hands.
+
+The agent writes down its hypotheses before it sees any results. A separate test service runs each test, counts it and sets the score needed to pass. Every test goes into an **append-only ledger**, where the agent can't edit or delete it.
+
+```{=html}
+<figure class="ha-clip"><video src="app.mp4" autoplay muted loop playsinline controls aria-label="The Honest Alpha app. The results page shows 11 tests, a bar of 2.84 and 1 finding, then opens the list of counted tests."></video><figcaption>The results page for the search below, recorded before its final check.</figcaption></figure>
+```
+
+Each signal gets a **t-statistic**, a score for how strong the evidence is. The score it needs to pass, which we call the bar, rises with every test. In this search of 120 clothing retailers, warm weather scores 2.46 and passes at first, but by the fourth test the bar is above it.
+
+Excess inventory scores 3.62 and stays above the bar, even after three follow-up tests bring the total to eleven. It then passes a one-time check on four and a half years of data the search never saw.
+
+```{=html}
+<figure class="ha" id="ha-bar" role="group" aria-label="Eight signals are tested one by one. The bar rises from 1.96 to 2.84 over eleven tests. Only excess inventory, at 3.62, stays above it."></figure>
+```
+
+## Raising the bar
+
+We raise the bar with the **Bonferroni correction**. At the usual bar of 1.96, twenty useless signals have a 64% chance of producing at least one false winner. Raising it to 3.02 brings that back to about 5%.
+
+```{=html}
+<figure class="ha" id="ha-math" role="group" aria-label="Chance of at least one false alarm when no signal is real. With the bar fixed at 1.96 it climbs to 64% after twenty tests. With the rising bar it stays near 5%."></figure>
+```
+
+## Recording every test
+
+Each test is saved to a PostgreSQL database before the agent sees its score. The database rejects any attempt by the app or the agent to change or delete it.
+
+The count also carries over between searches. Each dataset gets an ID calculated from its stock returns. If a new agent uses the same returns a month later, even from a renamed file, the count continues where it stopped.
+
+```{=html}
+<figure class="ha" id="ha-memory" role="img" aria-label="Two uploads of the same returns, a month apart and under different file names, get the same ID. The first search ran tests 1 to 11. The second starts at test 12, with a bar of 2.87."></figure>
+```
+
+Every run also logs what the model was asked, what it answered and what was decided. Those logs can be indexed for vector search, so a team can find out months later why a signal was dropped before spending time on it again.
+
+## Running the agent in a container
+
+The agent runs in its own container, with no stock returns and no connection to the database. Inside our system it can only reach the test service, so it can't skip the count or change how a test is scored. In our public demo, it has no internet access either. Every release checks these limits.
+
+```{=html}
+<figure class="ha" id="ha-pods" role="img" aria-label="Four containers on Kubernetes. The web app can connect to the test service and the database. The AI agent can connect to the test service only; the database and web app are blocked. The test service can connect to the database. The database opens no connections."></figure>
+```
+
+## Testing it
+
+With real returns, nobody knows for certain which signals work. So we built 280 benchmark datasets with known answers, using real predictors from [Chen and Zimmermann's open dataset](https://www.openassetpricing.com/) and simulated returns.
+
+```{=html}
+<figure class="ha" id="ha-data" role="img" aria-label="Each dataset uses ten real predictors. Returns are simulated and shuffled between companies, then known signals are planted in 160 of the 280 datasets. 120 have nothing to find, 120 have one signal and 40 have a signal and a lookalike."></figure>
+```
+
+We froze the system, then tested it with two AI models. With the larger one, Honest Alpha was fooled on 9 of the 120 datasets with nothing to find, which is within chance of our 5% target. With the bar fixed at 1.96, it would have been 47.
+
+```{=html}
+<figure class="ha" id="ha-false" role="img" aria-label="Datasets with a false claim, out of 120 with nothing to find: 47 with a fixed bar, 9 with the rising bar."></figure>
+```
+
+## Using it
+
+Researchers can let an agent search widely and show how many tests are behind each result. Portfolio managers can check that record before they invest, without taking the AI's word for it.
+
+[Try Honest Alpha](https://honestalpha.dev), [watch the demo](https://honestalpha.dev/demo) or read the [documentation](https://honestalpha.dev/docs/).
