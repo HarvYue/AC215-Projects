@@ -72,13 +72,12 @@ read.
 
 **Data.** The books are public-domain texts from Project Gutenberg: five for the showcase, in three
 languages. Word levels come from CEFR-J and Octanove for English (CC BY-SA 4.0), and FLELex and
-ELELex for French and Spanish (CC BY-NC-SA 4.0). DVC versions the data.
+ELELex for French and Spanish (CC BY-NC-SA 4.0).
 
-**Rewriting.** A large language model rewrites each chapter in pieces of about 700 words, with the
-preceding paragraphs as context. Before that, it reads the whole book once to find callbacks and
-foreshadowing, so a line in chapter 3 that matters in chapter 40 keeps the same wording at every
-level. Each rewrite is checked for changed names and numbers, missing content and words above the
-level, and fixed once if needed.
+**Rewriting.** A large language model rewrites each chapter in pieces of about 700 words. Before
+that, it reads the whole book once to find callbacks and foreshadowing, so a line in chapter 3 that
+matters in chapter 40 keeps the same wording at every level. Each rewrite is checked for changed
+names and numbers, missing content and words above the level.
 
 ```{=html}
 <figure class="ae-card ae-levels" id="ae-levels">
@@ -94,14 +93,11 @@ level, and fixed once if needed.
 
 **Checking the level.** To check that a rewrite matches its level, we tuned Google's Gemini on
 UniversalCEFR, a research dataset of texts labelled by level. It scores 0.60 weighted F1, against
-0.41 before tuning, though on English books it has not yet shown a gain. Production runs it on
-every rewrite.
+0.41 before tuning, though on English books it has not yet shown a gain.
 
-**The reader's level.** Each reader's level is a number from 0 to 100, updated after every chapter
-by a Kalman filter, a method for tracking a quantity from noisy measurements. Lookups and
-end-of-chapter answers are the measurements, and the filter aims for about one lookup every three
-paragraphs. On 139,500 simulated readers, its typical error was 4 points, and it settled in about
-four chapters.
+**The reader's level.** Each reader's level is a number from 0 to 100. After every chapter, a
+Kalman filter updates it from the reader's lookups and end-of-chapter answers. On 139,500 simulated
+readers, its typical error was 4 points, and it settled in about four chapters.
 
 ```{=html}
 <figure class="ae-card ae-kf" id="ae-kf">
@@ -112,17 +108,16 @@ four chapters.
 </figure>
 ```
 
-**Choosing the model.** We tested 17 models from Google, Anthropic, OpenAI and xAI on the same
-chapters in English, French and Spanish. Three judge models from two companies scored each rewrite
-for lost information, changed facts, tone and coherence, without knowing which model wrote it.
+**Choosing the model.** We tested 17 models from four companies on the same chapters in English,
+French and Spanish. Three judge models scored each rewrite for lost information, changed facts,
+tone and coherence, without knowing which model wrote it.
 Rewrites run on Gemini 4 Hydrogen, the best-scoring model we could use on our Google Cloud credits.
 
-**Ask.** Each chapter has a summary, and the book is cut into passages of 120 to 400 words, each
-stored as an embedding in Postgres with pgvector. A question is matched to passages three ways, by
-meaning, by chapter summary and by exact words and names, only within what the reader has read,
-and the three rankings are merged. The answer arrives one sentence at a time. If a sentence names
-someone the reader has not met yet, the answer folds there, under a note that the rest may contain
-spoilers.
+**Ask.** The book is cut into passages of 120 to 400 words, each stored as an embedding in Postgres
+with pgvector. A question is matched to passages three ways, by meaning, by chapter summary and by
+exact words and names, only within what the reader has read, and the three rankings are merged. If
+a sentence of the answer names someone the reader has not met yet, the answer folds there, under a
+note that the rest may contain spoilers.
 
 ```{=html}
 <figure class="ae-card ae-galaxy" id="ae-galaxy">
@@ -138,7 +133,7 @@ every chapter: where they are, what they know, what they feel and how they speak
 card for the reader's chapter and passages from what the reader has read. A question that names
 someone the reader has not met yet gets no answer, and a reply that may give away later events
 folds like Ask's. Before readers can talk to a character, a test asks it questions meant
-to draw out later events. Replies can also be read aloud.
+to draw out later events.
 
 ## Running it
 
