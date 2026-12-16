@@ -35,7 +35,7 @@ other-links:
     href: https://github.com/QianyuFan8/ac215_pawmates
   - text: Demo video
     icon: play-btn
-    href: https://www.youtube.com/watch?v=YOUR-VIDEO-ID
+    href: https://youtu.be/Y2q0uw8nhjY
 # date: 2026-12-14   # optional; without it the page shows your term's showcase date
 ---
 
