@@ -1,0 +1,193 @@
+---
+title: "Aesop"
+subtitle: "An e-reader that rewrites each chapter at the learner's level"
+description: "Language learners are stuck between children's books and novels that are too hard for them. Aesop rewrites a book chapter by chapter at the reader's level, and adjusts that level as they read."
+author:
+  - name: Victor Conchello Vendrell
+    github: Victoriano012
+  - name: Ander Palacios-Saracho
+    github: AnderPalacios
+  - name: A.J. Tello-Rodriguez
+    github: aljotero
+  - name: Boyang Li
+    github: lbyng
+categories: [LLM, Fine-tuning, RAG, Kubernetes]
+image: cover.jpg
+image-alt: "The Aesop logo and the words Any book, at your level, beside a chapter of Pride and Prejudice rewritten at B1 and a word card that explains the word carriage."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/lbyng/AC215_AnyBookAtYourLevel
+  - text: Demo video
+    icon: play-btn
+    href: https://www.youtube.com/watch?v=PtKRWTgrabA
+css: aesop.css
+resources: [aesop.js, aesop-data.js, aesop-galaxy.js, chapter.png, word-card.png, ask.png, characters.png, opening.svg, team.svg, path.svg, askpath.svg, architecture.png]
+---
+
+## Why Aesop
+
+```{=html}
+<p class="ae-anim"><picture><source media="(prefers-reduced-motion: reduce)" srcset="opening.svg#still"><img src="opening.svg" class="img-fluid" width="1200" height="600" loading="lazy" alt="Animation: the Aesop reader opens Pride and Prejudice. Hard words light up one after another (universally, acknowledged, possession, fortune), the count of words looked up climbs to 31, the reader sweats and closes the book in chapter 2 of 61. A children&#x27;s book, The Lost Puppy, makes them yawn. Then the Aesop level slider moves from Original to B1, the opening sentence comes back as: Everyone knows this is true. A single man with a lot of money must need a wife. The reader smiles, taps single to see not married, and turns pages to chapter 9."></picture></p>
+```
+
+Adult novels are hard for language learners: you reach for the dictionary three times a sentence
+and give up by chapter two. Children's books are easy, but few adults want to read about a lost
+puppy.
+
+**Aesop** rewrites a book chapter by chapter at the reader's level, and adjusts that level as they
+read.
+
+## Using Aesop
+
+```{=html}
+<figure class="ae-tour" id="ae-tour">
+<div class="ae-tour-slides">
+<div class="ae-tour-slide" data-tab="Read at your level" data-ms="7000">
+<div class="ae-tour-win"><div class="ae-tour-top" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="ae-tour-screen"><img src="chapter.png" width="1920" height="1080" alt="Screenshot of Aesop's reader. Chapter I of Pride and Prejudice, marked B1 version, rewritten for intermediate readers. It begins: Everyone knows this is true. A single man with a lot of money must need a wife. Each paragraph has a link to show the original, and buttons for Characters and Ask sit at the bottom right."></div></div>
+<p>A short word check places you on the CEFR scale used by language courses, from A1 (beginner) to C2 (near native). Each chapter you open is rewritten at that level, with the same characters, plot and jokes.</p>
+</div>
+<div class="ae-tour-slide" data-tab="Look up a word" data-ms="7000">
+<div class="ae-tour-win"><div class="ae-tour-top" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="ae-tour-screen"><img src="word-card.png" width="1920" height="1080" loading="lazy" alt="Screenshot of a word card over the text of a chapter. The card shows the word carriage, a noun at level B1, not met yet by this reader. It explains: a large vehicle pulled by horses used to travel before cars were invented, and adds that here it refers to the horse-drawn vehicles of the 19th century. Below are a box for a follow-up question and a button to save the word."></div></div>
+<p>Clicking a word shows its level and an explanation that fits the sentence. Saved words come back later as flashcards.</p>
+</div>
+<div class="ae-tour-slide" data-tab="Ask the book" data-ms="8000">
+<div class="ae-tour-win"><div class="ae-tour-top" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="ae-tour-screen"><img src="ask.png" width="1920" height="1080" loading="lazy" alt="Screenshot of a chapter with the Ask about the book panel open on the right. The panel says answers use only what the reader has read so far, up to Chapter I. The reader asks why Mrs. Bennet cares so much about Mr. Bingley. The answer says he is a single man with a large fortune of four or five thousand a year, and that she has five daughters and hopes he might marry one of them, citing Chapter 1 twice, with Chapter I listed as the source."></div></div>
+<p>Ask answers questions about the book from the pages you have read, so it does not give away the ending.</p>
+</div>
+<div class="ae-tour-slide" data-tab="Talk to a character" data-ms="8000">
+<div class="ae-tour-win"><div class="ae-tour-top" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="ae-tour-screen"><img src="characters.png" width="1920" height="1080" loading="lazy" alt="Screenshot of a chapter with a chat panel open on the right. The panel is headed Mrs. Bennet, marked AI, and says she knows only what has happened up to where the reader is, Chapter I. The reader asks: Good morning, Mrs. Bennet! Is there any news? She answers that a young gentleman of four or five thousand a year, a Mr. Bingley from the north of England, has taken Netherfield, and asks whether that is not wonderful for her girls."></div></div>
+<p>You can also talk to the characters. Each one knows only what it knew at your point in the story.</p>
+</div>
+</div>
+</figure>
+```
+
+## How it works
+
+**Data.** The books are public-domain texts from Project Gutenberg: five for the showcase, in three
+languages. Word levels come from CEFR-J and Octanove for English (CC BY-SA 4.0), and FLELex and
+ELELex for French and Spanish (CC BY-NC-SA 4.0).
+
+**Rewriting.** A large language model rewrites each chapter in pieces of about 700 words. Before
+that, it reads the whole book once to find callbacks and foreshadowing, so a line in chapter 3 that
+matters in chapter 40 keeps the same wording at every level. Each rewrite is checked for changed
+names and numbers, missing content and words above the level.
+
+```{=html}
+<figure class="ae-card ae-levels" id="ae-levels">
+<p class="ae-eyebrow">Pride and Prejudice &middot; Chapter I</p>
+<p class="ae-title">Slide to change the level. Click a word.</p>
+<div class="ae-js"></div>
+<noscript>
+<p><strong>A1:</strong> Everyone knows this. A rich man with no wife wants a wife.</p>
+<p><strong>Original:</strong> It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife.</p>
+</noscript>
+</figure>
+```
+
+**Checking the level.** To check that a rewrite matches its level, we tuned Google's Gemini on
+UniversalCEFR, a research dataset of texts labelled by level. It scores 0.60 weighted F1, against
+0.41 before tuning, though on English books it has not yet shown a gain.
+
+**The reader's level.** Each reader's level is a number from 0 to 100. After every chapter, a
+Kalman filter updates it from the reader's lookups and end-of-chapter answers. On 139,500 simulated
+readers, its typical error was 4 points, and it settled in about four chapters.
+
+```{=html}
+<figure class="ae-card ae-kf" id="ae-kf">
+<p class="ae-eyebrow">One simulated reader</p>
+<p class="ae-title">How Aesop learns a reader's level, one chapter at a time</p>
+<div class="ae-js"></div>
+<noscript><p>A simulated reader at level 62 who is getting better starts with a word check 20 points too high. Each chapter is served at Aesop's estimate, and the reader's lookups pull the estimate down to the reader within two chapters, then up with them as they improve.</p></noscript>
+</figure>
+```
+
+**Choosing the model.** We tested 17 models from four companies on the same chapters in English,
+French and Spanish. Three judge models scored each rewrite for lost information, changed facts,
+tone and coherence, without knowing which model wrote it.
+Rewrites run on Gemini 4 Hydrogen, the best-scoring model we could use on our Google Cloud credits.
+
+**Ask.** The book is cut into passages of 120 to 400 words, each stored as an embedding in Postgres
+with pgvector. A question is matched to passages three ways, by meaning, by chapter summary and by
+exact words and names, only within what the reader has read, and the three rankings are merged. If
+a sentence of the answer names someone the reader has not met yet, the answer folds there, under a
+note that the rest may contain spoilers.
+
+```{=html}
+<figure class="ae-card ae-galaxy" id="ae-galaxy">
+<p class="ae-eyebrow">How Ask searches</p>
+<p class="ae-title">Pride and Prejudice in 362 passages, placed by meaning</p>
+<div class="ae-js"></div>
+<noscript><p>Ask splits the book into 362 passages and turns each into a vector. Close vectors mean close meanings, and Ask only searches the chapters you have read.</p></noscript>
+</figure>
+```
+
+**Characters.** A model reads the book and writes a card for each main character at the end of
+every chapter: where they are, what they know, what they feel and how they speak. A reply uses the
+card for the reader's chapter and passages from what the reader has read. A question that names
+someone the reader has not met yet gets no answer, and a reply that may give away later events
+folds like Ask's. Before readers can talk to a character, a test asks it questions meant
+to draw out later events.
+
+## Running it
+
+```{=html}
+<figure class="ae-card ae-path" id="ae-path">
+<p class="ae-eyebrow">The request path</p>
+<p class="ae-title">What happens when you open a chapter</p>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="path.svg#still"><img src="path.svg" width="1050" height="500" loading="lazy" alt="Animation: A reader opens a chapter that nobody has read at A2+. The request goes from the reader to web and text; text takes a lock in Valkey, queues a job in Postgres, and rewrite-worker claims it. The chapter&#x27;s windows go one by one through the llm gateway to Gemini on Vertex AI and come back checked. The rewrite is kept in Postgres and the reader&#x27;s page fills in. Then a second reader opens the same chapter at A2+: text finds the rewrite in Valkey and the page arrives with no model call."></picture>
+<figcaption>A simplified path through four of the eight services. <a href="architecture.png">The full diagram</a> shows them all.</figcaption>
+</figure>
+```
+
+```{=html}
+<figure class="ae-card ae-path" id="ae-ask-path">
+<p class="ae-eyebrow">The question path</p>
+<p class="ae-title">What happens when you ask a question</p>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="askpath.svg#still"><img src="askpath.svg" width="1050" height="500" loading="lazy" alt="Animation: A reader asks a question. It goes from the reader to web and companion. companion takes the reader&#x27;s lock in Valkey, asks text how far the reader has read and checks the question for names they haven&#x27;t met. The llm gateway turns the question into a vector on Vertex AI. In Postgres, passages inside what the reader has read are ranked by meaning, by chapter summary and by names, and the rankings are merged. The question and the best passages go through the gateway to Gemini, and the answer comes back a sentence at a time; companion checks each one, and folds the third, which names someone the reader hasn&#x27;t met, under a spoiler note. The answer is saved and the lock released."></picture>
+</figure>
+```
+
+## What we learned
+
+- **Our first level system was wrong.** It used 14 hand-set numbers. Simulated readers showed the
+  errors, and the Kalman filter replaced it.
+- **The database ran out before the AI did.** In the load test, the smallest Cloud SQL tier failed
+  at about 50 readers.
+- **GKE Autopilot moves Pods.** It emptied nodes under a running evaluation and under the only copy
+  of a service, which failed a deploy and a build. Batch Pods are now kept in place, and calls that
+  never reached a service are retried.
+- **Pulumi and CI both managed the service images.** Pulumi's state still held old images, so
+  changing a service would have rolled its image back. Pulumi now refreshes its state first.
+- **An intermittent sign-in error needed logs.** GKE was rewriting the load balancer's settings
+  every three minutes, which we saw only after logging every request. Our own OAuth client fixed it.
+
+## Impact
+
+Readers need to know about 98% of the words on a page to follow it on their own (Hu & Nation,
+2000). Graded readers meet that bar, but they are rewritten by hand, and there are only a handful at
+each level. Aesop could rewrite any of the 70,000+ free books on Project Gutenberg, or a book the
+reader uploads, at ten levels in three languages. A teacher could also give a class one text at
+several levels.
+
+```{=html}
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure ae-anim">
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="team.svg#still"><img src="team.svg" class="img-fluid figure-img" width="1200" height="410" loading="lazy" alt="Animation: A book drops into Victor&#x27;s hands and is tossed along the team, to Ander, A.J. and Boyang. Each of us passes it on and holds up a sign: Thank, you, for. Boyang lifts the book, it opens, and its pages say reading! Then all four hop."></picture></p>
+<figcaption>The four of us. Thank you to the AC215 teaching staff, and to the people behind our data: Project Gutenberg, CEFR-J, Octanove, FLELex, ELELex, UniversalCEFR and PDNC.</figcaption>
+</figure>
+</div>
+```
+
+<!-- The demo video goes here once it is online, with English captions. -->
+
+```{=html}
+<script src="aesop-data.js" defer></script>
+<script src="aesop-galaxy.js" defer></script>
+<script src="aesop.js" defer></script>
+```
