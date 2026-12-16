@@ -33,7 +33,7 @@ other-links:
     href: https://github.com/joyli-x/AC215_GRC
   - text: Demo video
     icon: play-btn
-    href: https://www.youtube.com/watch?v=YOUR-VIDEO-ID
+    href: https://youtu.be/lVtJlefcrck
   - text: Try InterviewLens!
     icon: box-arrow-up-right
     href: https://frontend-ffhi3dlfja-uc.a.run.app/
